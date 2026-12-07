@@ -9,6 +9,18 @@
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (evento) => evento.waitUntil(self.clients.claim()));
 
+// Cada vez que la app pide un archivo propio (la página, los estilos, el código),
+// el cartero pregunta a GitHub si hay versión nueva antes de usar la guardada.
+// Sin esto, el iPhone enseña la versión vieja hasta 10 minutos después de cada actualización.
+self.addEventListener('fetch', (evento) => {
+  const peticion = evento.request;
+  if (peticion.method !== 'GET' || new URL(peticion.url).origin !== self.location.origin) return;
+  evento.respondWith(
+    fetch(peticion.url, { cache: 'no-cache', credentials: 'same-origin' })
+      .catch(() => caches.match(peticion)) // sin conexión: lo último que haya
+  );
+});
+
 // Llega un aviso del robot
 self.addEventListener('push', (evento) => {
   let datos = { titulo: 'Robot entrenador', cuerpo: '' };

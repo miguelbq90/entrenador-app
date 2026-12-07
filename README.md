@@ -24,4 +24,5 @@ Dirección: https://miguelbq90.github.io/entrenador-app/
 
 1. Se cambia lo necesario en su pieza.
 2. Si cambia cómo se usa la app, se sube el número en `js/version.js` y se añaden sus novedades.
+   También se cambia el `?v=` de los archivos en `index.html`, para que el iPhone no use copias viejas.
 3. Al abrir la app, cada persona ve una sola vez la ventana con las novedades.
