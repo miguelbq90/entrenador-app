@@ -77,7 +77,9 @@ function sesionesDelDia(entrada) {
     const hora = /tirada/i.test(c) ? h.tirada : (/noche/i.test(entrada.turno_previsto) ? h.nocheCarrera : h.carrera);
     lista.push({ clave: 'carrera', nombre: opcional ? 'Carrera opcional' : 'Carrera', detalle: limpiar(c), hora, cuenta: !opcional });
   }
-  return lista;
+  // En orden de hora: el pádel de las 9:30 va antes que el gimnasio de las 12:30
+  const minutos = (hora) => { const m = /^(\d{1,2}):(\d{2})$/.exec(hora); return m ? +m[1] * 60 + +m[2] : 15 * 60; };
+  return lista.sort((a, b) => minutos(a.hora) - minutos(b.hora));
 }
 
 function estadoDe(diario, iso, clave) {

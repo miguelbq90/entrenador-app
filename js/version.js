@@ -5,9 +5,16 @@
 //  La app enseña la ventana de novedades una sola vez por versión.
 // =============================================================
 
-const VERSION = '1.3.1';
+const VERSION = '1.3.2';
 
 const NOVEDADES = [
+  {
+    version: '1.3.2',
+    fecha: '7 de diciembre de 2026',
+    cambios: [
+      { icono: 'semana', titulo: 'Pádel a su hora', texto: 'Los martes, pádel de 9:30 a 11:00, y las sesiones de cada día ordenadas por hora.' }
+    ]
+  },
   {
     version: '1.3.1',
     fecha: '7 de diciembre de 2026',
