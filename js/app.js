@@ -15,6 +15,7 @@ const ICONOS = {
   conexion: '<path d="M9 15l6-6"/><path d="M11 6l1-1a4 4 0 0 1 6 6l-1 1M13 18l-1 1a4 4 0 0 1-6-6l1-1"/>',
   botones: '<path d="M20 6 9 17l-5-5"/>',
   anillos: '<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 8 8"/>',
+  semana: '<rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 9h18M8 2v4M16 2v4"/>',
   porque: '<path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1V17h6v-.2c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2z"/>'
 };
 function svgIcono(nombre) {
@@ -42,6 +43,7 @@ function irA(nombre) {
   document.querySelectorAll('.barra button').forEach((b) => b.classList.toggle('activa', b.dataset.ir === nombre));
   window.scrollTo(0, 0);
   if (nombre === 'ajustes') pintarAjustes();
+  if (nombre === 'semana') pintarSemana();
 }
 document.querySelectorAll('.barra button').forEach((b) => b.addEventListener('click', () => irA(b.dataset.ir)));
 

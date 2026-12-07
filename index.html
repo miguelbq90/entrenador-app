@@ -63,13 +63,14 @@
 
   <!-- ======================== SEMANA ======================== -->
   <section class="pantalla" id="pantalla-semana">
-    <div>
-      <div class="antetitulo">Próximamente</div>
-      <h1>Tu semana</h1>
+    <div class="cabecera" style="align-items: flex-end">
+      <div>
+        <div class="antetitulo" id="semana-titulo-fecha">Tu semana</div>
+        <h1>Tu semana</h1>
+      </div>
+      <div class="chip-semana oculto" id="semana-chip"></div>
     </div>
-    <div class="tarjeta tarjeta-vacia">
-      <p>Cada día con su color según cómo es: noche, libre o con el bebé, y las sesiones que el robot ha colocado.</p>
-    </div>
+    <div class="lista-semana" id="semana-dias"></div>
   </section>
 
   <!-- ======================= PROGRESO ======================= -->
@@ -173,6 +174,7 @@
   <script src="js/avisos.js"></script>
   <script src="js/robot.js"></script>
   <script src="js/hoy.js"></script>
+  <script src="js/semana.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

@@ -1,0 +1,81 @@
+// =============================================================
+//  PANTALLA SEMANA
+//  Los 7 días de esta semana: el color dice cómo es el día
+//  (noche, libre, con el bebé…) y a la derecha, si ya está hecho.
+// =============================================================
+
+const DIAS_CORTOS = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
+
+// Qué tipo de día es, según el turno de la libreta
+function tipoDeDia(turno) {
+  const t = turno.toLowerCase();
+  if (t.startsWith('td')) return { clase: 'chip-bebe', texto: 'Con el bebé' };
+  if (t.startsWith('saliente') && t.includes('noche')) return { clase: 'chip-noche', texto: 'Saliente y noche' };
+  if (t.startsWith('saliente')) return { clase: 'chip-saliente', texto: 'Saliente de noche' };
+  if (t.startsWith('noche')) return { clase: 'chip-noche', texto: 'Noche · 20:30' };
+  if (t.startsWith('día')) return { clase: 'chip-noche', texto: 'Turno de día' };
+  if (t.includes('festivo')) return { clase: 'chip-festivo', texto: 'Libre · festivo' };
+  return { clase: 'chip-libre', texto: 'Libre' };
+}
+
+// "Pull (12:30)" → "Pull"; "Push; si el martes…" → "Push"
+function corto(texto) { return texto.split(/[(;]/)[0].trim(); }
+
+function resumenDelDia(entrada) {
+  if (entrada.turno_previsto.toUpperCase().startsWith('TD')) return 'Descanso total';
+  const partes = sesionesDelDia(entrada).map((s) => s.clave === 'padel' ? 'Pádel' : corto(s.detalle));
+  return partes.length ? partes.join(' · ') : 'Descanso';
+}
+
+// 'hecho' si todo lo que cuenta está apuntado, 'parcial' si algo, '' si nada
+function estadoDelDia(entrada) {
+  const sesiones = sesionesDelDia(entrada).filter((s) => s.cuenta);
+  if (!sesiones.length) return '';
+  const hechas = sesiones.filter((s) => ['hecho', 'me-costo'].includes(estadoDe(datosRobot.diario, entrada.fecha, s.clave))).length;
+  if (hechas === sesiones.length) return 'hecho';
+  return hechas ? 'parcial' : '';
+}
+
+function pintarSemana() {
+  const caja = $('semana-dias');
+  if (!conectado() || !datosRobot) {
+    $('semana-titulo-fecha').textContent = 'Tu semana';
+    $('semana-chip').classList.add('oculto');
+    caja.innerHTML = '<div class="tarjeta tarjeta-vacia"><p>' +
+      (conectado() ? 'Leyendo tu libreta…' : 'Conecta la app con tu robot en Ajustes para ver tu semana.') + '</p></div>';
+    return;
+  }
+  const hoyIso = fechaISO(new Date());
+  const { semana } = buscarDia(datosRobot.plan, hoyIso);
+  if (!semana) {
+    caja.innerHTML = '<div class="tarjeta tarjeta-vacia"><p>Esta semana aún no tiene días asignados. La colocaremos con tu calendario.</p></div>';
+    return;
+  }
+
+  const primero = new Date(semana.dias[0].fecha + 'T00:00:00');
+  const ultimo = new Date(semana.dias[6].fecha + 'T00:00:00');
+  const mes = (d) => d.toLocaleDateString('es-ES', { month: 'long' });
+  $('semana-titulo-fecha').textContent = primero.getDate() + (mes(primero) === mes(ultimo) ? '' : ' de ' + mes(primero)) +
+    ' – ' + ultimo.getDate() + ' de ' + mes(ultimo);
+  $('semana-chip').textContent = 'Semana ' + semana.semana + ' de 16';
+  $('semana-chip').classList.remove('oculto');
+
+  caja.innerHTML = semana.dias.map((e) => {
+    const d = new Date(e.fecha + 'T00:00:00');
+    const tipo = tipoDeDia(e.turno_previsto);
+    const estado = estadoDelDia(e);
+    const esHoy = e.fecha === hoyIso;
+    const marca = estado === 'hecho'
+      ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>'
+      : '';
+    return '<div class="dia-semana' + (esHoy ? ' hoy' : '') + '">' +
+      '<div class="dia-fecha"><div class="dia-nombre">' + DIAS_CORTOS[d.getDay()] + '</div><div class="dia-numero">' + d.getDate() + '</div></div>' +
+      '<div class="dia-cuerpo"><span class="chip-dia ' + tipo.clase + '">' + tipo.texto + '</span>' +
+      '<div class="dia-plan">' + escapar(resumenDelDia(e)) + '</div></div>' +
+      '<div class="dia-estado ' + estado + '" aria-label="' + (estado === 'hecho' ? 'Hecho' : (estado === 'parcial' ? 'A medias' : 'Pendiente')) + '">' + marca + '</div>' +
+      '</div>';
+  }).join('') +
+  (semana.notas && semana.notas.length
+    ? '<div class="tarjeta" style="margin-top: 4px"><p><b style="color:var(--texto)">' + escapar(semana.fase) + ' · ' + escapar(semana.km) + '</b></p><p>' + escapar(semana.notas[0]) + '</p></div>'
+    : '');
+}

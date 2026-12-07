@@ -221,4 +221,5 @@ async function recargarRobot() {
     return;
   }
   pintarHoy();
+  pintarSemana();
 }

@@ -5,9 +5,17 @@
 //  La app enseña la ventana de novedades una sola vez por versión.
 // =============================================================
 
-const VERSION = '1.2.0';
+const VERSION = '1.3.0';
 
 const NOVEDADES = [
+  {
+    version: '1.3.0',
+    fecha: '7 de diciembre de 2026',
+    cambios: [
+      { icono: 'semana', titulo: 'Tu semana', texto: 'Los 7 días de la semana, cada uno con el color de cómo es: noche, libre, festivo o con el bebé.' },
+      { icono: 'botones', titulo: 'De un vistazo', texto: 'Qué toca cada día y una marca en los días que ya has cumplido.' }
+    ]
+  },
   {
     version: '1.2.0',
     fecha: '7 de diciembre de 2026',

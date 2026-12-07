@@ -14,6 +14,7 @@ Dirección: https://miguelbq90.github.io/entrenador-app/
 | `js/avisos.js` | Todo lo de los avisos: llaves, permiso y dirección del iPhone. |
 | `js/robot.js` | La conexión con la caja privada del robot: leer la libreta y apuntar en el diario. La llave nunca va en el código: la pega cada persona en Ajustes. |
 | `js/hoy.js` | La pantalla Hoy: tu día como línea de tiempo, los anillos y los botones. |
+| `js/semana.js` | La pantalla Semana: los 7 días con el color de cada tipo de día y lo que ya está hecho. |
 | `js/app.js` | La lógica: qué pantalla se ve, cómo se rellena Hoy y qué hace cada botón. |
 | `sw.js` | El cartero: se queda escuchando en el iPhone y enseña los avisos aunque la app esté cerrada. |
 | `manifest.webmanifest` | La ficha de la app: nombre, colores e icono. |
