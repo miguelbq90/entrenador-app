@@ -215,3 +215,33 @@ input[type=text], input[type=password] {
 }
 .porque { font-size: 14px; color: #C3CAD9; border-style: dashed; border-color: var(--borde-fuerte); background: #12161F; }
 .porque b { color: var(--texto); }
+
+/* ---------- Tu semana ---------- */
+.chip-semana {
+  height: 30px; padding: 0 12px; border-radius: 15px; background: var(--superficie); border: 1px solid #262C3B;
+  font-size: 13px; font-weight: 600; color: #C3CAD9; display: flex; align-items: center; white-space: nowrap;
+}
+.lista-semana { display: flex; flex-direction: column; gap: 6px; }
+.dia-semana {
+  display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 16px;
+  background: var(--superficie); border: 1.5px solid transparent;
+}
+.dia-semana.hoy { background: #1A1712; border-color: var(--acento); }
+.dia-fecha { width: 40px; text-align: center; flex-shrink: 0; }
+.dia-nombre { font-size: 11px; font-weight: 600; color: var(--suave); text-transform: uppercase; }
+.dia-numero { font-family: var(--letra-titulos); font-size: 20px; font-weight: 700; line-height: 1.1; }
+.dia-semana.hoy .dia-numero { color: var(--acento); }
+.dia-cuerpo { flex-grow: 1; min-width: 0; }
+.chip-dia { display: inline-flex; align-items: center; height: 20px; padding: 0 8px; border-radius: 10px; font-size: 11px; font-weight: 700; }
+.chip-bebe { background: var(--bebe-fondo); color: var(--bebe); }
+.chip-noche { background: var(--noche-fondo); color: var(--noche); }
+.chip-libre { background: var(--libre-fondo); color: var(--libre); }
+.chip-festivo { background: #2A2112; color: var(--aviso); }
+.chip-saliente { background: #1C1F2A; color: #A7B0C4; }
+.dia-plan { font-size: 14px; font-weight: 600; margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dia-estado {
+  width: 28px; height: 28px; border-radius: 14px; flex-shrink: 0; border: 2px solid var(--borde-fuerte);
+  display: flex; align-items: center; justify-content: center; color: #0B0D12;
+}
+.dia-estado.hecho { background: var(--acento); border-color: var(--acento); }
+.dia-estado.parcial { border-color: var(--acento); }
