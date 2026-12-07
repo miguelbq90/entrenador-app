@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <!-- Para que la app ocupe toda la pantalla del iPhone, incluida la zona de la "isla" -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Entrenador</title>
+
+  <!-- Estas líneas le dicen al iPhone que esto es una app y no una web normal -->
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Entrenador">
+  <link rel="apple-touch-icon" href="icon-180.png">
+  <meta name="theme-color" content="#0b1120">
+
+  <style>
+    :root {
+      --fondo: #0b1120;
+      --tarjeta: #151d33;
+      --borde: #24304f;
+      --texto: #e8ecf5;
+      --suave: #93a0bd;
+      --naranja: #f97316;
+      --verde: #22c55e;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--fondo);
+      color: var(--texto);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif;
+      padding: calc(env(safe-area-inset-top) + 20px) 18px calc(env(safe-area-inset-bottom) + 24px);
+      line-height: 1.45;
+    }
+    h1 { font-size: 30px; margin: 0 0 4px; letter-spacing: -0.5px; }
+    .subtitulo { color: var(--suave); margin: 0 0 22px; }
+    .cuenta {
+      background: linear-gradient(135deg, #f97316, #ea580c);
+      border-radius: 20px;
+      padding: 18px 20px;
+      margin-bottom: 18px;
+    }
+    .cuenta .numero { font-size: 46px; font-weight: 800; line-height: 1; }
+    .cuenta .texto { font-weight: 600; opacity: 0.95; }
+    .tarjeta {
+      background: var(--tarjeta);
+      border: 1px solid var(--borde);
+      border-radius: 18px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+    .tarjeta h2 { font-size: 18px; margin: 0 0 8px; }
+    .tarjeta p { margin: 0 0 10px; color: var(--suave); }
+    ol { margin: 0; padding-left: 20px; color: var(--suave); }
+    ol li { margin-bottom: 6px; }
+    b { color: var(--texto); }
+    button {
+      width: 100%;
+      border: 0;
+      border-radius: 14px;
+      padding: 15px;
+      font-size: 17px;
+      font-weight: 700;
+      background: var(--naranja);
+      color: #fff;
+      margin-top: 8px;
+    }
+    button.secundario { background: #26314f; color: var(--texto); font-weight: 600; }
+    button:disabled { opacity: 0.5; }
+    .caja-llave {
+      width: 100%;
+      min-height: 84px;
+      background: #0b1120;
+      color: #cbd5e1;
+      border: 1px solid var(--borde);
+      border-radius: 12px;
+      padding: 10px;
+      font-family: ui-monospace, Menlo, monospace;
+      font-size: 12px;
+      word-break: break-all;
+      resize: none;
+    }
+    .etiqueta {
+      display: inline-block;
+      font-family: ui-monospace, Menlo, monospace;
+      font-size: 13px;
+      background: #26314f;
+      padding: 3px 8px;
+      border-radius: 8px;
+      margin-bottom: 8px;
+      color: var(--texto);
+    }
+    .ok { color: var(--verde); font-weight: 700; }
+    .oculto { display: none; }
+    .aviso { font-size: 14px; color: #fbbf24; }
+    footer { text-align: center; color: #4b5676; font-size: 12px; margin-top: 26px; }
+  </style>
+</head>
+<body>
+  <h1>Robot entrenador</h1>
+  <p class="subtitulo">Tu plan, tus guardias y tu 10k, en un solo sitio.</p>
+
+  <!-- Cuenta atrás hasta la carrera del 28 de febrero de 2027 -->
+  <div class="cuenta">
+    <div class="numero" id="dias">—</div>
+    <div class="texto">días para el 10k (28 de febrero)</div>
+  </div>
+
+  <!-- PANTALLA A: si se abre desde Safari, hay que instalarla primero -->
+  <div class="tarjeta oculto" id="pantalla-instalar">
+    <h2>Primero, instálame en tu iPhone</h2>
+    <p>El iPhone solo deja mandar avisos a las apps que están en la pantalla de inicio.</p>
+    <ol>
+      <li>Toca el botón <b>Compartir</b> de Safari (el cuadrado con la flecha hacia arriba).</li>
+      <li>Elige <b>Añadir a pantalla de inicio</b> y luego <b>Añadir</b>.</li>
+      <li>Cierra Safari y abre la app <b>Entrenador</b> desde su icono.</li>
+    </ol>
+  </div>
+
+  <!-- PANTALLA B: instalada pero sin preparar los avisos -->
+  <div class="tarjeta oculto" id="pantalla-preparar">
+    <h2>Preparar los avisos</h2>
+    <p>Al pulsar el botón pasarán tres cosas:</p>
+    <ol>
+      <li>El iPhone te pedirá permiso para mostrar avisos. Di que <b>Permitir</b>.</li>
+      <li>La app fabricará una pareja de llaves: una pública, que se queda aquí, y una privada, que irá a la caja fuerte del robot.</li>
+      <li>Te enseñará dos textos para copiar a la caja fuerte.</li>
+    </ol>
+    <button id="boton-preparar">Preparar avisos</button>
+    <p class="aviso oculto" id="error-preparar"></p>
+  </div>
+
+  <!-- PANTALLA C: los dos textos que hay que guardar en la caja fuerte de GitHub -->
+  <div class="oculto" id="pantalla-llaves">
+    <div class="tarjeta" id="bloque-privada">
+      <span class="etiqueta">VAPID_PRIVATE_KEY</span>
+      <p>La <b>llave privada</b>. Con ella el robot demuestra que es él quien te escribe. Que no la vea nadie.</p>
+      <textarea class="caja-llave" id="texto-privada" readonly></textarea>
+      <button class="secundario" data-copiar="texto-privada">Copiar llave privada</button>
+    </div>
+
+    <div class="tarjeta">
+      <span class="etiqueta">PUSH_SUBSCRIPTION</span>
+      <p>La <b>dirección</b> de este iPhone para recibir avisos. Quien la tenga junto con la llave privada podría mandarte avisos.</p>
+      <textarea class="caja-llave" id="texto-suscripcion" readonly></textarea>
+      <button class="secundario" data-copiar="texto-suscripcion">Copiar dirección</button>
+    </div>
+
+    <div class="tarjeta" id="bloque-borrar">
+      <p>Cuando hayas guardado los dos textos en la caja fuerte de GitHub, borra la llave privada de este iPhone. Así solo existirá en un sitio: la caja fuerte.</p>
+      <button id="boton-borrar">Ya los he guardado: borrar la llave privada</button>
+    </div>
+  </div>
+
+  <!-- PANTALLA D: todo listo -->
+  <div class="tarjeta oculto" id="pantalla-lista">
+    <h2><span class="ok">✓</span> Avisos preparados</h2>
+    <p>Este iPhone ya puede recibir avisos de tu robot. En la fase 2 aquí verás tu entreno de cada día.</p>
+    <p id="estado-permiso"></p>
+    <button class="secundario" id="boton-rehacer">Los avisos dejaron de llegar: rehacer dirección</button>
+  </div>
+
+  <footer>Robot entrenador · fase 1</footer>
+
+  <script>
+    // ------------------------------------------------------------
+    // 1. CUENTA ATRÁS: cuántos días faltan para el 28/02/2027
+    // ------------------------------------------------------------
+    (function cuentaAtras() {
+      const hoy = new Date();
+      hoy.setHours(0, 0, 0, 0);
+      const carrera = new Date(2027, 1, 28); // los meses empiezan en 0: 1 = febrero
+      const dias = Math.round((carrera - hoy) / 86400000);
+      document.getElementById('dias').textContent = dias > 0 ? dias : '¡Hoy!';
+    })();
+
+    // ------------------------------------------------------------
+    // 2. HERRAMIENTAS PEQUEÑAS
+    // ------------------------------------------------------------
+    // Convierte bytes a "base64url", el formato de texto que usan las llaves
+    function aBase64url(bytes) {
+      let texto = '';
+      bytes.forEach(b => { texto += String.fromCharCode(b); });
+      return btoa(texto).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+    // Hace lo contrario: de texto base64url a bytes
+    function deBase64url(texto) {
+      const relleno = '='.repeat((4 - texto.length % 4) % 4);
+      const normal = (texto + relleno).replace(/-/g, '+').replace(/_/g, '/');
+      return Uint8Array.from(atob(normal), c => c.charCodeAt(0));
+    }
+    function mostrar(id) { document.getElementById(id).classList.remove('oculto'); }
+    function ocultar(id) { document.getElementById(id).classList.add('oculto'); }
+
+    // localStorage es la "libreta" de la app dentro de este iPhone
+    const libreta = {
+      leer: (clave) => { try { return localStorage.getItem(clave); } catch (e) { return null; } },
+      escribir: (clave, valor) => { try { localStorage.setItem(clave, valor); } catch (e) {} },
+      borrar: (clave) => { try { localStorage.removeItem(clave); } catch (e) {} }
+    };
+
+    // ------------------------------------------------------------
+    // 3. ¿ESTÁ INSTALADA? ¿PUEDE RECIBIR AVISOS?
+    // ------------------------------------------------------------
+    const instalada = window.navigator.standalone === true ||
+                      window.matchMedia('(display-mode: standalone)').matches;
+    const admiteAvisos = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+
+    // El "service worker" es el cartero: un pequeño programa que se queda
+    // escuchando aunque la app esté cerrada, y enseña los avisos que llegan.
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js');
+    }
+
+    function decidirPantalla() {
+      ['pantalla-instalar', 'pantalla-preparar', 'pantalla-llaves', 'pantalla-lista'].forEach(ocultar);
+
+      if (!instalada || !admiteAvisos) {
+        mostrar('pantalla-instalar');
+        return;
+      }
+      if (libreta.leer('llavePrivada')) {
+        // Llaves creadas pero todavía no guardadas en la caja fuerte
+        enseñarLlaves();
+        return;
+      }
+      if (libreta.leer('suscripcion')) {
+        mostrar('pantalla-lista');
+        document.getElementById('estado-permiso').textContent =
+          'Permiso de avisos: ' + (Notification.permission === 'granted' ? 'concedido ✓' : 'NO concedido');
+        return;
+      }
+      mostrar('pantalla-preparar');
+    }
+
+    function enseñarLlaves() {
+      mostrar('pantalla-llaves');
+      const privada = libreta.leer('llavePrivada');
+      if (privada) {
+        document.getElementById('texto-privada').value = privada;
+        mostrar('bloque-privada');
+        mostrar('bloque-borrar');
+      } else {
+        // Al rehacer la dirección, la llave privada ya está en la caja fuerte
+        ocultar('bloque-privada');
+        ocultar('bloque-borrar');
+      }
+      document.getElementById('texto-suscripcion').value = libreta.leer('suscripcion') || '';
+    }
+
+    // ------------------------------------------------------------
+    // 4. PREPARAR LOS AVISOS
+    // ------------------------------------------------------------
+    async function suscribirse(llavePublicaBytes) {
+      const registro = await navigator.serviceWorker.ready;
+      // Si ya había una dirección vieja, la quitamos para empezar limpio
+      const vieja = await registro.pushManager.getSubscription();
+      if (vieja) await vieja.unsubscribe();
+      const suscripcion = await registro.pushManager.subscribe({
+        userVisibleOnly: true,               // el iPhone exige que cada aviso se vea
+        applicationServerKey: llavePublicaBytes
+      });
+      libreta.escribir('suscripcion', JSON.stringify(suscripcion.toJSON()));
+    }
+
+    document.getElementById('boton-preparar').addEventListener('click', async () => {
+      const boton = document.getElementById('boton-preparar');
+      const error = document.getElementById('error-preparar');
+      boton.disabled = true;
+      ocultar('error-preparar');
+      try {
+        // a) Pedir permiso (tiene que ser justo después de tocar el botón)
+        const permiso = await Notification.requestPermission();
+        if (permiso !== 'granted') {
+          throw new Error('No has dado permiso para los avisos. Ve a Ajustes → Notificaciones → Entrenador y actívalos.');
+        }
+
+        // b) Fabricar la pareja de llaves (tipo "P-256", el estándar de los avisos web)
+        const pareja = await crypto.subtle.generateKey(
+          { name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']
+        );
+        const publica = new Uint8Array(await crypto.subtle.exportKey('raw', pareja.publicKey));
+        const privada = (await crypto.subtle.exportKey('jwk', pareja.privateKey)).d;
+
+        libreta.escribir('llavePublica', aBase64url(publica));
+        libreta.escribir('llavePrivada', privada);
+
+        // c) Darse de alta en el servicio de avisos de Apple con la llave pública
+        await suscribirse(publica);
+
+        decidirPantalla();
+      } catch (e) {
+        error.textContent = e.message || String(e);
+        mostrar('error-preparar');
+        boton.disabled = false;
+      }
+    });
+
+    // ------------------------------------------------------------
+    // 5. BOTONES DE COPIAR, BORRAR Y REHACER
+    // ------------------------------------------------------------
+    document.querySelectorAll('[data-copiar]').forEach(boton => {
+      boton.addEventListener('click', async () => {
+        const caja = document.getElementById(boton.dataset.copiar);
+        const original = boton.textContent;
+        try {
+          await navigator.clipboard.writeText(caja.value);
+        } catch (e) {
+          caja.select(); // si falla, al menos lo dejamos seleccionado
+        }
+        boton.textContent = 'Copiado ✓';
+        setTimeout(() => { boton.textContent = original; }, 1800);
+      });
+    });
+
+    document.getElementById('boton-borrar').addEventListener('click', () => {
+      if (confirm('¿Seguro que ya guardaste los dos textos en la caja fuerte de GitHub?')) {
+        libreta.borrar('llavePrivada');
+        decidirPantalla();
+      }
+    });
+
+    // Si algún día el iPhone cambia la dirección de avisos, se crea otra
+    // con la misma llave pública (la privada ya está a salvo en la caja fuerte)
+    document.getElementById('boton-rehacer').addEventListener('click', async () => {
+      const publica = libreta.leer('llavePublica');
+      if (!publica) {
+        libreta.borrar('suscripcion');
+        decidirPantalla();
+        return;
+      }
+      try {
+        await suscribirse(deBase64url(publica));
+        enseñarLlaves();
+        ocultar('pantalla-lista');
+      } catch (e) {
+        alert('No se pudo rehacer: ' + (e.message || e));
+      }
+    });
+
+    decidirPantalla();
+  </script>
+</body>
+</html>
