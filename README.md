@@ -12,6 +12,8 @@ Dirección: https://miguelbq90.github.io/entrenador-app/
 | `css/estilos.css` | El aspecto: colores, letra y forma de cada pieza. Los colores de toda la app están arriba, en `:root`. |
 | `js/version.js` | El número de versión y la lista de novedades de cada actualización. |
 | `js/avisos.js` | Todo lo de los avisos: llaves, permiso y dirección del iPhone. |
+| `js/robot.js` | La conexión con la caja privada del robot: leer la libreta y apuntar en el diario. La llave nunca va en el código: la pega cada persona en Ajustes. |
+| `js/hoy.js` | La pantalla Hoy: tu día como línea de tiempo, los anillos y los botones. |
 | `js/app.js` | La lógica: qué pantalla se ve, cómo se rellena Hoy y qué hace cada botón. |
 | `sw.js` | El cartero: se queda escuchando en el iPhone y enseña los avisos aunque la app esté cerrada. |
 | `manifest.webmanifest` | La ficha de la app: nombre, colores e icono. |

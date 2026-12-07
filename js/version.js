@@ -5,9 +5,19 @@
 //  La app enseña la ventana de novedades una sola vez por versión.
 // =============================================================
 
-const VERSION = '1.1.0';
+const VERSION = '1.2.0';
 
 const NOVEDADES = [
+  {
+    version: '1.2.0',
+    fecha: '7 de diciembre de 2026',
+    cambios: [
+      { icono: 'conexion', titulo: 'Conectada a tu robot', texto: 'La app lee tu libreta: en Hoy ves tu turno y tus sesiones con su hora.' },
+      { icono: 'botones', titulo: 'Apunta cómo fue', texto: 'Hecho, Me costó, Posponer o Molestia, con un toque. Queda en tu diario.' },
+      { icono: 'anillos', titulo: 'Anillos de verdad', texto: 'Sesiones de la semana y días de racha, calculados con tu diario.' },
+      { icono: 'porque', titulo: 'Por qué hoy', texto: 'Una explicación según tu turno: saliente, noche o día.' }
+    ]
+  },
   {
     version: '1.1.0',
     fecha: '7 de diciembre de 2026',
