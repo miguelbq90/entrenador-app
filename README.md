@@ -8,7 +8,17 @@ Dirección: https://miguelbq90.github.io/entrenador-app/
 
 | Archivo | Para qué sirve |
 |---|---|
-| `index.html` | La app: cuenta atrás para el 10k y preparación de los avisos. |
+| `index.html` | El esqueleto: las pantallas (Hoy, Semana, Progreso, Ajustes), la barra flotante y la ventana de novedades. |
+| `css/estilos.css` | El aspecto: colores, letra y forma de cada pieza. Los colores de toda la app están arriba, en `:root`. |
+| `js/version.js` | El número de versión y la lista de novedades de cada actualización. |
+| `js/avisos.js` | Todo lo de los avisos: llaves, permiso y dirección del iPhone. |
+| `js/app.js` | La lógica: qué pantalla se ve, cómo se rellena Hoy y qué hace cada botón. |
 | `sw.js` | El cartero: se queda escuchando en el iPhone y enseña los avisos aunque la app esté cerrada. |
-| `manifest.webmanifest` | La ficha de la app: nombre, colores e icono, para que el iPhone la trate como una app. |
+| `manifest.webmanifest` | La ficha de la app: nombre, colores e icono. |
 | `icon-*.png` | El icono de la pantalla de inicio. |
+
+## Cómo se publica una actualización
+
+1. Se cambia lo necesario en su pieza.
+2. Si cambia cómo se usa la app, se sube el número en `js/version.js` y se añaden sus novedades.
+3. Al abrir la app, cada persona ve una sola vez la ventana con las novedades.

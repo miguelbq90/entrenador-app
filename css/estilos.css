@@ -1,0 +1,188 @@
+/* =============================================================
+   ESTILOS DE LA APP
+   Aquí viven los colores, la letra y el aspecto de cada pieza.
+   Si quieres cambiar un color en toda la app, cámbialo en :root.
+   ============================================================= */
+
+:root {
+  /* Colores base */
+  --fondo: #0B0D12;
+  --superficie: #151922;
+  --superficie-2: #1E2433;
+  --borde: #1F2433;
+  --borde-fuerte: #2A3142;
+  --texto: #F2F4F8;
+  --suave: #9AA3B8;
+  --tenue: #6B7489;
+
+  /* Color de energía: solo para lo importante */
+  --acento: #FF6B1A;
+  --acento-fondo: #2A1A10;
+
+  /* Un color por tipo de día */
+  --noche: #7DD3FC;
+  --noche-fondo: #10202B;
+  --libre: #86EFAC;
+  --libre-fondo: #13221A;
+  --bebe: #F0ABFC;
+  --bebe-fondo: #2A1530;
+  --aviso: #FCD34D;
+  --molestia: #FDA4AF;
+
+  /* Letra */
+  --letra-texto: Inter, -apple-system, BlinkMacSystemFont, sans-serif;
+  --letra-titulos: 'Space Grotesk', Inter, -apple-system, sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--fondo);
+  color: var(--texto);
+  font-family: var(--letra-texto);
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ---------- Estructura general ---------- */
+.pantalla {
+  display: none;
+  padding: calc(env(safe-area-inset-top) + 18px) 20px calc(env(safe-area-inset-bottom) + 110px);
+  flex-direction: column;
+  gap: 14px;
+}
+.pantalla.activa { display: flex; }
+
+.cabecera { display: flex; justify-content: space-between; align-items: flex-start; }
+.antetitulo {
+  font-size: 13px; color: var(--suave); font-weight: 500;
+  text-transform: uppercase; letter-spacing: 0.6px;
+}
+h1 {
+  margin: 4px 0 0; font-family: var(--letra-titulos);
+  font-size: 28px; font-weight: 700; letter-spacing: -0.5px; line-height: 1.15;
+}
+h2 {
+  margin: 0; font-family: var(--letra-titulos);
+  font-size: 20px; font-weight: 700;
+}
+.fila-titulo { display: flex; justify-content: space-between; align-items: baseline; margin-top: 2px; }
+.nota { font-size: 13px; color: var(--suave); }
+
+/* ---------- Tarjetas ---------- */
+.tarjeta {
+  background: var(--superficie);
+  border: 1px solid var(--borde);
+  border-radius: 20px;
+  padding: 16px;
+}
+.tarjeta p { margin: 0 0 8px; color: var(--suave); }
+.tarjeta p:last-child { margin-bottom: 0; }
+.tarjeta-vacia { border-style: dashed; border-color: var(--borde-fuerte); background: #12161F; }
+
+/* ---------- Los tres marcadores (anillos) ---------- */
+.marcadores { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.marcador {
+  padding: 12px 8px 10px; border-radius: 20px; background: var(--superficie);
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+}
+.anillo { position: relative; width: 60px; height: 60px; }
+.anillo svg { display: block; }
+.anillo .valor {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  font-family: var(--letra-titulos); font-size: 17px; font-weight: 700;
+}
+.marcador .etiqueta { font-size: 12px; font-weight: 600; color: #C3CAD9; text-align: center; }
+
+/* ---------- Botones ---------- */
+button, .boton {
+  font-family: var(--letra-texto);
+  border: 0;
+  border-radius: 16px;
+  min-height: 48px;
+  padding: 12px 16px;
+  font-size: 16px;
+  font-weight: 700;
+  background: var(--acento);
+  color: #0B0D12;
+  width: 100%;
+  cursor: pointer;
+}
+button.secundario { background: var(--superficie); color: var(--texto); border: 1px solid var(--borde-fuerte); font-weight: 600; }
+button:disabled { opacity: 0.5; }
+.boton-redondo {
+  width: 44px; height: 44px; min-height: 44px; padding: 0; border-radius: 22px;
+  background: var(--superficie); border: 1px solid #262C3B; color: var(--texto);
+  display: flex; align-items: center; justify-content: center;
+}
+
+/* ---------- Ajustes ---------- */
+.grupo-ajustes { display: flex; flex-direction: column; gap: 10px; }
+.grupo-ajustes h3 { margin: 0; font-size: 13px; color: var(--suave); text-transform: uppercase; letter-spacing: 0.6px; }
+.estado { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+.punto { width: 10px; height: 10px; border-radius: 5px; background: var(--tenue); flex-shrink: 0; }
+.punto.ok { background: var(--libre); }
+.punto.mal { background: var(--molestia); }
+label { font-size: 14px; color: var(--suave); }
+input[type=text] {
+  width: 100%; min-height: 48px; border-radius: 14px; border: 1px solid var(--borde-fuerte);
+  background: var(--fondo); color: var(--texto); font-size: 16px; padding: 0 14px; font-family: var(--letra-texto);
+}
+.caja-llave {
+  width: 100%; min-height: 84px; background: var(--fondo); color: #cbd5e1;
+  border: 1px solid var(--borde-fuerte); border-radius: 12px; padding: 10px;
+  font-family: ui-monospace, Menlo, monospace; font-size: 12px; word-break: break-all; resize: none;
+}
+.firma { text-align: center; color: #3F4862; font-size: 11px; margin-top: 10px; }
+
+/* ---------- Barra flotante (efecto cristal, estilo iOS 26) ---------- */
+.barra {
+  position: fixed; left: 24px; right: 24px;
+  bottom: calc(env(safe-area-inset-bottom) + 14px);
+  height: 62px; border-radius: 31px;
+  background: rgba(28, 33, 46, 0.72);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  backdrop-filter: blur(22px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  display: flex; align-items: center; padding: 0 8px; z-index: 10;
+}
+.barra button {
+  flex: 1; height: 46px; min-height: 46px; border-radius: 23px; padding: 0;
+  background: transparent; color: #C3CAD9; font-size: 11px; font-weight: 600;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+}
+.barra button.activa { background: rgba(255, 255, 255, 0.09); color: var(--acento); }
+
+/* ---------- Ventana de novedades ---------- */
+.velo {
+  position: fixed; inset: 0; background: rgba(6, 7, 10, 0.75); z-index: 20;
+  display: none; align-items: flex-end;
+}
+.velo.visible { display: flex; }
+.hoja {
+  width: 100%; background: var(--superficie); border-top: 1px solid #262C3B;
+  border-radius: 32px 32px 0 0;
+  padding: 12px 22px calc(env(safe-area-inset-bottom) + 24px);
+  display: flex; flex-direction: column; gap: 16px; max-height: 88vh; overflow-y: auto;
+}
+.asa { width: 40px; height: 5px; border-radius: 3px; background: #343B4E; align-self: center; }
+.etiqueta-version {
+  align-self: flex-start; height: 26px; padding: 0 10px; border-radius: 13px;
+  background: var(--acento); color: #0B0D12; font-size: 12px; font-weight: 700;
+  display: flex; align-items: center;
+}
+.novedad { display: flex; gap: 14px; align-items: flex-start; }
+.novedad .icono {
+  width: 44px; height: 44px; border-radius: 14px; background: var(--superficie-2); color: var(--acento);
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.novedad .titulo { font-size: 16px; font-weight: 600; }
+.novedad .texto { font-size: 14px; color: var(--suave); margin-top: 2px; }
+
+/* ---------- Pantalla de instalación ---------- */
+.instalar ol { margin: 0; padding-left: 20px; color: var(--suave); }
+.instalar li { margin-bottom: 6px; }
+.instalar b { color: var(--texto); }
+.oculto { display: none !important; }
