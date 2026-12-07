@@ -21,10 +21,14 @@ function tipoDeDia(turno) {
 // "Pull (12:30)" → "Pull"; "Push; si el martes…" → "Push"
 function corto(texto) { return texto.split(/[(;]/)[0].trim(); }
 
+// Una línea por sesión, con su hora: "12:30  Push"
 function resumenDelDia(entrada) {
-  if (entrada.turno_previsto.toUpperCase().startsWith('TD')) return 'Descanso total';
-  const partes = sesionesDelDia(entrada).map((s) => s.clave === 'padel' ? 'Pádel' : corto(s.detalle));
-  return partes.length ? partes.join(' · ') : 'Descanso';
+  if (entrada.turno_previsto.toUpperCase().startsWith('TD')) return '<div class="dia-plan">Descanso total</div>';
+  const sesiones = sesionesDelDia(entrada);
+  if (!sesiones.length) return '<div class="dia-plan">Descanso</div>';
+  return sesiones.map((s) =>
+    '<div class="dia-plan"><span class="dia-hora">' + s.hora + '</span>' +
+    escapar(s.clave === 'padel' ? 'Pádel · ' + s.detalle : corto(s.detalle)) + '</div>').join('');
 }
 
 // 'hecho' si todo lo que cuenta está apuntado, 'parcial' si algo, '' si nada
@@ -71,7 +75,7 @@ function pintarSemana() {
     return '<div class="dia-semana' + (esHoy ? ' hoy' : '') + '">' +
       '<div class="dia-fecha"><div class="dia-nombre">' + DIAS_CORTOS[d.getDay()] + '</div><div class="dia-numero">' + d.getDate() + '</div></div>' +
       '<div class="dia-cuerpo"><span class="chip-dia ' + tipo.clase + '">' + tipo.texto + '</span>' +
-      '<div class="dia-plan">' + escapar(resumenDelDia(e)) + '</div></div>' +
+      resumenDelDia(e) + '</div>' +
       '<div class="dia-estado ' + estado + '" aria-label="' + (estado === 'hecho' ? 'Hecho' : (estado === 'parcial' ? 'A medias' : 'Pendiente')) + '">' + marca + '</div>' +
       '</div>';
   }).join('') +

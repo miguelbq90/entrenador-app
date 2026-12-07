@@ -44,20 +44,38 @@ function buscarDia(plan, iso) {
   return { semana: null, entrada: null };
 }
 
+// Las horas salen de tu perfil en el robot (usuarios/<tú>/perfil.json)
+function horarios() {
+  const h = (datosRobot && datosRobot.perfil && datosRobot.perfil.horarios) || {};
+  return {
+    gimnasio: h.gimnasio || '12:30',
+    carrera: h.carrera || '17:00',
+    nocheCarrera: h.carrera_dia_de_noche || '16:30',
+    tirada: h.tirada_larga || '16:00',
+    padel: h.padel || 'Tarde',
+    padelDuracion: h.padel_duracion || '1 h 30'
+  };
+}
+
+// Quita de un texto las horas que ya enseñamos aparte: "Pull (12:30)" → "Pull"
+function limpiar(t) { return t.replace(/\s*\((tarde|12:30)\)/gi, '').trim(); }
+
 // Convierte una línea de la libreta en sesiones con su hora
 function sesionesDelDia(entrada) {
   const lista = [];
   if (!entrada || entrada.turno_previsto.toUpperCase().startsWith('TD')) return lista;
+  const h = horarios();
   if (!esDescanso(entrada.gimnasio)) {
-    lista.push({ clave: 'gimnasio', nombre: 'Gimnasio', detalle: entrada.gimnasio, hora: '12:30',
+    lista.push({ clave: 'gimnasio', nombre: 'Gimnasio', detalle: limpiar(entrada.gimnasio), hora: h.gimnasio,
                  cuenta: !/solo si/i.test(entrada.gimnasio) });
   }
   const c = entrada.carrera;
   if (/^pádel/i.test(c)) {
-    lista.push({ clave: 'padel', nombre: 'Pádel', detalle: c.replace(/^pádel,?\s*/i, '') || '1 h 30', hora: 'Tarde', cuenta: true });
+    lista.push({ clave: 'padel', nombre: 'Pádel', detalle: c.replace(/^pádel,?\s*/i, '') || h.padelDuracion, hora: h.padel, cuenta: true });
   } else if (!esDescanso(c)) {
     const opcional = /^opcional/i.test(c);
-    lista.push({ clave: 'carrera', nombre: opcional ? 'Carrera opcional' : 'Carrera', detalle: c, hora: 'Tarde', cuenta: !opcional });
+    const hora = /tirada/i.test(c) ? h.tirada : (/noche/i.test(entrada.turno_previsto) ? h.nocheCarrera : h.carrera);
+    lista.push({ clave: 'carrera', nombre: opcional ? 'Carrera opcional' : 'Carrera', detalle: limpiar(c), hora, cuenta: !opcional });
   }
   return lista;
 }

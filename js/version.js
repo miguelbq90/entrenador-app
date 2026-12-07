@@ -5,9 +5,17 @@
 //  La app enseña la ventana de novedades una sola vez por versión.
 // =============================================================
 
-const VERSION = '1.3.0';
+const VERSION = '1.3.1';
 
 const NOVEDADES = [
+  {
+    version: '1.3.1',
+    fecha: '7 de diciembre de 2026',
+    cambios: [
+      { icono: 'semana', titulo: 'Horas en cada sesión', texto: 'Gimnasio a las 12:30, carreras a las 17:00, tiradas a las 16:00 y a las 16:30 los días de noche. En Hoy, en Semana y en el aviso.' },
+      { icono: 'novedades', titulo: 'Actualizaciones al momento', texto: 'La app comprueba si hay versión nueva cada vez que la abres.' }
+    ]
+  },
   {
     version: '1.3.0',
     fecha: '7 de diciembre de 2026',
