@@ -239,6 +239,7 @@ input[type=text], input[type=password] {
 .chip-festivo { background: #2A2112; color: var(--aviso); }
 .chip-saliente { background: #1C1F2A; color: #A7B0C4; }
 .dia-plan { font-size: 14px; font-weight: 600; margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dia-hora { display: inline-block; min-width: 46px; font-family: var(--letra-titulos); font-size: 13px; font-weight: 700; color: var(--acento); }
 .dia-estado {
   width: 28px; height: 28px; border-radius: 14px; flex-shrink: 0; border: 2px solid var(--borde-fuerte);
   display: flex; align-items: center; justify-content: center; color: #0B0D12;
