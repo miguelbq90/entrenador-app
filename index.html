@@ -55,13 +55,10 @@
 
     <div class="fila-titulo">
       <h2>Tu día</h2>
-      <div class="nota">Pronto, leído de tu calendario</div>
+      <div class="nota" id="hoy-nota"></div>
     </div>
 
-    <div class="tarjeta tarjeta-vacia">
-      <p><b style="color: var(--texto)">Aquí verás tu día.</b></p>
-      <p>Cuando conectemos la app con tu robot (fase 2.4), aparecerán tu turno, tus citas y las sesiones que tocan, con su hora y su porqué.</p>
-    </div>
+    <div id="hoy-dia"></div>
   </section>
 
   <!-- ======================== SEMANA ======================== -->
@@ -97,6 +94,20 @@
       <h3>Tu nombre</h3>
       <label for="campo-nombre">Para saludarte por las mañanas</label>
       <input type="text" id="campo-nombre" autocomplete="given-name" placeholder="Tu nombre">
+    </div>
+
+    <div class="tarjeta grupo-ajustes">
+      <h3>Conexión con tu robot</h3>
+      <div class="estado"><span class="punto" id="estado-robot-punto"></span><span id="estado-robot-texto"></span></div>
+      <div class="grupo-ajustes" id="bloque-conectar">
+        <label for="campo-llave">Llave de la caja entrenador-cerebro</label>
+        <input type="password" id="campo-llave" autocomplete="off" placeholder="github_pat_…">
+        <label for="campo-usuario">Tu carpeta en el robot</label>
+        <input type="text" id="campo-usuario" autocomplete="off" autocapitalize="none" placeholder="miguel">
+        <button id="boton-conectar">Conectar</button>
+      </div>
+      <button id="boton-desconectar" class="secundario oculto">Quitar la llave de este iPhone</button>
+      <p class="oculto" id="error-robot" style="color: var(--aviso)"></p>
     </div>
 
     <div class="tarjeta grupo-ajustes">
@@ -160,6 +171,8 @@
   <!-- Las piezas de la app, en este orden -->
   <script src="js/version.js"></script>
   <script src="js/avisos.js"></script>
+  <script src="js/robot.js"></script>
+  <script src="js/hoy.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

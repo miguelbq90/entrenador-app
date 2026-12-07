@@ -1,0 +1,224 @@
+// =============================================================
+//  PANTALLA HOY
+//  Con la libreta del robot dibuja tu día: turno, sesiones con su
+//  hora, los tres marcadores y los botones para apuntar cómo fue.
+// =============================================================
+
+const FECHA_CARRERA = new Date(2027, 1, 28); // por si aún no hay conexión
+const ESTADOS = {
+  'hecho': 'Hecho ✓',
+  'me-costo': 'Me costó',
+  'posponer': 'Pospuesta',
+  'molestia': 'Molestia'
+};
+let datosRobot = null; // lo último que leímos de la caja
+
+function fechaISO(d) {
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+function esDescanso(t) { return !t || t.trim().toLowerCase().startsWith('descanso'); }
+function escapar(t) {
+  return String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+function diasParaCarrera() {
+  const hoy = new Date(); hoy.setHours(0, 0, 0, 0);
+  const meta = datosRobot ? new Date(datosRobot.perfil.carrera.fecha + 'T00:00:00') : FECHA_CARRERA;
+  return Math.max(0, Math.round((meta - hoy) / 86400000));
+}
+
+function saludo() {
+  const h = new Date().getHours();
+  const base = h >= 6 && h < 13 ? 'Buenos días' : (h >= 13 && h < 21 ? 'Buenas tardes' : 'Buenas noches');
+  const nombre = libreta.leer('nombre') || (datosRobot && datosRobot.perfil.nombre);
+  return nombre ? base + ', ' + nombre : base;
+}
+
+// Busca el día en la libreta → { semana, entrada } o nulos
+function buscarDia(plan, iso) {
+  for (const semana of plan.semanas) {
+    for (const entrada of semana.dias) {
+      if (entrada.fecha === iso) return { semana, entrada };
+    }
+  }
+  return { semana: null, entrada: null };
+}
+
+// Convierte una línea de la libreta en sesiones con su hora
+function sesionesDelDia(entrada) {
+  const lista = [];
+  if (!entrada || entrada.turno_previsto.toUpperCase().startsWith('TD')) return lista;
+  if (!esDescanso(entrada.gimnasio)) {
+    lista.push({ clave: 'gimnasio', nombre: 'Gimnasio', detalle: entrada.gimnasio, hora: '12:30',
+                 cuenta: !/solo si/i.test(entrada.gimnasio) });
+  }
+  const c = entrada.carrera;
+  if (/^pádel/i.test(c)) {
+    lista.push({ clave: 'padel', nombre: 'Pádel', detalle: c.replace(/^pádel,?\s*/i, '') || '1 h 30', hora: 'Tarde', cuenta: true });
+  } else if (!esDescanso(c)) {
+    const opcional = /^opcional/i.test(c);
+    lista.push({ clave: 'carrera', nombre: opcional ? 'Carrera opcional' : 'Carrera', detalle: c, hora: 'Tarde', cuenta: !opcional });
+  }
+  return lista;
+}
+
+function estadoDe(diario, iso, clave) {
+  const e = diario.find((d) => d.fecha === iso && d.sesion === clave);
+  return e ? e.estado : null;
+}
+
+// Sesiones hechas / previstas en la semana de hoy
+function cuentaSemana(semana, diario) {
+  if (!semana) return { hechas: 0, total: 0 };
+  let hechas = 0, total = 0;
+  semana.dias.forEach((d) => sesionesDelDia(d).filter((s) => s.cuenta).forEach((s) => {
+    total++;
+    const est = estadoDe(diario, d.fecha, s.clave);
+    if (est === 'hecho' || est === 'me-costo') hechas++;
+  }));
+  return { hechas, total };
+}
+
+// Días seguidos cumpliendo el plan (desde que empezaste a usar el diario)
+function racha(plan, diario) {
+  if (!diario.length) return 0;
+  const primera = diario.map((d) => d.fecha).sort()[0];
+  let dias = 0;
+  const d = new Date(); d.setHours(0, 0, 0, 0);
+  const hoyIso = fechaISO(d);
+  for (let i = 0; i < 400; i++) {
+    const iso = fechaISO(d);
+    if (iso < primera) break;
+    const { entrada } = buscarDia(plan, iso);
+    const tocaban = sesionesDelDia(entrada).filter((s) => s.cuenta);
+    const cumplido = tocaban.every((s) => ['hecho', 'me-costo'].includes(estadoDe(diario, iso, s.clave)));
+    if (cumplido) dias++;
+    else if (iso !== hoyIso) break; // hoy aún puede completarse: no corta la racha
+    d.setDate(d.getDate() - 1);
+  }
+  return dias;
+}
+
+// Una explicación corta según el turno (las reglas de tu plan)
+function porQueHoy(entrada, perfil) {
+  const t = (entrada && entrada.turno_previsto || '').toLowerCase();
+  if (t.includes('saliente')) return 'Sales de una noche: duerme primero. El gimnasio de las 12:30 solo si has dormido al menos 3 horas.';
+  if (t.includes('noche')) return 'Esta noche tienes turno: si corres, termina antes de las ' + perfil.horarios.noche_carrera_termina_antes_de + ' para cenar con calma.';
+  if (t.startsWith('día')) return 'Hoy tienes turno de día: lo importante es descansar bien.';
+  return '';
+}
+
+function pintarMarcadores(semana) {
+  const dias = diasParaCarrera();
+  let sesiones = '–', propSes = 0, textoRacha = '–', propRacha = 0;
+  if (datosRobot) {
+    const c = cuentaSemana(semana, datosRobot.diario);
+    sesiones = c.hechas + '/' + c.total;
+    propSes = c.total ? c.hechas / c.total : 0;
+    const r = racha(datosRobot.plan, datosRobot.diario);
+    textoRacha = r;
+    propRacha = Math.min(1, r / 14);
+  }
+  $('marcadores').innerHTML =
+    '<div class="marcador">' + anillo(sesiones, propSes, 'var(--acento)') + '<div class="etiqueta">Sesiones semana</div></div>' +
+    '<div class="marcador">' + anillo(textoRacha, propRacha, 'var(--libre)') + '<div class="etiqueta">Días de racha</div></div>' +
+    '<div class="marcador">' + anillo(dias, 1 - dias / 112, 'var(--noche)') + '<div class="etiqueta">Días al 10K</div></div>';
+}
+
+function filaLinea(hora, color, contenido, extraClase) {
+  return '<div class="fila-dia ' + (extraClase || '') + '"><div class="hora">' + hora + '</div>' +
+    '<div class="punto-dia" style="background:' + color + '"></div><div class="bloque">' + contenido + '</div></div>';
+}
+
+function pintarDia() {
+  const caja = $('hoy-dia');
+  if (!conectado()) {
+    $('hoy-nota').textContent = 'Sin conectar';
+    caja.innerHTML = '<div class="tarjeta tarjeta-vacia"><p><b style="color:var(--texto)">Aquí verás tu día.</b></p>' +
+      '<p>Conecta la app con tu robot en Ajustes para ver tu turno y tus sesiones.</p>' +
+      '<button class="secundario" onclick="irA(\'ajustes\')">Ir a Ajustes</button></div>';
+    return;
+  }
+  if (!datosRobot) {
+    caja.innerHTML = '<div class="tarjeta"><p>Leyendo tu libreta…</p></div>';
+    return;
+  }
+  $('hoy-nota').textContent = 'De tu libreta';
+  const iso = fechaISO(new Date());
+  const { semana, entrada } = buscarDia(datosRobot.plan, iso);
+  if (!entrada) {
+    caja.innerHTML = '<div class="tarjeta tarjeta-vacia"><p>Esta semana aún no tiene días asignados. La colocaremos con tu calendario.</p></div>';
+    return;
+  }
+
+  let html = '';
+  const turno = entrada.turno_previsto;
+  if (turno.toUpperCase().startsWith('TD')) {
+    html += filaLinea('Todo el día', 'var(--bebe)', '<div class="bloque-bebe">Día con el bebé · descanso total</div>');
+  } else {
+    if (/saliente/i.test(turno)) html += filaLinea('8:30', 'var(--noche)', '<div class="bloque-noche">Sales de la noche: duerme primero</div>');
+    if (/^libre/i.test(turno)) html += filaLinea('Mañana', 'var(--libre)', '<div class="bloque-libre">Día libre' + (/festivo/i.test(turno) ? ' · festivo' : '') + '</div>');
+    if (/^día/i.test(turno)) html += filaLinea('8:30', 'var(--noche)', '<div class="bloque-noche">Turno de día · hasta las 20:30</div>');
+
+    sesionesDelDia(entrada).forEach((s) => {
+      const est = estadoDe(datosRobot.diario, iso, s.clave);
+      const pie = est
+        ? '<div class="chip-estado">' + ESTADOS[est] + '</div>'
+        : '<div class="botones-sesion">' +
+          ['hecho', 'me-costo', 'posponer', 'molestia'].map((e) =>
+            '<button class="' + (e === 'hecho' ? '' : 'secundario') + (e === 'molestia' ? ' molestia' : '') + '" ' +
+            'data-sesion="' + s.clave + '" data-estado="' + e + '">' + ESTADOS[e].replace(' ✓', '') + '</button>').join('') +
+          '</div>';
+      html += filaLinea(s.hora, est ? 'var(--tenue)' : 'var(--acento)',
+        '<div class="bloque-sesion' + (est ? ' hecha' : '') + '"><div class="nombre">' + s.nombre + '</div>' +
+        '<div class="detalle">' + escapar(s.detalle) + '</div>' + pie + '</div>');
+    });
+    if (!sesionesDelDia(entrada).length) html += filaLinea('', 'var(--tenue)', '<div class="bloque-libre">Hoy toca descanso</div>');
+    if (/noche/i.test(turno)) html += filaLinea('20:30', 'var(--noche)', '<div class="bloque-noche">Turno de noche · hasta las 8:30</div>');
+  }
+
+  const razon = porQueHoy(entrada, datosRobot.perfil);
+  if (razon) html += '<div class="tarjeta porque"><b>Por qué hoy:</b> ' + razon + '</div>';
+  if (semana && semana.notas && semana.notas.length) {
+    html += '<div class="tarjeta"><p><b style="color:var(--texto)">Semana ' + semana.semana + ' · ' + escapar(semana.fase) + '</b></p><p>' + escapar(semana.notas[0]) + '</p></div>';
+  }
+  caja.innerHTML = '<div class="linea-dia">' + html + '</div>';
+
+  caja.querySelectorAll('[data-estado]').forEach((b) => b.addEventListener('click', () => apuntar(b.dataset.sesion, b.dataset.estado)));
+  pintarMarcadores(semana);
+}
+
+async function apuntar(sesion, estado) {
+  const iso = fechaISO(new Date());
+  document.querySelectorAll('[data-estado]').forEach((b) => { b.disabled = true; });
+  try {
+    datosRobot.diario = await apuntarEnDiario({ fecha: iso, sesion, estado, hora: new Date().toISOString() });
+    if (estado === 'molestia') {
+      alert('Apuntado. Hoy descansa. Si la molestia sigue mañana o va a más, consulta con un profesional antes de volver a entrenar.');
+    } else if (estado === 'posponer') {
+      alert('Apuntado. Tu plan dice que una sesión perdida no se recupera acumulando: el robot la recolocará solo si tus reglas lo permiten (llega en la próxima versión).');
+    }
+  } catch (e) {
+    alert('No se pudo apuntar: ' + e.message);
+  }
+  pintarDia();
+}
+
+function pintarHoy() {
+  $('hoy-fecha').textContent = new Date().toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' });
+  $('hoy-saludo').textContent = saludo();
+  pintarMarcadores(null);
+  pintarDia();
+}
+
+async function recargarRobot() {
+  if (!conectado()) { datosRobot = null; pintarHoy(); return; }
+  pintarDia();
+  try {
+    datosRobot = await cargarDatosUsuario();
+  } catch (e) {
+    $('hoy-dia').innerHTML = '<div class="tarjeta"><p style="color:var(--aviso)">' + escapar(e.message) + '</p></div>';
+    return;
+  }
+  pintarHoy();
+}

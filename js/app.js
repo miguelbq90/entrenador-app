@@ -6,14 +6,16 @@
 //    js/avisos.js   → todo lo de los avisos
 // =============================================================
 
-const FECHA_CARRERA = new Date(2027, 1, 28); // 28 de febrero de 2027 (los meses empiezan en 0)
-
 // Dibujos pequeños (iconos) que usan las novedades
 const ICONOS = {
   diseno: '<path d="M12 3a9 9 0 1 0 9 9"/><path d="M12 7a5 5 0 1 0 5 5"/>',
   barra: '<rect x="3" y="15" width="18" height="6" rx="3"/><path d="M7 4h10M7 9h10"/>',
   ajustes: '<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/>',
-  novedades: '<path d="M12 3l2.5 5.5L20 9l-4 4 1 6-5-3-5 3 1-6-4-4 5.5-.5z"/>'
+  novedades: '<path d="M12 3l2.5 5.5L20 9l-4 4 1 6-5-3-5 3 1-6-4-4 5.5-.5z"/>',
+  conexion: '<path d="M9 15l6-6"/><path d="M11 6l1-1a4 4 0 0 1 6 6l-1 1M13 18l-1 1a4 4 0 0 1-6-6l1-1"/>',
+  botones: '<path d="M20 6 9 17l-5-5"/>',
+  anillos: '<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 8 8"/>',
+  porque: '<path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1V17h6v-.2c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2z"/>'
 };
 function svgIcono(nombre) {
   return '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" ' +
@@ -44,25 +46,8 @@ function irA(nombre) {
 document.querySelectorAll('.barra button').forEach((b) => b.addEventListener('click', () => irA(b.dataset.ir)));
 
 // ------------------------------------------------------------
-// 3. PANTALLA HOY
+// 3. ANILLOS (los usa la pantalla Hoy, en js/hoy.js)
 // ------------------------------------------------------------
-function diasParaCarrera() {
-  const hoy = new Date();
-  hoy.setHours(0, 0, 0, 0);
-  return Math.max(0, Math.round((FECHA_CARRERA - hoy) / 86400000));
-}
-
-function saludo() {
-  const h = new Date().getHours();
-  const base = h >= 6 && h < 13 ? 'Buenos días' : (h >= 13 && h < 21 ? 'Buenas tardes' : 'Buenas noches');
-  const nombre = libreta.leer('nombre');
-  return nombre ? base + ', ' + nombre : base;
-}
-
-function fechaLarga() {
-  return new Date().toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' });
-}
-
 // Un anillo de progreso (proporcion entre 0 y 1)
 function anillo(valor, proporcion, color) {
   const r = 25, circ = 2 * Math.PI * r;
@@ -74,22 +59,16 @@ function anillo(valor, proporcion, color) {
     '<div class="valor">' + valor + '</div></div>';
 }
 
-function pintarHoy() {
-  $('hoy-fecha').textContent = fechaLarga();
-  $('hoy-saludo').textContent = saludo();
-  const dias = diasParaCarrera();
-  // Hasta la fase 2.4 la app no habla con el robot: sesiones y racha aún sin datos
-  $('marcadores').innerHTML =
-    '<div class="marcador">' + anillo('–', 0, 'var(--acento)') + '<div class="etiqueta">Sesiones semana</div></div>' +
-    '<div class="marcador">' + anillo('–', 0, 'var(--libre)') + '<div class="etiqueta">Días de racha</div></div>' +
-    '<div class="marcador">' + anillo(dias, 1 - dias / 112, 'var(--noche)') + '<div class="etiqueta">Días al 10K</div></div>';
-}
-
 // ------------------------------------------------------------
 // 4. PANTALLA AJUSTES
 // ------------------------------------------------------------
 function pintarAjustes() {
   $('campo-nombre').value = libreta.leer('nombre') || '';
+  $('campo-usuario').value = usuarioRobot();
+  $('estado-robot-texto').textContent = conectado() ? 'Conectada a tu robot' : 'Sin conectar';
+  $('estado-robot-punto').className = 'punto ' + (conectado() ? 'ok' : '');
+  $('bloque-conectar').classList.toggle('oculto', conectado());
+  $('boton-desconectar').classList.toggle('oculto', !conectado());
   $('texto-version').textContent = 'Versión ' + VERSION;
 
   const estado = estadoAvisos();
@@ -114,6 +93,37 @@ $('campo-nombre').addEventListener('change', (e) => {
   const valor = e.target.value.trim();
   if (valor) libreta.escribir('nombre', valor); else libreta.borrar('nombre');
   pintarHoy();
+});
+
+$('boton-conectar').addEventListener('click', async () => {
+  const llave = $('campo-llave').value.trim();
+  const usuario = $('campo-usuario').value.trim().toLowerCase() || 'miguel';
+  $('error-robot').classList.add('oculto');
+  if (!/^[a-z0-9-]{1,30}$/.test(usuario)) {
+    $('error-robot').textContent = 'El nombre de la carpeta solo puede tener letras minúsculas, números y guiones.';
+    $('error-robot').classList.remove('oculto');
+    return;
+  }
+  libreta.escribir('llaveRobot', llave);
+  libreta.escribir('usuarioRobot', usuario);
+  try {
+    await probarConexion();
+    $('campo-llave').value = '';
+    pintarAjustes();
+    recargarRobot();
+  } catch (e) {
+    libreta.borrar('llaveRobot');
+    $('error-robot').textContent = e.message;
+    $('error-robot').classList.remove('oculto');
+  }
+});
+
+$('boton-desconectar').addEventListener('click', () => {
+  if (confirm('¿Quitar la llave de este iPhone? La app dejará de ver tu libreta hasta que pegues otra.')) {
+    libreta.borrar('llaveRobot');
+    pintarAjustes();
+    recargarRobot();
+  }
 });
 
 function mostrarError(texto) {
@@ -183,5 +193,6 @@ if (!instalada || !admiteAvisos) {
 } else {
   pintarHoy();
   irA('hoy');
+  recargarRobot();
   if (libreta.leer('versionVista') !== VERSION) abrirNovedades();
 }

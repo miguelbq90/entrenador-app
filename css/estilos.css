@@ -125,7 +125,7 @@ button:disabled { opacity: 0.5; }
 .punto.ok { background: var(--libre); }
 .punto.mal { background: var(--molestia); }
 label { font-size: 14px; color: var(--suave); }
-input[type=text] {
+input[type=text], input[type=password] {
   width: 100%; min-height: 48px; border-radius: 14px; border: 1px solid var(--borde-fuerte);
   background: var(--fondo); color: var(--texto); font-size: 16px; padding: 0 14px; font-family: var(--letra-texto);
 }
@@ -186,3 +186,32 @@ input[type=text] {
 .instalar li { margin-bottom: 6px; }
 .instalar b { color: var(--texto); }
 .oculto { display: none !important; }
+
+/* ---------- Tu día (línea de tiempo) ---------- */
+.linea-dia { display: flex; flex-direction: column; gap: 10px; }
+.fila-dia { display: flex; gap: 12px; align-items: flex-start; }
+.fila-dia .hora { width: 52px; flex-shrink: 0; text-align: right; font-size: 12px; font-weight: 700; color: var(--suave); padding-top: 14px; }
+.punto-dia { width: 10px; height: 10px; border-radius: 5px; flex-shrink: 0; margin-top: 17px; }
+.fila-dia .bloque { flex-grow: 1; min-width: 0; }
+.bloque-libre, .bloque-noche, .bloque-bebe {
+  padding: 12px 14px; border-radius: 16px; font-size: 14px; font-weight: 600;
+}
+.bloque-libre { background: var(--libre-fondo); color: #BBF7D0; }
+.bloque-noche { background: var(--noche-fondo); color: #BAE6FD; }
+.bloque-bebe { background: var(--bebe-fondo); color: #F5D0FE; }
+.bloque-sesion {
+  padding: 14px; border-radius: 18px; background: #1E1610; border: 1.5px solid var(--acento);
+  display: flex; flex-direction: column; gap: 4px;
+}
+.bloque-sesion.hecha { background: var(--superficie); border-color: var(--borde); }
+.bloque-sesion .nombre { font-size: 16px; font-weight: 700; }
+.bloque-sesion .detalle { font-size: 13px; color: #C3CAD9; }
+.botones-sesion { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
+.botones-sesion button { min-height: 44px; font-size: 14px; padding: 8px; }
+.botones-sesion button.molestia { color: var(--molestia); border-color: #4A2A33; background: #1F1418; }
+.chip-estado {
+  align-self: flex-start; margin-top: 6px; padding: 4px 10px; border-radius: 12px;
+  background: var(--superficie-2); font-size: 12px; font-weight: 700; color: var(--libre);
+}
+.porque { font-size: 14px; color: #C3CAD9; border-style: dashed; border-color: var(--borde-fuerte); background: #12161F; }
+.porque b { color: var(--texto); }
