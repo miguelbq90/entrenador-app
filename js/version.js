@@ -5,9 +5,17 @@
 //  La app enseña la ventana de novedades una sola vez por versión.
 // =============================================================
 
-const VERSION = '1.3.2';
+const VERSION = '1.4.0';
 
 const NOVEDADES = [
+  {
+    version: '1.4.0',
+    fecha: '8 de diciembre de 2026',
+    cambios: [
+      { icono: 'novedades', titulo: 'Tu aviso, entero', texto: 'Toca el aviso de la mañana y se abre entero dentro de la app. Y en Hoy lo tienes siempre a mano.' },
+      { icono: 'semana', titulo: 'Tu día según vuestros calendarios', texto: 'El aviso ya mira tus turnos, tus citas y la guardia de tu mujer. Si algo cambia el plan o una sesión choca, te lo dice.' }
+    ]
+  },
   {
     version: '1.3.2',
     fecha: '7 de diciembre de 2026',

@@ -246,3 +246,25 @@ input[type=text], input[type=password] {
 }
 .dia-estado.hecho { background: var(--acento); border-color: var(--acento); }
 .dia-estado.parcial { border-color: var(--acento); }
+
+/* ---------- El aviso de la mañana ---------- */
+#hoy-aviso:empty { display: none; }
+.tarjeta-aviso {
+  width: 100%; text-align: left; color: var(--texto); font-weight: 500;
+  display: flex; flex-direction: column; gap: 6px;
+  background: var(--superficie); border: 1px solid var(--borde); border-left: 3px solid var(--acento);
+}
+.aviso-cabecera { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.aviso-titulo { font-family: var(--letra-titulos); font-size: 18px; font-weight: 700; }
+.chip-ojo {
+  padding: 3px 9px; border-radius: 10px; background: #2A2112; color: var(--aviso);
+  font-size: 11px; font-weight: 700; white-space: nowrap;
+}
+.lineas-aviso { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.lineas-aviso li {
+  padding: 10px 12px; border-radius: 14px; background: var(--superficie-2);
+  font-size: 15px; line-height: 1.4;
+}
+.lineas-aviso li.ojo { background: #2A2112; color: var(--aviso); }
+.lineas-aviso li.cambio { background: var(--noche-fondo); color: var(--noche); }
+.lineas-aviso li.cuenta { background: transparent; color: var(--suave); padding-top: 2px; }

@@ -16,6 +16,7 @@ Dirección: https://miguelbq90.github.io/entrenador-app/
 | `js/hoy.js` | La pantalla Hoy: tu día como línea de tiempo, los anillos y los botones. |
 | `js/semana.js` | La pantalla Semana: los 7 días con el color de cada tipo de día y lo que ya está hecho. |
 | `js/app.js` | La lógica: qué pantalla se ve, cómo se rellena Hoy y qué hace cada botón. |
+| `js/aviso.js` | El aviso de la mañana, entero: la tarjeta de Hoy y la ventana que se abre al tocar la notificación. El aviso lo guarda el cartero (`sw.js`) dentro del iPhone; no sale de ahí. |
 | `sw.js` | El cartero: se queda escuchando en el iPhone y enseña los avisos aunque la app esté cerrada. |
 | `manifest.webmanifest` | La ficha de la app: nombre, colores e icono. |
 | `icon-*.png` | El icono de la pantalla de inicio. |
