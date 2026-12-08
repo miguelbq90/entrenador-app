@@ -67,12 +67,15 @@ async function probarConexion() {
 
 async function cargarDatosUsuario() {
   const base = 'usuarios/' + usuarioRobot() + '/';
-  const [perfil, plan, diario] = await Promise.all([
+  const [perfil, plan, diario, dias] = await Promise.all([
     leerArchivo(base + 'perfil.json'),
     leerArchivo(base + 'plan.json'),
-    leerArchivo(base + 'diario.json')
+    leerArchivo(base + 'diario.json'),
+    // El resumen que el robot prepara cada 2 horas con vuestros calendarios (puede no existir aún)
+    leerArchivo(base + 'dias.json').catch(() => null)
   ]);
-  return { perfil: perfil.datos, plan: plan.datos, diario: diario.datos, shaDiario: diario.sha };
+  return { perfil: perfil.datos, plan: plan.datos, diario: diario.datos, shaDiario: diario.sha,
+           dias: dias ? dias.datos : null };
 }
 
 // Apunta en el diario cómo fue una sesión. Si otro aparato guardó a la vez, lo reintenta una vez.

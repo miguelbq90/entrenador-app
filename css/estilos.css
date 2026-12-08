@@ -268,3 +268,18 @@ input[type=text], input[type=password] {
 .lineas-aviso li.ojo { background: #2A2112; color: var(--aviso); }
 .lineas-aviso li.cambio { background: var(--noche-fondo); color: var(--noche); }
 .lineas-aviso li.cuenta { background: transparent; color: var(--suave); padding-top: 2px; }
+
+/* ---------- Tu día según los calendarios ---------- */
+.bloque-cambio, .bloque-cierre, .bloque-agenda {
+  padding: 10px 12px; border-radius: 14px; font-size: 14px; line-height: 1.4;
+}
+.bloque-cambio { background: var(--noche-fondo); color: var(--noche); }
+.bloque-cierre { background: var(--superficie); color: var(--suave); border: 1px solid var(--borde); }
+.bloque-agenda { background: var(--superficie); color: var(--texto); border: 1px solid var(--borde); }
+.bloque-agenda b { display: block; font-size: 12px; color: var(--suave); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px; }
+.motivo-sesion { margin-top: 6px; font-size: 13px; line-height: 1.4; color: var(--aviso); }
+.bloque-sesion.no-entra { background: var(--superficie); border-color: var(--borde); }
+.bloque-sesion.no-entra .nombre, .bloque-sesion.no-entra .detalle { color: var(--tenue); text-decoration: line-through; }
+.dia-plan.tachado { color: var(--tenue); text-decoration: line-through; }
+.dia-plan.mover { color: var(--aviso); }
+.chip-cambio { background: var(--noche-fondo); color: var(--noche); margin-left: 4px; }
