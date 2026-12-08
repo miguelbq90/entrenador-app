@@ -18,16 +18,28 @@ function tipoDeDia(turno) {
   return { clase: 'chip-libre', texto: 'Libre' };
 }
 
+// El turno de un día: el de vuestros calendarios si el robot ya lo tiene; si no, el del plan
+function turnoDelDia(e) {
+  const real = diaReal(e.fecha);
+  if (!real) return e.turno_previsto;
+  if (real.td && real.turno === 'Libre') return 'TD';
+  if (real.turno === 'Libre' && /festivo/i.test(e.turno_previsto)) return 'Libre (festivo)';
+  return real.turno;
+}
+
 // "Pull (12:30)" → "Pull"; "Push; si el martes…" → "Push"
 function corto(texto) { return texto.split(/[(;]/)[0].trim(); }
 
 // Una línea por sesión, con su hora: "12:30  Push"
 function resumenDelDia(entrada) {
-  if (entrada.turno_previsto.toUpperCase().startsWith('TD')) return '<div class="dia-plan">Descanso total</div>';
+  const real = diaReal(entrada.fecha);
+  if (real ? real.td : entrada.turno_previsto.toUpperCase().startsWith('TD')) return '<div class="dia-plan">Descanso total</div>';
   const sesiones = sesionesDelDia(entrada);
   if (!sesiones.length) return '<div class="dia-plan">Descanso</div>';
+  // Las que no entran (trabajas) salen tachadas; las que chocan con algo, en amarillo
   return sesiones.map((s) =>
-    '<div class="dia-plan"><span class="dia-hora">' + s.hora + '</span>' +
+    '<div class="dia-plan' + (s.estado === 'no-entra' ? ' tachado' : (s.estado === 'mover' ? ' mover' : '')) + '">' +
+    '<span class="dia-hora">' + s.hora + '</span>' +
     escapar(s.clave === 'padel' ? 'Pádel · ' + s.detalle : corto(s.detalle)) + '</div>').join('');
 }
 
@@ -66,7 +78,8 @@ function pintarSemana() {
 
   caja.innerHTML = semana.dias.map((e) => {
     const d = new Date(e.fecha + 'T00:00:00');
-    const tipo = tipoDeDia(e.turno_previsto);
+    const tipo = tipoDeDia(turnoDelDia(e));
+    const real = diaReal(e.fecha);
     const estado = estadoDelDia(e);
     const esHoy = e.fecha === hoyIso;
     const marca = estado === 'hecho'
@@ -75,6 +88,8 @@ function pintarSemana() {
     return '<div class="dia-semana' + (esHoy ? ' hoy' : '') + '">' +
       '<div class="dia-fecha"><div class="dia-nombre">' + DIAS_CORTOS[d.getDay()] + '</div><div class="dia-numero">' + d.getDate() + '</div></div>' +
       '<div class="dia-cuerpo"><span class="chip-dia ' + tipo.clase + '">' + tipo.texto + '</span>' +
+      (real && real.td && real.turno !== 'Libre' ? ' <span class="chip-dia chip-bebe">Ella de guardia</span>' : '') +
+      (real && real.cambio ? ' <span class="chip-dia chip-cambio">Cambio</span>' : '') +
       resumenDelDia(e) + '</div>' +
       '<div class="dia-estado ' + estado + '" aria-label="' + (estado === 'hecho' ? 'Hecho' : (estado === 'parcial' ? 'A medias' : 'Pendiente')) + '">' + marca + '</div>' +
       '</div>';

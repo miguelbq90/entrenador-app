@@ -5,9 +5,17 @@
 //  La app enseña la ventana de novedades una sola vez por versión.
 // =============================================================
 
-const VERSION = '1.4.1';
+const VERSION = '1.5.0';
 
 const NOVEDADES = [
+  {
+    version: '1.5.0',
+    fecha: '8 de diciembre de 2026',
+    cambios: [
+      { icono: 'semana', titulo: 'Hoy y Semana, con tus calendarios', texto: 'La app ya enseña tu turno de verdad, la guardia de tu mujer y si alguna sesión no entra o choca con algo. Lo mismo que dice el aviso.' },
+      { icono: 'conexion', titulo: 'Al día cada 2 horas', texto: 'El robot repasa vuestros calendarios cada 2 horas. Si cambiáis algo en Supershift, la app lo verá en poco tiempo.' }
+    ]
+  },
   {
     version: '1.4.1',
     fecha: '8 de diciembre de 2026',
