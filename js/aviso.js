@@ -28,10 +28,15 @@ function hoyEnTexto() {
 
 // Las líneas que piden atención (choques, cambios, problemas) van resaltadas
 function claseDeLinea(texto) {
-  if (texto.includes('→') || texto.startsWith('⚠️')) return 'ojo';
-  if (texto.startsWith('Cambio:')) return 'cambio';
+  if (texto.startsWith('⚠️') || texto.includes('→')) return 'ojo';
+  if (texto.startsWith('🔄') || texto.startsWith('Cambio:')) return 'cambio';
   if (texto.startsWith('Faltan')) return 'cuenta';
   return '';
+}
+
+// En la notificación los ⚠️ y 🔄 ayudan; dentro de la app ya lo dice el color
+function sinMarca(texto) {
+  return texto.replace(/^(⚠️|🔄)\s*/u, '');
 }
 
 function lineasDelAviso(aviso) {
@@ -71,7 +76,7 @@ async function abrirAviso() {
       ? new Date(ultimoAviso.fecha + 'T12:00').toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' })
       : '';
     $('aviso-lineas').innerHTML = lineasDelAviso(ultimoAviso)
-      .map((l) => '<li class="' + claseDeLinea(l) + '">' + escapar(l) + '</li>').join('');
+      .map((l) => '<li class="' + claseDeLinea(l) + '">' + escapar(sinMarca(l)) + '</li>').join('');
   }
   $('velo-aviso').classList.add('visible');
 }
