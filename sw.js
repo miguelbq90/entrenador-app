@@ -31,24 +31,39 @@ self.addEventListener('push', (evento) => {
       datos.cuerpo = evento.data.text();
     }
   }
+  // Guardamos el aviso entero dentro del iPhone, para leerlo en la app:
+  // la notificación solo enseña unas pocas líneas. No sale del iPhone.
+  const hoy = new Date();
+  const fecha = datos.fecha || (hoy.getFullYear() + '-' + String(hoy.getMonth() + 1).padStart(2, '0') + '-' + String(hoy.getDate()).padStart(2, '0'));
+  const guardar = caches.open('avisos').then((caja) => caja.put(
+    new URL('ultimo-aviso.json', self.registration.scope).href,
+    new Response(JSON.stringify({ titulo: datos.titulo, cuerpo: datos.cuerpo, fecha: fecha }),
+                 { headers: { 'Content-Type': 'application/json' } })
+  )).catch(() => {});
+
   // El iPhone exige enseñar SIEMPRE el aviso; si no, deja de entregarlos
-  evento.waitUntil(
+  evento.waitUntil(Promise.all([
+    guardar,
     self.registration.showNotification(datos.titulo, {
       body: datos.cuerpo,
       icon: 'icon-192.png',
-      data: { url: datos.url || './' }
+      data: { url: datos.url || './#aviso' }
     })
-  );
+  ]));
 });
 
-// Tocas el aviso: se abre la app
+// Tocas el aviso: se abre la app con el aviso entero
 self.addEventListener('notificationclick', (evento) => {
   evento.notification.close();
-  const destino = (evento.notification.data && evento.notification.data.url) || './';
+  const destino = new URL((evento.notification.data && evento.notification.data.url) || './#aviso',
+                          self.registration.scope).href;
   evento.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((ventanas) => {
       for (const ventana of ventanas) {
-        if ('focus' in ventana) return ventana.focus();
+        // La app ya estaba abierta (en segundo plano): la traemos y le decimos que enseñe el aviso
+        if ('focus' in ventana) {
+          return ventana.focus().then((v) => (v || ventana).postMessage({ tipo: 'ver-aviso' }));
+        }
       }
       return self.clients.openWindow(destino);
     })
