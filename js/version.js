@@ -5,9 +5,16 @@
 //  La app enseña la ventana de novedades una sola vez por versión.
 // =============================================================
 
-const VERSION = '1.4.0';
+const VERSION = '1.4.1';
 
 const NOVEDADES = [
+  {
+    version: '1.4.1',
+    fecha: '8 de diciembre de 2026',
+    cambios: [
+      { icono: 'porque', titulo: 'Avisos más claros', texto: 'El aviso te cuenta tu día con frases normales: qué turno tienes, qué ha cambiado respecto al plan y qué hacer si una sesión no entra.' }
+    ]
+  },
   {
     version: '1.4.0',
     fecha: '8 de diciembre de 2026',
