@@ -5,9 +5,16 @@
 //  La app enseña la ventana de novedades una sola vez por versión.
 // =============================================================
 
-const VERSION = '1.6.0';
+const VERSION = '1.7.0';
 
 const NOVEDADES = [
+  {
+    version: '1.7.0',
+    fecha: '9 de diciembre de 2026',
+    cambios: [
+      { icono: 'actualizar', titulo: 'Actualizar al momento', texto: 'Pulsa ⟳ junto a «Tu día» y el robot repasa en ese momento tu Garmin y vuestros calendarios. Tarda menos de un minuto.' }
+    ]
+  },
   {
     version: '1.6.0',
     fecha: '9 de diciembre de 2026',

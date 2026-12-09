@@ -291,3 +291,16 @@ input[type=text], input[type=password] {
 .bloque-sesion.extra .nombre { color: var(--libre); }
 .dia-plan.extra { color: var(--libre); font-size: 13px; }
 .dia-comparacion { color: var(--aviso); font-size: 12px; font-weight: 700; }
+
+/* ---------- Botón actualizar ---------- */
+.titulo-derecha { display: flex; align-items: center; gap: 10px; }
+.boton-actualizar {
+  width: 36px; height: 36px; min-height: 0; padding: 0; border-radius: 50%;
+  display: grid; place-items: center; color: var(--texto);
+  background: var(--superficie); border: 1px solid var(--borde);
+}
+.boton-actualizar svg { width: 18px; height: 18px; }
+.boton-actualizar.girando svg { animation: girar 0.9s linear infinite; }
+.boton-actualizar.girando { color: var(--acento); }
+@keyframes girar { to { transform: rotate(360deg); } }
+.fila-titulo { align-items: center; }

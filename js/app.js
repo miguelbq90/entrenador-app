@@ -8,6 +8,7 @@
 
 // Dibujos pequeños (iconos) que usan las novedades
 const ICONOS = {
+  actualizar: '<path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/>',
   diseno: '<path d="M12 3a9 9 0 1 0 9 9"/><path d="M12 7a5 5 0 1 0 5 5"/>',
   barra: '<rect x="3" y="15" width="18" height="6" rx="3"/><path d="M7 4h10M7 9h10"/>',
   ajustes: '<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/>',
@@ -198,3 +199,7 @@ if (!instalada || !admiteAvisos) {
   recargarRobot();
   if (libreta.leer('versionVista') !== VERSION) abrirNovedades();
 }
+
+// El botón ⟳ de «Tu día» (su lógica está en hoy.js)
+$('boton-actualizar').innerHTML = svgIcono('actualizar');
+$('boton-actualizar').addEventListener('click', actualizarAhora);
