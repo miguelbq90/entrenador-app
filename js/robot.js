@@ -98,3 +98,46 @@ async function apuntarEnDiario(entrada) {
     }
   }
 }
+
+// ------------------------------------------------------------
+// ACTUALIZAR AL MOMENTO
+// Le pide al robot que repase ya tu Garmin y vuestros calendarios: lanza «Preparar días»
+// en GitHub y espera a que termine (suele tardar menos de un minuto).
+// Necesita que la llave de la app tenga también el permiso «Actions: Read and write».
+const TAREA_ACTUALIZAR = '/actions/workflows/preparar-dias.yml';
+
+async function ultimaEjecucion() {
+  const r = await fetch(API + TAREA_ACTUALIZAR + '/runs?event=workflow_dispatch&per_page=1', {
+    headers: { Authorization: 'Bearer ' + llaveRobot(), Accept: 'application/vnd.github+json' }, cache: 'no-store'
+  });
+  if (r.status === 401) throw new Error('La llave no es válida o ha caducado. Crea otra y pégala en Ajustes.');
+  if (r.status === 403 || r.status === 404) throw new Error(SIN_PERMISO_ACTIONS);
+  if (!r.ok) throw new Error('GitHub respondió con un error (' + r.status + ').');
+  const datos = await r.json();
+  return (datos.workflow_runs || [])[0] || null;
+}
+
+const SIN_PERMISO_ACTIONS = 'La llave de la app todavía no puede despertar al robot. En GitHub, edita la llave y dale también el permiso «Actions: Read and write».';
+
+async function lanzarActualizacion(alAvanzar) {
+  const antes = await ultimaEjecucion();
+  const r = await fetch(API + TAREA_ACTUALIZAR + '/dispatches', {
+    method: 'POST',
+    headers: { Authorization: 'Bearer ' + llaveRobot(), Accept: 'application/vnd.github+json' },
+    body: JSON.stringify({ ref: 'main' }),
+    cache: 'no-store'
+  });
+  if (r.status === 401) throw new Error('La llave no es válida o ha caducado. Crea otra y pégala en Ajustes.');
+  if (r.status === 403 || r.status === 404) throw new Error(SIN_PERMISO_ACTIONS);
+  if (!r.ok) throw new Error('GitHub respondió con un error (' + r.status + ').');
+
+  const limite = Date.now() + 3 * 60 * 1000;
+  while (Date.now() < limite) {
+    await new Promise((listo) => setTimeout(listo, 4000));
+    const ahora = await ultimaEjecucion();
+    if (!ahora || (antes && ahora.id === antes.id)) { alAvanzar('Despertando al robot…'); continue; }
+    if (ahora.status !== 'completed') { alAvanzar('Leyendo tu Garmin…'); continue; }
+    return ahora.conclusion === 'success';
+  }
+  throw new Error('El robot está tardando más de lo normal. Mira la app otra vez en un rato.');
+}

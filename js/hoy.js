@@ -243,6 +243,7 @@ function htmlDiaReal(real, iso) {
 
 function pintarDia() {
   const caja = $('hoy-dia');
+  $('boton-actualizar').classList.toggle('oculto', !conectado());
   if (!conectado()) {
     $('hoy-nota').textContent = 'Sin conectar';
     caja.innerHTML = '<div class="tarjeta tarjeta-vacia"><p><b style="color:var(--texto)">Aquí verás tu día.</b></p>' +
@@ -257,7 +258,9 @@ function pintarDia() {
   const iso = fechaISO(new Date());
   const { semana, entrada } = buscarDia(datosRobot.plan, iso);
   const real = diaReal(iso);
-  $('hoy-nota').textContent = real ? 'Plan + calendarios' : 'De tu libreta';
+  const ultima = libreta.leer('ultimaActualizacion');
+  $('hoy-nota').textContent = ultima && libreta.leer('ultimaActualizacionDia') === iso ? 'Al día · ' + ultima
+    : (real ? 'Plan + calendarios' : 'De tu libreta');
   if (!entrada) {
     caja.innerHTML = '<div class="tarjeta tarjeta-vacia"><p>Esta semana aún no tiene días asignados. La colocaremos con tu calendario.</p></div>';
     return;
@@ -312,6 +315,27 @@ function pintarHoy() {
   $('hoy-saludo').textContent = saludo();
   pintarMarcadores(null);
   pintarDia();
+}
+
+// El botón ⟳ de «Tu día»: el robot repasa ya tu Garmin y vuestros calendarios
+async function actualizarAhora() {
+  const boton = $('boton-actualizar');
+  if (boton.classList.contains('girando')) return;
+  boton.classList.add('girando');
+  const nota = $('hoy-nota');
+  nota.textContent = 'Despertando al robot…';
+  try {
+    const bien = await lanzarActualizacion((texto) => { nota.textContent = texto; });
+    await recargarRobot();
+    const hora = new Date().toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+    if (bien) { libreta.escribir('ultimaActualizacion', hora); libreta.escribir('ultimaActualizacionDia', fechaISO(new Date())); }
+    nota.textContent = bien ? 'Al día · ' + hora : 'El robot tuvo un problema';
+  } catch (e) {
+    alert(e.message);
+    pintarDia();
+  } finally {
+    boton.classList.remove('girando');
+  }
 }
 
 async function recargarRobot() {
