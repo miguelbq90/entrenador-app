@@ -5,9 +5,17 @@
 //  La app enseña la ventana de novedades una sola vez por versión.
 // =============================================================
 
-const VERSION = '1.5.0';
+const VERSION = '1.6.0';
 
 const NOVEDADES = [
+  {
+    version: '1.6.0',
+    fecha: '9 de diciembre de 2026',
+    cambios: [
+      { icono: 'anillos', titulo: 'Tu Garmin, dentro', texto: 'Lo que registras con el reloj se apunta solo: «Completado» si fue como decía el plan, o «Completado · excedido en 1 km» si no. Lo que no estaba en el plan sale como extra.' },
+      { icono: 'porque', titulo: 'Tú dices cómo fue', texto: 'El reloj no sabe cómo te sentiste: en las sesiones de hoy puedes añadir «Me costó» o «Molestia».' }
+    ]
+  },
   {
     version: '1.5.0',
     fecha: '8 de diciembre de 2026',

@@ -92,9 +92,28 @@ function sesionesDelDia(entrada) {
   return lista.sort((a, b) => minutos(a.hora) - minutos(b.hora));
 }
 
+function entradaDe(diario, iso, clave) {
+  return diario.find((d) => d.fecha === iso && d.sesion === clave) || null;
+}
+
 function estadoDe(diario, iso, clave) {
-  const e = diario.find((d) => d.fecha === iso && d.sesion === clave);
+  const e = entradaDe(diario, iso, clave);
   return e ? e.estado : null;
+}
+
+// Lo que registró tu reloj, en una línea: '⌚ 6,01 km · 5:53/km · pulso 158'
+function lineaReloj(g) {
+  const partes = [];
+  const dur = g.minutos >= 60 ? Math.floor(g.minutos / 60) + ' h' + (g.minutos % 60 ? ' ' + String(g.minutos % 60).padStart(2, '0') + ' min' : '') : g.minutos + ' min';
+  if (g.km) partes.push(String(g.km).replace('.', ',') + ' km'); else if (g.minutos) partes.push(dur);
+  if (g.ritmo) partes.push(g.ritmo + '/km'); else if (g.km && g.minutos) partes.push(dur);
+  if (g.pulso_medio) partes.push('pulso ' + g.pulso_medio);
+  return '⌚ ' + partes.join(' · ');
+}
+
+// Las actividades del reloj que no estaban en el plan
+function extrasDe(diario, iso) {
+  return diario.filter((d) => d.fecha === iso && d.estado === 'extra' && d.garmin);
 }
 
 // Sesiones hechas / previstas en la semana de hoy
@@ -162,10 +181,24 @@ function filaLinea(hora, color, contenido, extraClase) {
 
 // Una sesión en la línea del día, con sus botones (o cómo fue, si ya está apuntada)
 function filaSesion(s, iso) {
-  const est = estadoDe(datosRobot.diario, iso, s.clave);
+  const entrada = entradaDe(datosRobot.diario, iso, s.clave);
+  const est = entrada ? entrada.estado : null;
   const noEntra = s.estado === 'no-entra';
   let pie = '';
-  if (est) {
+  if (entrada && entrada.garmin) {
+    // Apuntada por tu reloj: «Completado» o «Completado · excedido en 1 km»…
+    const exacto = !entrada.comparacion || entrada.comparacion === 'Completado';
+    const texto = est === 'hecho' ? (entrada.comparacion || 'Completado') + (exacto ? ' ✓' : '') : ESTADOS[est] + ' · ' + (entrada.comparacion || 'Completado');
+    pie = '<div class="chip-estado' + (exacto ? '' : ' distinto') + '">' + escapar(texto) + '</div>' +
+      '<div class="dato-reloj">' + escapar(lineaReloj(entrada.garmin)) + '</div>' +
+      (entrada.notas || []).map((n) => '<div class="motivo-sesion">' + escapar(n) + '</div>').join('');
+    if (est === 'hecho' && iso === fechaISO(new Date())) {
+      // El reloj no sabe cómo te sentiste: eso lo dices tú
+      pie += '<div class="botones-sesion">' +
+        '<button class="secundario" data-sesion="' + s.clave + '" data-estado="me-costo">Me costó</button>' +
+        '<button class="secundario molestia" data-sesion="' + s.clave + '" data-estado="molestia">Molestia</button></div>';
+    }
+  } else if (est) {
     pie = '<div class="chip-estado">' + ESTADOS[est] + '</div>';
   } else if (!noEntra) {
     pie = '<div class="botones-sesion">' +
@@ -180,6 +213,13 @@ function filaSesion(s, iso) {
     '<div class="nombre">' + s.nombre + '</div><div class="detalle">' + escapar(s.detalle) + '</div>' + motivo + pie + '</div>');
 }
 
+// Lo que registró tu reloj fuera del plan
+function filasExtras(iso) {
+  return extrasDe(datosRobot.diario, iso).map((d) => filaLinea(d.garmin.hora, 'var(--libre)',
+    '<div class="bloque-sesion extra"><div class="nombre">Extra · ' + escapar(d.garmin.que) + '</div>' +
+    '<div class="dato-reloj">' + escapar(lineaReloj(d.garmin)) + '</div></div>')).join('');
+}
+
 // Tu día según vuestros calendarios (cuando el robot ya lo ha preparado)
 function htmlDiaReal(real, iso) {
   const colorTurno = real.td && real.turno === 'Libre' ? 'bebe' : (real.turno === 'Libre' ? 'libre' : 'noche');
@@ -192,6 +232,7 @@ function htmlDiaReal(real, iso) {
     real.sesiones.forEach((s) => { html += filaSesion(s, iso); });
     if (!real.sesiones.length) html += filaLinea('', 'var(--tenue)', '<div class="bloque-libre">Hoy toca descanso</div>');
   }
+  html += filasExtras(iso);
   if (real.cierre) html += filaLinea('', 'var(--tenue)', '<div class="bloque-cierre">' + escapar(real.cierre) + '</div>');
   if (real.agenda && real.agenda.length) {
     html += filaLinea('', 'var(--tenue)', '<div class="bloque-agenda"><b>También tienes</b>' +
@@ -234,6 +275,7 @@ function pintarDia() {
     if (/^día/i.test(turno)) html += filaLinea('8:30', 'var(--noche)', '<div class="bloque-noche">Turno de día · hasta las 20:30</div>');
 
     sesionesDelDia(entrada).forEach((s) => { html += filaSesion(s, iso); });
+    html += filasExtras(iso);
     if (!sesionesDelDia(entrada).length) html += filaLinea('', 'var(--tenue)', '<div class="bloque-libre">Hoy toca descanso</div>');
     if (/noche/i.test(turno)) html += filaLinea('20:30', 'var(--noche)', '<div class="bloque-noche">Turno de noche · hasta las 8:30</div>');
   }
