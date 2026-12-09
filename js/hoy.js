@@ -259,7 +259,7 @@ function pintarDia() {
   const { semana, entrada } = buscarDia(datosRobot.plan, iso);
   const real = diaReal(iso);
   const ultima = libreta.leer('ultimaActualizacion');
-  $('hoy-nota').textContent = ultima && libreta.leer('ultimaActualizacionDia') === iso ? 'Al día · ' + ultima
+  $('hoy-nota').textContent = ultima && libreta.leer('ultimaActualizacionDia') === iso ? 'Actualizado ' + ultima
     : (real ? 'Plan + calendarios' : 'De tu libreta');
   if (!entrada) {
     caja.innerHTML = '<div class="tarjeta tarjeta-vacia"><p>Esta semana aún no tiene días asignados. La colocaremos con tu calendario.</p></div>';
@@ -317,24 +317,85 @@ function pintarHoy() {
   pintarDia();
 }
 
-// El botón ⟳ de «Tu día»: el robot repasa ya tu Garmin y vuestros calendarios
+// ------------------------------------------------------------
+// ACTUALIZAR: el robot repasa ya tu Garmin y vuestros calendarios
+// Mientras tanto, una tarjeta enseña por qué paso va; al acabar, qué ha encontrado.
+const FASES = [
+  { clave: 'despertando', texto: 'Despertando al robot', avance: 12 },
+  { clave: 'garmin', texto: 'Leyendo tu Garmin', avance: 40 },
+  { clave: 'calendarios', texto: 'Mirando vuestros calendarios', avance: 72 },
+  { clave: 'terminando', texto: 'Guardándolo todo', avance: 90 }
+];
+
+function pintarProgreso(fase) {
+  const orden = ['despertando', 'garmin', 'calendarios', 'terminando', 'listo'];
+  const actual = orden.indexOf(fase);
+  const avance = fase === 'listo' ? 100 : FASES[Math.max(actual, 0)].avance;
+  const pasos = FASES.slice(0, 3).map((f, i) =>
+    '<li class="' + (actual > i ? 'hecho' : actual === i ? 'activo' : 'pendiente') + '"><span class="punto"></span>' + f.texto + '</li>'
+  ).join('');
+  $('hoy-progreso').innerHTML =
+    '<div class="tarjeta tarjeta-progreso">' +
+      '<div class="progreso-cabecera"><b>Actualizando tu día</b><span>menos de un minuto</span></div>' +
+      '<div class="progreso-barra"><div class="progreso-relleno" style="width:' + avance + '%"></div></div>' +
+      '<ul class="progreso-pasos">' + pasos + '</ul>' +
+    '</div>';
+}
+
+// Qué ha traído el reloj de nuevo (comparando el diario de antes y el de ahora)
+function novedadesDelReloj(antes, ahora) {
+  const visto = new Map(antes.filter((d) => d.garmin).map((d) => [d.garmin.id + '|' + d.sesion, JSON.stringify(d)]));
+  return ahora.filter((d) => d.garmin && visto.get(d.garmin.id + '|' + d.sesion) !== JSON.stringify(d));
+}
+
+function pintarResultado(bien, novedades, error) {
+  const hora = new Date().toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+  let cuerpo;
+  if (error) {
+    cuerpo = '<div class="resultado-cabecera aviso"><span class="sello">!</span><div><b>No se ha podido actualizar</b><span>' + escapar(error) + '</span></div></div>';
+  } else if (!bien) {
+    cuerpo = '<div class="resultado-cabecera aviso"><span class="sello">!</span><div><b>El robot ha tenido un problema</b><span>Lo que ves es lo último que tenía. Prueba otra vez en un rato.</span></div></div>';
+  } else {
+    const mas = novedades.length > 4 ? '<p class="resultado-nada">… y ' + (novedades.length - 4) + ' más. Las tienes en Semana.</p>' : '';
+    const lista = novedades.length
+      ? '<ul class="resultado-lista">' + novedades.slice(-4).map((d) => {
+          const titulo = d.estado === 'extra' ? 'Extra · ' + d.garmin.que : d.garmin.que;
+          const como = d.estado === 'extra' ? 'Fuera del plan' : (d.comparacion || 'Completado');
+          return '<li><span class="reloj">⌚</span><div><b>' + escapar(titulo) + '</b><span>' + escapar(lineaReloj(d.garmin).replace('⌚ ', '')) + '</span></div>' +
+            '<em class="' + (como === 'Completado' ? 'bien' : 'ojo') + '">' + escapar(como) + '</em></li>';
+        }).join('') + '</ul>' + mas
+      : '<p class="resultado-nada">Nada nuevo en tu Garmin desde la última vez.</p>';
+    cuerpo = '<div class="resultado-cabecera"><span class="sello">✓</span><div><b>Todo al día</b><span>Actualizado a las ' + hora + '</span></div></div>' + lista;
+  }
+  $('hoy-progreso').innerHTML = '<button class="tarjeta tarjeta-resultado" id="cerrar-resultado">' + cuerpo + '</button>';
+  const cerrar = () => { const t = $('cerrar-resultado'); if (t) { t.classList.add('saliendo'); setTimeout(() => { $('hoy-progreso').innerHTML = ''; }, 300); } };
+  $('cerrar-resultado').addEventListener('click', cerrar);
+  setTimeout(cerrar, novedades.length ? 12000 : 6000);
+}
+
 async function actualizarAhora() {
   const boton = $('boton-actualizar');
-  if (boton.classList.contains('girando')) return;
+  if (boton.disabled) return;
+  boton.disabled = true;
   boton.classList.add('girando');
-  const nota = $('hoy-nota');
-  nota.textContent = 'Despertando al robot…';
+  $('texto-actualizar').textContent = 'Actualizando';
+  pintarProgreso('despertando');
+  const antes = (datosRobot && datosRobot.diario) || [];
   try {
-    const bien = await lanzarActualizacion((texto) => { nota.textContent = texto; });
+    const bien = await lanzarActualizacion(pintarProgreso);
     await recargarRobot();
-    const hora = new Date().toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
-    if (bien) { libreta.escribir('ultimaActualizacion', hora); libreta.escribir('ultimaActualizacionDia', fechaISO(new Date())); }
-    nota.textContent = bien ? 'Al día · ' + hora : 'El robot tuvo un problema';
+    if (bien) {
+      libreta.escribir('ultimaActualizacion', new Date().toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' }));
+      libreta.escribir('ultimaActualizacionDia', fechaISO(new Date()));
+      pintarDia();
+    }
+    pintarResultado(bien, novedadesDelReloj(antes, (datosRobot && datosRobot.diario) || []));
   } catch (e) {
-    alert(e.message);
-    pintarDia();
+    pintarResultado(false, [], e.message);
   } finally {
+    boton.disabled = false;
     boton.classList.remove('girando');
+    $('texto-actualizar').textContent = 'Actualizar';
   }
 }
 

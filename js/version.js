@@ -5,9 +5,16 @@
 //  La app enseña la ventana de novedades una sola vez por versión.
 // =============================================================
 
-const VERSION = '1.7.0';
+const VERSION = '1.7.1';
 
 const NOVEDADES = [
+  {
+    version: '1.7.1',
+    fecha: '9 de diciembre de 2026',
+    cambios: [
+      { icono: 'actualizar', titulo: 'Actualizar, más claro', texto: 'Al pulsar «Actualizar» ves por qué paso va el robot y, al acabar, qué ha traído tu Garmin: «Completado», «excedido en 1 km» o extra.' }
+    ]
+  },
   {
     version: '1.7.0',
     fecha: '9 de diciembre de 2026',

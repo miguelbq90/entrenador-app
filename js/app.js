@@ -201,5 +201,5 @@ if (!instalada || !admiteAvisos) {
 }
 
 // El botón ⟳ de «Tu día» (su lógica está en hoy.js)
-$('boton-actualizar').innerHTML = svgIcono('actualizar');
+$('icono-actualizar').innerHTML = svgIcono('actualizar');
 $('boton-actualizar').addEventListener('click', actualizarAhora);
