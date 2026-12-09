@@ -131,13 +131,28 @@ async function lanzarActualizacion(alAvanzar) {
   if (r.status === 403 || r.status === 404) throw new Error(SIN_PERMISO_ACTIONS);
   if (!r.ok) throw new Error('GitHub respondió con un error (' + r.status + ').');
 
+  // Vamos mirando en qué paso está el robot (los pasos son los de preparar-dias.yml)
   const limite = Date.now() + 3 * 60 * 1000;
   while (Date.now() < limite) {
-    await new Promise((listo) => setTimeout(listo, 4000));
+    await new Promise((listo) => setTimeout(listo, 3000));
     const ahora = await ultimaEjecucion();
-    if (!ahora || (antes && ahora.id === antes.id)) { alAvanzar('Despertando al robot…'); continue; }
-    if (ahora.status !== 'completed') { alAvanzar('Leyendo tu Garmin…'); continue; }
-    return ahora.conclusion === 'success';
+    if (!ahora || (antes && ahora.id === antes.id) || ahora.status === 'queued') { alAvanzar('despertando'); continue; }
+    if (ahora.status === 'completed') { alAvanzar('listo'); return ahora.conclusion === 'success'; }
+    alAvanzar(await faseDe(ahora.id));
   }
   throw new Error('El robot está tardando más de lo normal. Mira la app otra vez en un rato.');
+}
+
+// ¿Por qué paso va? Garmin → calendarios → terminando
+async function faseDe(idEjecucion) {
+  try {
+    const datos = await pedir('/actions/runs/' + idEjecucion + '/jobs');
+    const pasos = ((datos.jobs || [])[0] || {}).steps || [];
+    const paso = (nombre) => pasos.find((p) => p.name === nombre) || {};
+    if (paso('Apuntar tu Garmin en el diario').status !== 'completed') return 'garmin';
+    if (paso('Preparar los próximos días').status !== 'completed') return 'calendarios';
+    return 'terminando';
+  } catch (e) {
+    return 'garmin';
+  }
 }

@@ -294,13 +294,65 @@ input[type=text], input[type=password] {
 
 /* ---------- Botón actualizar ---------- */
 .titulo-derecha { display: flex; align-items: center; gap: 10px; }
-.boton-actualizar {
-  width: 36px; height: 36px; min-height: 0; padding: 0; border-radius: 50%;
-  display: grid; place-items: center; color: var(--texto);
-  background: var(--superficie); border: 1px solid var(--borde);
-}
-.boton-actualizar svg { width: 18px; height: 18px; }
-.boton-actualizar.girando svg { animation: girar 0.9s linear infinite; }
-.boton-actualizar.girando { color: var(--acento); }
-@keyframes girar { to { transform: rotate(360deg); } }
 .fila-titulo { align-items: center; }
+.boton-actualizar {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 0; height: 36px; padding: 0 14px 0 11px;
+  border-radius: 18px; font-size: 14px; font-weight: 600; color: var(--acento);
+  background: rgba(255, 107, 26, 0.10); border: 1px solid rgba(255, 107, 26, 0.35);
+  transition: background 0.2s, transform 0.1s;
+}
+.boton-actualizar:active { transform: scale(0.96); }
+.boton-actualizar:disabled { opacity: 1; }
+.icono-actualizar { display: grid; place-items: center; }
+.icono-actualizar svg { width: 16px; height: 16px; }
+.boton-actualizar.girando .icono-actualizar svg { animation: girar 0.9s linear infinite; }
+@keyframes girar { to { transform: rotate(360deg); } }
+
+/* Tarjeta mientras actualiza */
+#hoy-progreso:empty { display: none; }
+.tarjeta-progreso, .tarjeta-resultado { animation: entrar 0.35s ease-out; }
+@keyframes entrar { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
+.progreso-cabecera { display: flex; justify-content: space-between; align-items: baseline; }
+.progreso-cabecera b { font-family: var(--letra-titulos); font-size: 16px; }
+.progreso-cabecera span { font-size: 12px; color: var(--suave); }
+.progreso-barra { height: 6px; border-radius: 3px; background: var(--superficie-2); margin: 12px 0 14px; overflow: hidden; }
+.progreso-relleno {
+  height: 100%; border-radius: 3px; transition: width 0.8s ease;
+  background: linear-gradient(90deg, var(--acento), #FFA25E, var(--acento)); background-size: 200% 100%;
+  animation: brillo 1.6s linear infinite;
+}
+@keyframes brillo { to { background-position: -200% 0; } }
+.progreso-pasos { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.progreso-pasos li { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--tenue); transition: color 0.3s; }
+.progreso-pasos li.activo { color: var(--texto); font-weight: 600; }
+.progreso-pasos li.hecho { color: var(--suave); }
+.progreso-pasos .punto { width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--borde-fuerte); flex: none; display: grid; place-items: center; font-size: 11px; }
+.progreso-pasos li.activo .punto { border-color: var(--acento); border-top-color: transparent; animation: girar 0.8s linear infinite; }
+.progreso-pasos li.hecho .punto { border-color: var(--libre); background: var(--libre); color: #0B0D12; }
+.progreso-pasos li.hecho .punto::after { content: "✓"; font-weight: 800; }
+
+/* Tarjeta con el resultado */
+.tarjeta-resultado { width: 100%; text-align: left; color: var(--texto); font-weight: 400; display: block; transition: opacity 0.3s, transform 0.3s; }
+.tarjeta-resultado.saliendo { opacity: 0; transform: translateY(-8px); }
+.resultado-cabecera { display: flex; align-items: center; gap: 12px; }
+.resultado-cabecera b { display: block; font-family: var(--letra-titulos); font-size: 16px; }
+.resultado-cabecera span:not(.sello) { display: block; font-size: 13px; color: var(--suave); margin-top: 2px; }
+.sello {
+  width: 36px; height: 36px; border-radius: 50%; flex: none; display: grid; place-items: center;
+  background: var(--libre-fondo); color: var(--libre); font-weight: 800; font-size: 18px;
+  animation: sello 0.4s cubic-bezier(.2, 1.6, .4, 1);
+}
+.resultado-cabecera.aviso .sello { background: #2A2112; color: var(--aviso); }
+@keyframes sello { from { transform: scale(0.3); } to { transform: scale(1); } }
+.resultado-lista { list-style: none; margin: 14px 0 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.resultado-lista li { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 14px; background: var(--superficie-2); }
+.resultado-lista .reloj { font-size: 18px; }
+.resultado-lista div { flex: 1; min-width: 0; }
+.resultado-lista b { display: block; font-size: 14px; }
+.resultado-lista div span { display: block; font-size: 12px; color: var(--suave); }
+.resultado-lista em { font-style: normal; font-size: 12px; font-weight: 700; text-align: right; max-width: 45%; }
+.resultado-lista em.bien { color: var(--libre); }
+.resultado-lista em.ojo { color: var(--aviso); }
+.resultado-nada { margin: 12px 0 0; font-size: 14px; color: var(--suave); }
+.titulo-con-nota { display: flex; flex-direction: column; gap: 2px; }
+.titulo-con-nota .nota { font-size: 12px; }
