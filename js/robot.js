@@ -83,8 +83,13 @@ async function apuntarEnDiario(entrada) {
   const ruta = 'usuarios/' + usuarioRobot() + '/diario.json';
   for (let intento = 0; intento < 2; intento++) {
     const { datos, sha } = await leerArchivo(ruta);
-    const sinRepetir = datos.filter((d) => !(d.fecha === entrada.fecha && d.sesion === entrada.sesion));
-    sinRepetir.push(entrada);
+    // Si el robot ya había apuntado esta sesión desde tu Garmin, conservamos esos datos
+    const previa = datos.find((d) => d.fecha === entrada.fecha && d.sesion === entrada.sesion);
+    const sinRepetir = datos.filter((d) => d !== previa);
+    const delReloj = previa && previa.garmin
+      ? { fuente: previa.fuente, garmin: previa.garmin, comparacion: previa.comparacion, notas: previa.notas }
+      : {};
+    sinRepetir.push(Object.assign(delReloj, entrada));
     try {
       await guardarArchivo(ruta, sinRepetir, sha, 'Diario: ' + entrada.fecha + ' ' + entrada.sesion + ' → ' + entrada.estado);
       return sinRepetir;

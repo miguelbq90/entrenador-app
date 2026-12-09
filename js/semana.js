@@ -35,12 +35,22 @@ function resumenDelDia(entrada) {
   const real = diaReal(entrada.fecha);
   if (real ? real.td : entrada.turno_previsto.toUpperCase().startsWith('TD')) return '<div class="dia-plan">Descanso total</div>';
   const sesiones = sesionesDelDia(entrada);
-  if (!sesiones.length) return '<div class="dia-plan">Descanso</div>';
+  const extras = extrasDe(datosRobot.diario, entrada.fecha).map((d) =>
+    '<div class="dia-plan extra"><span class="dia-hora">' + d.garmin.hora + '</span>+ ' + escapar(d.garmin.que) + '</div>').join('');
+  if (!sesiones.length) return '<div class="dia-plan">Descanso</div>' + extras;
   // Las que no entran (trabajas) salen tachadas; las que chocan con algo, en amarillo
   return sesiones.map((s) =>
     '<div class="dia-plan' + (s.estado === 'no-entra' ? ' tachado' : (s.estado === 'mover' ? ' mover' : '')) + '">' +
     '<span class="dia-hora">' + s.hora + '</span>' +
-    escapar(s.clave === 'padel' ? 'Pádel · ' + s.detalle : corto(s.detalle)) + '</div>').join('');
+    escapar(s.clave === 'padel' ? 'Pádel · ' + s.detalle : corto(s.detalle)) + avisoComparacion(entrada.fecha, s.clave) + '</div>').join('') + extras;
+}
+
+// «· +1 km» junto a la sesión si el reloj dice que no fue exactamente lo previsto
+function avisoComparacion(iso, clave) {
+  const e = entradaDe(datosRobot.diario, iso, clave);
+  if (!e || !e.comparacion || e.comparacion === 'Completado') return '';
+  const m = /excedido en (.+)|(.+) menos de lo previsto/.exec(e.comparacion);
+  return m ? ' <span class="dia-comparacion">' + escapar(m[1] ? '+' + m[1] : '−' + m[2]) + '</span>' : '';
 }
 
 // 'hecho' si todo lo que cuenta está apuntado, 'parcial' si algo, '' si nada

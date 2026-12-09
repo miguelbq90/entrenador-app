@@ -283,3 +283,11 @@ input[type=text], input[type=password] {
 .dia-plan.tachado { color: var(--tenue); text-decoration: line-through; }
 .dia-plan.mover { color: var(--aviso); }
 .chip-cambio { background: var(--noche-fondo); color: var(--noche); margin-left: 4px; }
+
+/* ---------- Tu Garmin ---------- */
+.dato-reloj { margin-top: 6px; font-size: 13px; color: #C3CAD9; font-variant-numeric: tabular-nums; }
+.chip-estado.distinto { color: var(--aviso); }
+.bloque-sesion.extra { background: var(--superficie); border-color: var(--borde); }
+.bloque-sesion.extra .nombre { color: var(--libre); }
+.dia-plan.extra { color: var(--libre); font-size: 13px; }
+.dia-comparacion { color: var(--aviso); font-size: 12px; font-weight: 700; }
