@@ -19,7 +19,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 
   <!-- El aspecto de la app vive en su propia pieza -->
-  <link rel="stylesheet" href="css/estilos.css?v=1.7.1">
+  <link rel="stylesheet" href="css/estilos.css?v=1.8.0">
 </head>
 <body>
 
@@ -76,9 +76,17 @@
     <div class="cabecera" style="align-items: flex-end">
       <div>
         <div class="antetitulo" id="semana-titulo-fecha">Tu semana</div>
-        <h1>Tu semana</h1>
+        <h1 id="semana-titulo">Tu semana</h1>
       </div>
       <div class="chip-semana oculto" id="semana-chip"></div>
+    </div>
+    <!-- Flechas para pasar de semana; en medio, «Volver a esta semana», los domingos «Ver la semana que viene» y, si no, la fase -->
+    <div class="semana-nav oculto" id="semana-nav">
+      <button class="semana-flecha" id="semana-anterior" aria-label="Semana anterior">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
+      <button class="semana-pastilla oculto" id="semana-centro"></button>
+      <button class="semana-flecha" id="semana-siguiente" aria-label="Semana siguiente">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
     </div>
     <div class="lista-semana" id="semana-dias"></div>
   </section>
@@ -191,12 +199,12 @@
   </div>
 
   <!-- Las piezas de la app, en este orden -->
-  <script src="js/version.js?v=1.7.1"></script>
-  <script src="js/avisos.js?v=1.7.1"></script>
-  <script src="js/robot.js?v=1.7.1"></script>
-  <script src="js/hoy.js?v=1.7.1"></script>
-  <script src="js/semana.js?v=1.7.1"></script>
-  <script src="js/app.js?v=1.7.1"></script>
-  <script src="js/aviso.js?v=1.7.1"></script>
+  <script src="js/version.js?v=1.8.0"></script>
+  <script src="js/avisos.js?v=1.8.0"></script>
+  <script src="js/robot.js?v=1.8.0"></script>
+  <script src="js/hoy.js?v=1.8.0"></script>
+  <script src="js/semana.js?v=1.8.0"></script>
+  <script src="js/app.js?v=1.8.0"></script>
+  <script src="js/aviso.js?v=1.8.0"></script>
 </body>
 </html>

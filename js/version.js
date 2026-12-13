@@ -5,9 +5,16 @@
 //  La app enseña la ventana de novedades una sola vez por versión.
 // =============================================================
 
-const VERSION = '1.7.1';
+const VERSION = '1.8.0';
 
 const NOVEDADES = [
+  {
+    version: '1.8.0',
+    fecha: '13 de diciembre de 2026',
+    cambios: [
+      { icono: 'semana', titulo: 'Pasa de semana', texto: 'En Semana, usa las flechas ‹ › o desliza el dedo para ver la semana pasada, la que viene o cualquier otra hasta la carrera. Los domingos tienes un botón para ver ya la semana que empieza.' }
+    ]
+  },
   {
     version: '1.7.1',
     fecha: '9 de diciembre de 2026',
