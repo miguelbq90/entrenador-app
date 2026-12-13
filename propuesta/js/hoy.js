@@ -201,7 +201,7 @@ function pintarMarcadores(semana) {
   const nombreCarrera = (datosRobot ? datosRobot.perfil.carrera.distancia : '10K') + ' del ' +
     fecha.toLocaleDateString('es-ES', { day: 'numeric', month: 'long' });
   $('hoy-dorsal').innerHTML =
-    '<div class="dorsal" role="group" aria-label="Faltan ' + dias + ' días para tu ' + nombreCarrera + '">' +
+    '<div class="dorsal" role="button" tabindex="0" onclick="irA(\'progreso\')" aria-label="Faltan ' + dias + ' días para tu ' + nombreCarrera + '. Toca para ver tu progreso">' +
       '<div class="dorsal-damero"></div>' +
       '<span class="imperdible a"></span><span class="imperdible b"></span><span class="imperdible c"></span><span class="imperdible d"></span>' +
       '<div class="dorsal-carrera">' + escapar(nombreCarrera) + '</div>' +
