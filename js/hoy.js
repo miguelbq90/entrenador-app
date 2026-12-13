@@ -183,7 +183,7 @@ function filaLinea(hora, color, contenido, extraClase) {
 function filaSesion(s, iso) {
   const entrada = entradaDe(datosRobot.diario, iso, s.clave);
   const est = entrada ? entrada.estado : null;
-  const noEntra = s.estado === 'no-entra';
+  const noEntra = s.estado === 'no-entra' || s.estado === 'movida'; // movida = la has pasado a otro día
   let pie = '';
   if (entrada && entrada.garmin) {
     // Apuntada por tu reloj: «Completado» o «Completado · excedido en 1 km»…
@@ -325,7 +325,10 @@ async function apuntar(sesion, estado) {
     if (estado === 'molestia') {
       alert('Apuntado. Hoy descansa. Si la molestia sigue mañana o va a más, consulta con un profesional antes de volver a entrenar.');
     } else if (estado === 'posponer') {
-      alert('Apuntado. Tu plan dice que una sesión perdida no se recupera acumulando: el robot la recolocará solo si tus reglas lo permiten (llega en la próxima versión).');
+      alert('Apuntado. El robot va a buscarle un hueco que cumpla tus reglas: si lo encuentra, te lo propondrá aquí, en Hoy.');
+      pintarDia();
+      actualizarAhora();
+      return;
     }
   } catch (e) {
     alert('No se pudo apuntar: ' + e.message);
@@ -338,6 +341,7 @@ function pintarHoy() {
   $('hoy-saludo').textContent = saludo();
   pintarMarcadores(null);
   pintarDia();
+  pintarPropuestas();
 }
 
 // ------------------------------------------------------------

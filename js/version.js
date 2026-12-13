@@ -5,9 +5,17 @@
 //  La app enseña la ventana de novedades una sola vez por versión.
 // =============================================================
 
-const VERSION = '1.9.0';
+const VERSION = '1.10.0';
 
 const NOVEDADES = [
+  {
+    version: '1.10.0',
+    fecha: '13 de diciembre de 2026',
+    cambios: [
+      { icono: 'porque', titulo: 'Para no perder progreso', texto: 'Si un entreno se cae (tu turno, un día con Sara, salir de noche o lo pospones), el robot busca un hueco que cumpla tus reglas y te lo propone en Hoy. Tú decides con un toque: «Aceptar» o «No, gracias».' },
+      { icono: 'semana', titulo: 'Movidos, a la vista', texto: 'En Semana, lo que has movido sale tachado en su día con una flecha (→ sáb 19), y en su nuevo día con ↪.' }
+    ]
+  },
   {
     version: '1.9.0',
     fecha: '13 de diciembre de 2026',
