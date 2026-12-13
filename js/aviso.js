@@ -40,6 +40,7 @@ function sinMarca(texto) {
 }
 
 function lineasDelAviso(aviso) {
+  if (aviso.resumen && aviso.resumen.length) return aviso.resumen;
   return (aviso.cuerpo || '').split('\n').map((l) => l.trim()).filter(Boolean);
 }
 
@@ -58,14 +59,23 @@ async function pintarAvisoHoy() {
         (atencion ? '<span class="chip-ojo">' + atencion + (atencion === 1 ? ' cosa' : ' cosas') + ' a mirar</span>' : '') +
       '</span>' +
       '<span class="aviso-titulo">' + escapar(ultimoAviso.titulo) + '</span>' +
-      '<span class="nota">Toca para leerlo entero</span>' +
+      '<span class="nota">Toca para ver tu resumen: hoy, ayer y la dieta</span>' +
     '</button>';
   $('boton-abrir-aviso').addEventListener('click', abrirAviso);
 }
 
 // La ventana con el aviso entero
+// Al tocar el aviso: tu resumen de hoy (lo que toca, lo que hiciste ayer y la dieta),
+// hecho con lo último del robot. Si la app no puede leer al robot, el texto que trajo el aviso.
 async function abrirAviso() {
   ultimoAviso = await leerUltimoAviso();
+  // Recién abierta, la app tarda un momento en leer al robot: lo esperamos un poco
+  for (let i = 0; i < 20 && conectado() && !datosRobot; i++) await new Promise((listo) => setTimeout(listo, 300));
+  const hoyIso = hoyEnTexto();
+  if (datosRobot && buscarDia(datosRobot.plan, hoyIso).entrada) {
+    abrirDia(hoyIso, { resumen: true });
+    return;
+  }
   if (!ultimoAviso) {
     $('aviso-titulo').textContent = 'Aún no hay aviso';
     $('aviso-fecha').textContent = '';

@@ -306,7 +306,7 @@ function pintarDia() {
     html += htmlDiaPlan(entrada, iso, turno);
   }
 
-  const razon = turno.toUpperCase().startsWith('TD') ? '' : porQueHoy({ turno_previsto: turno }, datosRobot.perfil);
+  const razon = turno.toUpperCase().startsWith('TD') || (real && real.td) ? '' : porQueHoy({ turno_previsto: turno }, datosRobot.perfil);
   if (razon) html += '<div class="tarjeta porque"><b>Por qué hoy:</b> ' + razon + '</div>';
   if (semana && semana.notas && semana.notas.length) {
     html += '<div class="tarjeta"><p><b style="color:var(--texto)">Semana ' + semana.semana + ' · ' + escapar(semana.fase) + '</b></p><p>' + escapar(semana.notas[0]) + '</p></div>';

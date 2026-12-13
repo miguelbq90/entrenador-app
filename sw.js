@@ -31,13 +31,13 @@ self.addEventListener('push', (evento) => {
       datos.cuerpo = evento.data.text();
     }
   }
-  // Guardamos el aviso entero dentro del iPhone, para leerlo en la app:
-  // la notificación solo enseña unas pocas líneas. No sale del iPhone.
+  // Guardamos el aviso dentro del iPhone, para leerlo en la app: la notificación
+  // solo trae el entreno y las calorías; «resumen» trae el día entero. No sale del iPhone.
   const hoy = new Date();
   const fecha = datos.fecha || (hoy.getFullYear() + '-' + String(hoy.getMonth() + 1).padStart(2, '0') + '-' + String(hoy.getDate()).padStart(2, '0'));
   const guardar = caches.open('avisos').then((caja) => caja.put(
     new URL('ultimo-aviso.json', self.registration.scope).href,
-    new Response(JSON.stringify({ titulo: datos.titulo, cuerpo: datos.cuerpo, fecha: fecha }),
+    new Response(JSON.stringify({ titulo: datos.titulo, cuerpo: datos.cuerpo, fecha: fecha, resumen: datos.resumen || null }),
                  { headers: { 'Content-Type': 'application/json' } })
   )).catch(() => {});
 
