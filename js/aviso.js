@@ -71,9 +71,10 @@ async function abrirAviso() {
   ultimoAviso = await leerUltimoAviso();
   // Recién abierta, la app tarda un momento en leer al robot: lo esperamos un poco
   for (let i = 0; i < 20 && conectado() && !datosRobot; i++) await new Promise((listo) => setTimeout(listo, 300));
-  const hoyIso = hoyEnTexto();
-  if (datosRobot && buscarDia(datosRobot.plan, hoyIso).entrada) {
-    abrirDia(hoyIso, { resumen: true });
+  // El resumen es del día del aviso (normalmente hoy)
+  const dia = (ultimoAviso && ultimoAviso.fecha) || hoyEnTexto();
+  if (datosRobot && buscarDia(datosRobot.plan, dia).entrada) {
+    abrirDia(dia, { resumen: true });
     return;
   }
   if (!ultimoAviso) {
