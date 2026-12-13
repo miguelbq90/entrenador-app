@@ -1,0 +1,140 @@
+// =============================================================
+//  VERSIÓN Y NOVEDADES
+//  Cada vez que publiquemos una actualización que cambie cómo se
+//  usa la app, subimos el número y añadimos sus novedades arriba.
+//  La app enseña la ventana de novedades una sola vez por versión.
+// =============================================================
+
+const VERSION = '2.0 · propuesta';
+
+const NOVEDADES = [
+  {
+    version: '2.0 · propuesta',
+    fecha: 'noche del 13 al 14 de diciembre de 2026',
+    cambios: [
+      { icono: 'diseno', titulo: 'Una cara nueva: Relevo', texto: 'El relevo de turno de la ambulancia y el relevo de una carrera. Colores de alta visibilidad, letra de dorsal y tu dorsal en Hoy con los días que faltan.' },
+      { icono: 'anillos', titulo: 'Una mascota calienta mientras carga', texto: 'Pulso o Relevín: elige la tuya en Ajustes.' },
+      { icono: 'botones', titulo: 'Hecho, Fallo y Pospuesto', texto: 'Al marcar Fallo te pregunta por qué. Con eso el robot decide si te busca otro hueco o si toca descansar.' },
+      { icono: 'semana', titulo: 'Progreso y Mi plan', texto: 'Tus entrenos, tus kilómetros y tus ritmos camino del 10K. Y tu plan entero dentro de la app: objetivo, ritmos, fases, dieta y reglas.' },
+      { icono: 'porque', titulo: 'Solo para mirar', texto: 'Esta propuesta lee tus datos pero no guarda nada. Valida punto por punto y lo hacemos de verdad.' }
+    ]
+  },
+  {
+    version: '1.11.0',
+    fecha: '14 de diciembre de 2026',
+    cambios: [
+      { icono: 'novedades', titulo: 'Aviso más corto', texto: 'La notificación de la mañana dice solo tu entreno de hoy y las calorías. Al tocarla se abre tu resumen: lo que toca, lo que hiciste ayer y la dieta del día.' },
+      { icono: 'porque', titulo: 'Dieta con tus macros', texto: 'Cada día ves sus calorías y los gramos de proteína, hidratos y grasa. Si tu día cambia (un turno, un día con Sara), la dieta cambia con él.' }
+    ]
+  },
+  {
+    version: '1.10.0',
+    fecha: '13 de diciembre de 2026',
+    cambios: [
+      { icono: 'porque', titulo: 'Para no perder progreso', texto: 'Si un entreno se cae (tu turno, un día con Sara, salir de noche o lo pospones), el robot busca un hueco que cumpla tus reglas y te lo propone en Hoy. Tú decides con un toque: «Aceptar» o «No, gracias».' },
+      { icono: 'semana', titulo: 'Movidos, a la vista', texto: 'En Semana, lo que has movido sale tachado en su día con una flecha (→ sáb 19), y en su nuevo día con ↪.' }
+    ]
+  },
+  {
+    version: '1.9.0',
+    fecha: '13 de diciembre de 2026',
+    cambios: [
+      { icono: 'semana', titulo: 'Cada día, entero', texto: 'En Semana, toca un día y se abre con todo: tu turno, cada sesión sin cortar, lo que registró tu reloj y las calorías de la dieta de ese día.' }
+    ]
+  },
+  {
+    version: '1.8.0',
+    fecha: '13 de diciembre de 2026',
+    cambios: [
+      { icono: 'semana', titulo: 'Pasa de semana', texto: 'En Semana, usa las flechas ‹ › o desliza el dedo para ver la semana pasada, la que viene o cualquier otra hasta la carrera. Los domingos tienes un botón para ver ya la semana que empieza.' }
+    ]
+  },
+  {
+    version: '1.7.1',
+    fecha: '9 de diciembre de 2026',
+    cambios: [
+      { icono: 'actualizar', titulo: 'Actualizar, más claro', texto: 'Al pulsar «Actualizar» ves por qué paso va el robot y, al acabar, qué ha traído tu Garmin: «Completado», «excedido en 1 km» o extra.' }
+    ]
+  },
+  {
+    version: '1.7.0',
+    fecha: '9 de diciembre de 2026',
+    cambios: [
+      { icono: 'actualizar', titulo: 'Actualizar al momento', texto: 'Pulsa ⟳ junto a «Tu día» y el robot repasa en ese momento tu Garmin y vuestros calendarios. Tarda menos de un minuto.' }
+    ]
+  },
+  {
+    version: '1.6.0',
+    fecha: '9 de diciembre de 2026',
+    cambios: [
+      { icono: 'anillos', titulo: 'Tu Garmin, dentro', texto: 'Lo que registras con el reloj se apunta solo: «Completado» si fue como decía el plan, o «Completado · excedido en 1 km» si no. Lo que no estaba en el plan sale como extra.' },
+      { icono: 'porque', titulo: 'Tú dices cómo fue', texto: 'El reloj no sabe cómo te sentiste: en las sesiones de hoy puedes añadir «Me costó» o «Molestia».' }
+    ]
+  },
+  {
+    version: '1.5.0',
+    fecha: '8 de diciembre de 2026',
+    cambios: [
+      { icono: 'semana', titulo: 'Hoy y Semana, con tus calendarios', texto: 'La app ya enseña tu turno de verdad, la guardia de tu mujer y si alguna sesión no entra o choca con algo. Lo mismo que dice el aviso.' },
+      { icono: 'conexion', titulo: 'Al día cada 2 horas', texto: 'El robot repasa vuestros calendarios cada 2 horas. Si cambiáis algo en Supershift, la app lo verá en poco tiempo.' }
+    ]
+  },
+  {
+    version: '1.4.1',
+    fecha: '8 de diciembre de 2026',
+    cambios: [
+      { icono: 'porque', titulo: 'Avisos más claros', texto: 'El aviso te cuenta tu día con frases normales: qué turno tienes, qué ha cambiado respecto al plan y qué hacer si una sesión no entra.' }
+    ]
+  },
+  {
+    version: '1.4.0',
+    fecha: '8 de diciembre de 2026',
+    cambios: [
+      { icono: 'novedades', titulo: 'Tu aviso, entero', texto: 'Toca el aviso de la mañana y se abre entero dentro de la app. Y en Hoy lo tienes siempre a mano.' },
+      { icono: 'semana', titulo: 'Tu día según vuestros calendarios', texto: 'El aviso ya mira tus turnos, tus citas y la guardia de tu mujer. Si algo cambia el plan o una sesión choca, te lo dice.' }
+    ]
+  },
+  {
+    version: '1.3.2',
+    fecha: '7 de diciembre de 2026',
+    cambios: [
+      { icono: 'semana', titulo: 'Pádel a su hora', texto: 'Los martes, pádel de 9:30 a 11:00, y las sesiones de cada día ordenadas por hora.' }
+    ]
+  },
+  {
+    version: '1.3.1',
+    fecha: '7 de diciembre de 2026',
+    cambios: [
+      { icono: 'semana', titulo: 'Horas en cada sesión', texto: 'Gimnasio a las 12:30, carreras a las 17:00, tiradas a las 16:00 y a las 16:30 los días de noche. En Hoy, en Semana y en el aviso.' },
+      { icono: 'novedades', titulo: 'Actualizaciones al momento', texto: 'La app comprueba si hay versión nueva cada vez que la abres.' }
+    ]
+  },
+  {
+    version: '1.3.0',
+    fecha: '7 de diciembre de 2026',
+    cambios: [
+      { icono: 'semana', titulo: 'Tu semana', texto: 'Los 7 días de la semana, cada uno con el color de cómo es: noche, libre, festivo o con el bebé.' },
+      { icono: 'botones', titulo: 'De un vistazo', texto: 'Qué toca cada día y una marca en los días que ya has cumplido.' }
+    ]
+  },
+  {
+    version: '1.2.0',
+    fecha: '7 de diciembre de 2026',
+    cambios: [
+      { icono: 'conexion', titulo: 'Conectada a tu robot', texto: 'La app lee tu libreta: en Hoy ves tu turno y tus sesiones con su hora.' },
+      { icono: 'botones', titulo: 'Apunta cómo fue', texto: 'Hecho, Me costó, Posponer o Molestia, con un toque. Queda en tu diario.' },
+      { icono: 'anillos', titulo: 'Anillos de verdad', texto: 'Sesiones de la semana y días de racha, calculados con tu diario.' },
+      { icono: 'porque', titulo: 'Por qué hoy', texto: 'Una explicación según tu turno: saliente, noche o día.' }
+    ]
+  },
+  {
+    version: '1.1.0',
+    fecha: '7 de diciembre de 2026',
+    cambios: [
+      { icono: 'diseno', titulo: 'Diseño nuevo', texto: 'Colores, letra y anillos inspirados en las mejores apps de entrenamiento.' },
+      { icono: 'barra', titulo: 'Barra flotante', texto: 'Las secciones ahora están en una barra de cristal abajo, como en el nuevo iPhone.' },
+      { icono: 'ajustes', titulo: 'Avisos en Ajustes', texto: 'Desde Ajustes ves si tus avisos están activos y puedes rehacerlos.' },
+      { icono: 'novedades', titulo: 'Ventana de novedades', texto: 'Con cada actualización verás aquí lo que ha aprendido tu robot.' }
+    ]
+  }
+];
