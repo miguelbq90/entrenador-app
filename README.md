@@ -18,6 +18,7 @@ Dirección: https://miguelbq90.github.io/entrenador-app/
 | `js/app.js` | La lógica: qué pantalla se ve, cómo se rellena Hoy y qué hace cada botón. |
 | `js/robot.js` → `dias.json` | Además de tu plan, la app lee el resumen que el robot prepara cada 2 horas con vuestros calendarios (`usuarios/<tú>/dias.json`). Si aún no existe, la app usa solo el plan. |
 | `js/aviso.js` | El aviso de la mañana, entero: la tarjeta de Hoy y la ventana que se abre al tocar la notificación. El aviso lo guarda el cartero (`sw.js`) dentro del iPhone; no sale de ahí. |
+| `js/recolocar.js` | «Para no perder progreso»: las propuestas del robot para recolocar entrenos que se caen. Tu decisión (Aceptar / No, gracias) se guarda en `usuarios/<tú>/ajustes.json` de la caja privada. |
 | `sw.js` | El cartero: se queda escuchando en el iPhone y enseña los avisos aunque la app esté cerrada. |
 | `manifest.webmanifest` | La ficha de la app: nombre, colores e icono. |
 | `icon-*.png` | El icono de la pantalla de inicio. |
