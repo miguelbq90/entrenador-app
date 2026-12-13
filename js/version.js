@@ -5,9 +5,16 @@
 //  La app enseña la ventana de novedades una sola vez por versión.
 // =============================================================
 
-const VERSION = '1.8.0';
+const VERSION = '1.9.0';
 
 const NOVEDADES = [
+  {
+    version: '1.9.0',
+    fecha: '13 de diciembre de 2026',
+    cambios: [
+      { icono: 'semana', titulo: 'Cada día, entero', texto: 'En Semana, toca un día y se abre con todo: tu turno, cada sesión sin cortar, lo que registró tu reloj y las calorías de la dieta de ese día.' }
+    ]
+  },
   {
     version: '1.8.0',
     fecha: '13 de diciembre de 2026',
