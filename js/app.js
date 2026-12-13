@@ -44,7 +44,7 @@ function irA(nombre) {
   document.querySelectorAll('.barra button').forEach((b) => b.classList.toggle('activa', b.dataset.ir === nombre));
   window.scrollTo(0, 0);
   if (nombre === 'ajustes') pintarAjustes();
-  if (nombre === 'semana') pintarSemana();
+  if (nombre === 'semana') { semanaVista = null; pintarSemana(); } // al entrar, siempre la semana de hoy
 }
 document.querySelectorAll('.barra button').forEach((b) => b.addEventListener('click', () => irA(b.dataset.ir)));
 
@@ -203,3 +203,6 @@ if (!instalada || !admiteAvisos) {
 // El botón ⟳ de «Tu día» (su lógica está en hoy.js)
 $('icono-actualizar').innerHTML = svgIcono('actualizar');
 $('boton-actualizar').addEventListener('click', actualizarAhora);
+
+// Las flechas de Semana (su lógica está en semana.js)
+prepararSemana();

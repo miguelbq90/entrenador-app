@@ -222,6 +222,26 @@ input[type=text], input[type=password] {
   font-size: 13px; font-weight: 600; color: #C3CAD9; display: flex; align-items: center; white-space: nowrap;
 }
 .lista-semana { display: flex; flex-direction: column; gap: 6px; }
+/* Flechas para pasar de semana */
+.semana-nav { display: flex; align-items: center; gap: 8px; }
+.semana-flecha {
+  width: 40px; height: 40px; min-height: 40px; padding: 0; border-radius: 20px; flex-shrink: 0;
+  background: var(--superficie); border: 1px solid var(--borde-fuerte); color: var(--texto);
+  display: grid; place-items: center; transition: transform 0.1s;
+}
+.semana-flecha:active { transform: scale(0.92); }
+.semana-flecha:disabled { opacity: 0.25; }
+.semana-pastilla {
+  margin: 0 auto; min-height: 0; height: 34px; padding: 0 14px; border-radius: 17px;
+  font-size: 13px; font-weight: 600; color: var(--suave);
+  background: var(--superficie); border: 1px solid var(--borde-fuerte);
+}
+.semana-pastilla.acento { color: var(--acento); background: rgba(255, 107, 26, 0.10); border-color: rgba(255, 107, 26, 0.35); }
+.semana-pastilla.etiqueta { background: transparent; border-color: transparent; color: var(--tenue); pointer-events: none; }
+/* Semanas que aún no tienen sus días */
+.sin-dias { display: flex; flex-direction: column; gap: 8px; }
+.sin-dias-fila { display: flex; gap: 12px; font-size: 14px; color: var(--texto); }
+.sin-dias-que { width: 96px; flex-shrink: 0; color: var(--suave); font-size: 13px; font-weight: 600; }
 .dia-semana {
   display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 16px;
   background: var(--superficie); border: 1.5px solid transparent;

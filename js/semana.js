@@ -1,7 +1,8 @@
 // =============================================================
 //  PANTALLA SEMANA
-//  Los 7 días de esta semana: el color dice cómo es el día
+//  Los 7 días de una semana: el color dice cómo es el día
 //  (noche, libre, con el bebé…) y a la derecha, si ya está hecho.
+//  Con las flechas se pasa a la semana anterior o a la siguiente.
 // =============================================================
 
 const DIAS_CORTOS = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
@@ -62,19 +63,110 @@ function estadoDelDia(entrada) {
   return hechas ? 'parcial' : '';
 }
 
+// ------------------------------------------------------------
+// QUÉ SEMANA SE ESTÁ MIRANDO
+// Con las flechas (o deslizando el dedo) se pasa a la semana
+// anterior o a la siguiente. null = la semana de hoy.
+// ------------------------------------------------------------
+let semanaVista = null;
+
+// Todas las semanas del plan, en orden: las que ya tienen sus días
+// y, detrás, las que aún no (se colocan con el calendario de febrero)
+function todasLasSemanas() {
+  const plan = datosRobot.plan;
+  return plan.semanas.concat((plan.semanas_sin_fecha || []).map((s) => Object.assign({ sinFecha: true }, s)));
+}
+
+// En qué posición de la lista está la semana de hoy
+function posicionDeHoy(semanas, hoyIso) {
+  const i = semanas.findIndex((s) => !s.sinFecha && s.dias[s.dias.length - 1].fecha >= hoyIso);
+  if (i >= 0) return i;
+  const sinFecha = semanas.findIndex((s) => s.sinFecha);
+  return sinFecha >= 0 ? sinFecha : semanas.length - 1;
+}
+
+// Paso = -1 (anterior) o +1 (siguiente)
+function cambiarSemana(paso) {
+  if (!datosRobot) return;
+  const semanas = todasLasSemanas();
+  const actual = semanaVista === null ? posicionDeHoy(semanas, fechaISO(new Date())) : semanaVista;
+  const nueva = Math.min(semanas.length - 1, Math.max(0, actual + paso));
+  if (nueva === actual) return;
+  semanaVista = nueva;
+  pintarSemana();
+  window.scrollTo(0, 0);
+}
+
+// Cómo se llama la semana que miras, respecto a la de hoy
+function nombreDeSemana(pos, posHoy, numero) {
+  if (pos === posHoy) return 'Esta semana';
+  if (pos === posHoy + 1) return 'La que viene';
+  if (pos === posHoy - 1) return 'La pasada';
+  return 'Semana ' + numero;
+}
+
+// Botones de abajo del título: flechas y, en medio, «Volver a esta semana»,
+// los domingos «Ver la semana que viene» y, si no, la fase y los km
+function pintarNavegacion(pos, posHoy, total, hoy) {
+  $('semana-nav').classList.remove('oculto');
+  $('semana-anterior').disabled = pos === 0;
+  $('semana-siguiente').disabled = pos === total - 1;
+  const centro = $('semana-centro');
+  if (pos !== posHoy) {
+    centro.textContent = 'Volver a esta semana';
+    centro.className = 'semana-pastilla';
+    centro.onclick = () => { semanaVista = null; pintarSemana(); window.scrollTo(0, 0); };
+  } else if (hoy.getDay() === 0 && pos < total - 1) {
+    centro.textContent = 'Ver la semana que viene';
+    centro.className = 'semana-pastilla acento';
+    centro.onclick = () => cambiarSemana(1);
+  } else {
+    // Nada que pulsar: en medio, la fase y los km de la semana
+    const s = todasLasSemanas()[pos];
+    centro.textContent = s.fase + ' · ' + (/[a-z]/i.test(s.km) ? s.km : s.km + ' km');
+    centro.className = 'semana-pastilla etiqueta';
+    centro.onclick = null;
+  }
+}
+
+// Una semana que aún no tiene días: lo que toca, en una tarjeta
+function htmlSemanaSinDias(s) {
+  const km = /[a-z]/i.test(s.km) ? s.km : s.km + ' km';
+  const fila = (que, texto) => texto
+    ? '<div class="sin-dias-fila"><span class="sin-dias-que">' + que + '</span><span>' + escapar(texto) + '</span></div>' : '';
+  return '<div class="tarjeta sin-dias">' +
+    '<p><b style="color:var(--texto)">' + escapar(s.fase) + ' · ' + escapar(km) + '</b></p>' +
+    fila('Rodaje suave', s.suave) + fila('Calidad', s.calidad) + fila('Tirada larga', s.larga) + fila('Gimnasio', s.gimnasio) +
+    '<p class="nota">Los días exactos los colocaremos con tu calendario de febrero.</p>' +
+    '</div>';
+}
+
 function pintarSemana() {
   const caja = $('semana-dias');
   if (!conectado() || !datosRobot) {
     $('semana-titulo-fecha').textContent = 'Tu semana';
+    $('semana-titulo').textContent = 'Tu semana';
     $('semana-chip').classList.add('oculto');
+    $('semana-nav').classList.add('oculto');
     caja.innerHTML = '<div class="tarjeta tarjeta-vacia"><p>' +
       (conectado() ? 'Leyendo tu libreta…' : 'Conecta la app con tu robot en Ajustes para ver tu semana.') + '</p></div>';
     return;
   }
-  const hoyIso = fechaISO(new Date());
-  const { semana } = buscarDia(datosRobot.plan, hoyIso);
-  if (!semana) {
-    caja.innerHTML = '<div class="tarjeta tarjeta-vacia"><p>Esta semana aún no tiene días asignados. La colocaremos con tu calendario.</p></div>';
+  const hoy = new Date();
+  const hoyIso = fechaISO(hoy);
+  const semanas = todasLasSemanas();
+  const posHoy = posicionDeHoy(semanas, hoyIso);
+  const pos = semanaVista === null ? posHoy : semanaVista;
+  const semana = semanas[pos];
+
+  $('semana-titulo').textContent = nombreDeSemana(pos, posHoy, semana.semana);
+  $('semana-chip').textContent = 'Semana ' + semana.semana + ' de ' + semanas.length;
+  $('semana-chip').classList.remove('oculto');
+  pintarNavegacion(pos, posHoy, semanas.length, hoy);
+
+  if (semana.sinFecha) {
+    $('semana-titulo-fecha').textContent = semana.fechas;
+    caja.innerHTML = htmlSemanaSinDias(semana);
     return;
   }
 
@@ -83,8 +175,6 @@ function pintarSemana() {
   const mes = (d) => d.toLocaleDateString('es-ES', { month: 'long' });
   $('semana-titulo-fecha').textContent = primero.getDate() + (mes(primero) === mes(ultimo) ? '' : ' de ' + mes(primero)) +
     ' – ' + ultimo.getDate() + ' de ' + mes(ultimo);
-  $('semana-chip').textContent = 'Semana ' + semana.semana + ' de 16';
-  $('semana-chip').classList.remove('oculto');
 
   caja.innerHTML = semana.dias.map((e) => {
     const d = new Date(e.fecha + 'T00:00:00');
@@ -107,4 +197,20 @@ function pintarSemana() {
   (semana.notas && semana.notas.length
     ? '<div class="tarjeta" style="margin-top: 4px"><p><b style="color:var(--texto)">' + escapar(semana.fase) + ' · ' + escapar(semana.km) + '</b></p><p>' + escapar(semana.notas[0]) + '</p></div>'
     : '');
+}
+
+// Flechas y deslizar el dedo a izquierda o derecha sobre los días.
+// Se llama al final de app.js, cuando ya existe $.
+function prepararSemana() {
+  $('semana-anterior').addEventListener('click', () => cambiarSemana(-1));
+  $('semana-siguiente').addEventListener('click', () => cambiarSemana(1));
+  const zona = $('pantalla-semana');
+  let x0 = null, y0 = null;
+  zona.addEventListener('touchstart', (ev) => { x0 = ev.touches[0].clientX; y0 = ev.touches[0].clientY; }, { passive: true });
+  zona.addEventListener('touchend', (ev) => {
+    if (x0 === null) return;
+    const dx = ev.changedTouches[0].clientX - x0, dy = ev.changedTouches[0].clientY - y0;
+    x0 = null;
+    if (Math.abs(dx) > 60 && Math.abs(dx) > 1.5 * Math.abs(dy)) cambiarSemana(dx < 0 ? 1 : -1);
+  }, { passive: true });
 }
