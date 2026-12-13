@@ -223,6 +223,7 @@ body.con-banda .pantalla { padding-top: 14px; }
 
 /* El dorsal: papel blanco, damero arriba, imperdibles en las esquinas */
 .dorsal {
+  cursor: pointer;
   position: relative; background: var(--papel); color: var(--tinta);
   border-radius: 14px; overflow: hidden;
   box-shadow: 0 14px 34px rgba(0, 0, 0, 0.35);
