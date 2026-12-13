@@ -40,11 +40,14 @@ function resumenDelDia(entrada) {
   const extras = extrasDe(datosRobot.diario, entrada.fecha).map((d) =>
     '<div class="dia-plan extra"><span class="dia-hora">' + d.garmin.hora + '</span>+ ' + escapar(d.garmin.que) + '</div>').join('');
   if (!sesiones.length) return '<div class="dia-plan">Descanso</div>' + extras;
-  // Las que no entran (trabajas) salen tachadas; las que chocan con algo, en amarillo
+  // Las que no entran (trabajas) o has movido a otro día salen tachadas; las que chocan con algo, en amarillo
+  const corta = (iso) => DIAS_CORTOS[new Date(iso + 'T12:00:00').getDay()].toLowerCase() + ' ' + new Date(iso + 'T12:00:00').getDate();
   return sesiones.map((s) =>
-    '<div class="dia-plan' + (s.estado === 'no-entra' ? ' tachado' : (s.estado === 'mover' ? ' mover' : '')) + '">' +
+    '<div class="dia-plan' + (['no-entra', 'movida'].includes(s.estado) ? ' tachado' : (s.estado === 'mover' ? ' mover' : '')) + '">' +
     '<span class="dia-hora">' + s.hora + '</span>' +
-    escapar(s.clave === 'padel' ? 'Pádel · ' + s.detalle : corto(s.detalle)) + avisoComparacion(entrada.fecha, s.clave) + '</div>').join('') + extras;
+    escapar(s.clave === 'padel' ? 'Pádel · ' + s.detalle : corto(s.detalle)) + avisoComparacion(entrada.fecha, s.clave) +
+    (s.estado === 'movida' && s.a ? ' <span class="dia-movida">→ ' + corta(s.a) + '</span>' : '') +
+    (s.desde ? ' <span class="dia-movida">↪ del ' + corta(s.desde) + '</span>' : '') + '</div>').join('') + extras;
 }
 
 // «· +1 km» junto a la sesión si el reloj dice que no fue exactamente lo previsto
@@ -235,7 +238,14 @@ function abrirDia(iso) {
   }
   const razon = turno.toUpperCase().startsWith('TD') ? '' : porQueHoy({ turno_previsto: turno }, datosRobot.perfil);
   if (razon) html += '<div class="tarjeta porque"><b>Ten en cuenta:</b> ' + (iso === hoyIso ? razon : paraOtroDia(razon)) + '</div>';
+  // Si el robot propone recolocar algo de este día, aquí mismo se acepta
+  const propuestas = propuestasPendientes().filter((p) => p.desde === iso);
+  if (propuestas.length) {
+    html += '<div class="tarjeta tarjeta-propuestas"><div class="propuestas-titulo">Para no perder progreso</div>' +
+      propuestas.map(htmlPropuesta).join('') + '</div>';
+  }
   $('dia-cuerpo').innerHTML = '<div class="linea-dia">' + html + '</div>';
+  conectarBotones($('dia-cuerpo'));
 
   // Solo para mirar: los botones de apuntar se quedan en Hoy
   $('dia-cuerpo').querySelectorAll('.botones-sesion').forEach((b) => {
