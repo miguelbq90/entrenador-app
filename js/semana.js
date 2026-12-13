@@ -210,8 +210,45 @@ function pintarSemana() {
 // Al tocar un día de la semana se abre una hoja con todo:
 // tu turno, cada sesión sin cortar, lo que registró el reloj y la dieta.
 // Es solo para mirar: lo de hoy se apunta en la pantalla Hoy.
+// Con { resumen: true } es el resumen del aviso de la mañana: añade lo que hiciste ayer.
 // ------------------------------------------------------------
-function abrirDia(iso) {
+const NOMBRE_SESION = { carrera: 'Carrera', gimnasio: 'Gimnasio', padel: 'Pádel' };
+
+// Lo que registraste el día anterior (tu reloj y lo que marcaste en la app)
+function htmlAyer(iso) {
+  const d = new Date(iso + 'T12:00:00');
+  d.setDate(d.getDate() - 1);
+  const ayer = fechaISO(d);
+  const filas = datosRobot.diario.filter((x) => x.fecha === ayer).map((x) => {
+    const nombre = x.estado === 'extra' && x.garmin ? 'Extra · ' + x.garmin.que : (NOMBRE_SESION[x.sesion] || x.sesion);
+    const como = x.estado === 'extra' ? '' : (x.comparacion || ESTADOS[x.estado] || x.estado);
+    return '<div class="ayer-fila"><div class="ayer-que"><b>' + escapar(nombre) + '</b>' + (como ? ' · ' + escapar(como) : '') + '</div>' +
+      (x.garmin ? '<div class="dato-reloj">' + escapar(lineaReloj(x.garmin)) + '</div>' : '') +
+      (x.notas || []).map((n) => '<div class="motivo-sesion">' + escapar(n) + '</div>').join('') + '</div>';
+  });
+  const { entrada } = buscarDia(datosRobot.plan, ayer);
+  const tocaba = entrada && sesionesDelDia(entrada).some((s) => s.cuenta);
+  return '<div class="tarjeta ayer"><div class="ayer-titulo">Ayer</div>' +
+    (filas.length ? filas.join('') : '<p class="nota" style="margin:0">' + (tocaba ? 'No registraste nada.' : 'Tocaba descanso.') + '</p>') + '</div>';
+}
+
+// La dieta del día: la del robot (según tu día de verdad) o, si no la hay, las calorías del plan
+function htmlDieta(real, entrada) {
+  const d = real && real.dieta;
+  if (!d) {
+    return entrada.kcal ? '<div class="tarjeta dieta-dia"><div class="dieta-fila"><span class="dieta-que">Dieta del día</span>' +
+      '<span class="dieta-kcal">' + escapar(entrada.kcal) + ' kcal</span></div></div>' : '';
+  }
+  return '<div class="tarjeta dieta-dia">' +
+    '<div class="dieta-fila"><span class="dieta-que">Dieta · ' + escapar(d.nombre) + '</span><span class="dieta-kcal">' + escapar(d.kcal) + ' kcal</span></div>' +
+    '<div class="dieta-macros"><span><b>' + d.proteina + ' g</b> proteína</span><span><b>' + d.hidratos + ' g</b> hidratos</span><span><b>' + d.grasa + ' g</b> grasa</span></div>' +
+    (d.ajustada && entrada.kcal ? '<div class="nota">Ajustada a tu día: el plan decía ' + escapar(entrada.kcal) + ' kcal.</div>' : '') +
+    (d.fijos && d.fijos.length ? '<div class="nota">Ya cuenta con ' + d.fijos.map(escapar).join(' y ') + '.</div>' : '') +
+    '</div>';
+}
+
+function abrirDia(iso, opciones) {
+  const resumen = !!(opciones && opciones.resumen);
   const { semana, entrada } = buscarDia(datosRobot.plan, iso);
   if (!entrada) return;
   const hoyIso = fechaISO(new Date());
@@ -220,7 +257,7 @@ function abrirDia(iso) {
   const titulo = fecha.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' });
   const cuando = { [-1]: 'Ayer', 0: 'Hoy', 1: 'Mañana' }[Math.round((fecha - new Date(hoyIso + 'T12:00:00')) / 86400000)];
 
-  $('dia-antetitulo').textContent = (cuando ? cuando + ' · ' : '') + 'Semana ' + semana.semana + ' · ' + semana.fase;
+  $('dia-antetitulo').textContent = (resumen ? 'Tu resumen · ' : (cuando ? cuando + ' · ' : '')) + 'Semana ' + semana.semana + ' · ' + semana.fase;
   $('dia-titulo').textContent = titulo.charAt(0).toUpperCase() + titulo.slice(1);
   const tipo = tipoDeDia(turnoDelDia(entrada));
   $('dia-chips').innerHTML = '<span class="chip-dia ' + tipo.clase + '">' + tipo.texto + '</span>' +
@@ -233,10 +270,9 @@ function abrirDia(iso) {
     ? Object.assign({}, real, { sesiones: real.sesiones.map((x) => Object.assign({}, x, { motivo: x.motivo && paraOtroDia(x.motivo) })) })
     : real;
   let html = real ? htmlDiaReal(vista, iso, 'Turno') : htmlDiaPlan(entrada, iso, turno);
-  if (entrada.kcal) {
-    html += '<div class="tarjeta dieta-dia"><span class="dieta-que">Dieta del día</span><span class="dieta-kcal">' + escapar(entrada.kcal) + ' kcal</span></div>';
-  }
-  const razon = turno.toUpperCase().startsWith('TD') ? '' : porQueHoy({ turno_previsto: turno }, datosRobot.perfil);
+  if (resumen) html += htmlAyer(iso);
+  html += htmlDieta(real, entrada);
+  const razon = turno.toUpperCase().startsWith('TD') || (real && real.td) ? '' : porQueHoy({ turno_previsto: turno }, datosRobot.perfil);
   if (razon) html += '<div class="tarjeta porque"><b>Ten en cuenta:</b> ' + (iso === hoyIso ? razon : paraOtroDia(razon)) + '</div>';
   // Si el robot propone recolocar algo de este día, aquí mismo se acepta
   const propuestas = propuestasPendientes().filter((p) => p.desde === iso);

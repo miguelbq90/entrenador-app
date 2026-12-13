@@ -243,7 +243,16 @@ input[type=text], input[type=password] {
 .dia-semana.tocable:active { transform: scale(0.98); background: var(--superficie-2); }
 /* La hoja de un día */
 .chips-dia { display: flex; flex-wrap: wrap; gap: 6px; margin-top: -6px; }
-.dieta-dia { display: flex; justify-content: space-between; align-items: center; }
+.dieta-dia { display: flex; flex-direction: column; gap: 6px; }
+.dieta-fila { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.dieta-macros { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 13px; color: var(--suave); }
+.dieta-macros b { color: var(--texto); }
+.dieta-dia .nota { font-size: 12px; }
+/* Lo que hiciste ayer (en el resumen del aviso) */
+.ayer { display: flex; flex-direction: column; gap: 10px; }
+.ayer-titulo { font-size: 13px; font-weight: 700; color: var(--suave); text-transform: uppercase; letter-spacing: 0.5px; }
+.ayer-fila { display: flex; flex-direction: column; gap: 3px; }
+.ayer-que { font-size: 14px; color: var(--texto); }
 .dieta-que { font-size: 14px; color: var(--suave); font-weight: 600; }
 .dieta-kcal { font-family: var(--letra-titulos); font-size: 20px; font-weight: 700; color: var(--texto); }
 .chip-estado.sin-apuntar { color: var(--tenue); }

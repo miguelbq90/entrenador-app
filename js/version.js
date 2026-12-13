@@ -5,9 +5,17 @@
 //  La app enseña la ventana de novedades una sola vez por versión.
 // =============================================================
 
-const VERSION = '1.10.0';
+const VERSION = '1.11.0';
 
 const NOVEDADES = [
+  {
+    version: '1.11.0',
+    fecha: '14 de diciembre de 2026',
+    cambios: [
+      { icono: 'novedades', titulo: 'Aviso más corto', texto: 'La notificación de la mañana dice solo tu entreno de hoy y las calorías. Al tocarla se abre tu resumen: lo que toca, lo que hiciste ayer y la dieta del día.' },
+      { icono: 'porque', titulo: 'Dieta con tus macros', texto: 'Cada día ves sus calorías y los gramos de proteína, hidratos y grasa. Si tu día cambia (un turno, un día con Sara), la dieta cambia con él.' }
+    ]
+  },
   {
     version: '1.10.0',
     fecha: '13 de diciembre de 2026',
