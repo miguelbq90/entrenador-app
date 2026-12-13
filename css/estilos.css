@@ -238,6 +238,15 @@ input[type=text], input[type=password] {
 }
 .semana-pastilla.acento { color: var(--acento); background: rgba(255, 107, 26, 0.10); border-color: rgba(255, 107, 26, 0.35); }
 .semana-pastilla.etiqueta { background: transparent; border-color: transparent; color: var(--tenue); pointer-events: none; }
+/* Los días se pueden tocar para verlos enteros */
+.dia-semana.tocable { cursor: pointer; transition: transform 0.1s, background 0.15s; -webkit-tap-highlight-color: transparent; }
+.dia-semana.tocable:active { transform: scale(0.98); background: var(--superficie-2); }
+/* La hoja de un día */
+.chips-dia { display: flex; flex-wrap: wrap; gap: 6px; margin-top: -6px; }
+.dieta-dia { display: flex; justify-content: space-between; align-items: center; }
+.dieta-que { font-size: 14px; color: var(--suave); font-weight: 600; }
+.dieta-kcal { font-family: var(--letra-titulos); font-size: 20px; font-weight: 700; color: var(--texto); }
+.chip-estado.sin-apuntar { color: var(--tenue); }
 /* Semanas que aún no tienen sus días */
 .sin-dias { display: flex; flex-direction: column; gap: 8px; }
 .sin-dias-fila { display: flex; gap: 12px; font-size: 14px; color: var(--texto); }

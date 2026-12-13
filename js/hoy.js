@@ -220,24 +220,54 @@ function filasExtras(iso) {
     '<div class="dato-reloj">' + escapar(lineaReloj(d.garmin)) + '</div></div>')).join('');
 }
 
-// Tu día según vuestros calendarios (cuando el robot ya lo ha preparado)
-function htmlDiaReal(real, iso) {
+// Las frases del robot hablan de «hoy». Para otro día: «Hoy libras.» → «Libras.»
+function paraOtroDia(texto) {
+  return texto.replace(/\bmañana\b/g, 'al día siguiente')
+    .replace(/^Hoy (\S)/, (m, letra) => letra.toUpperCase())
+    .replace(/\bEsta noche\b/g, 'Esa noche')
+    .replace(/\bhoy\b/gi, 'ese día');
+}
+
+// Tu día según vuestros calendarios (cuando el robot ya lo ha preparado).
+// etiqueta = lo que sale a la izquierda de la primera fila («Hoy» en la pantalla Hoy)
+function htmlDiaReal(real, iso, etiqueta) {
+  const esHoy = iso === fechaISO(new Date());
+  const frase = (t) => escapar(esHoy ? t : paraOtroDia(t));
   const colorTurno = real.td && real.turno === 'Libre' ? 'bebe' : (real.turno === 'Libre' ? 'libre' : 'noche');
-  let html = filaLinea('Hoy', 'var(--' + colorTurno + ')', '<div class="bloque-' + colorTurno + '">' + escapar(real.frase) + '</div>');
-  if (real.cambio) html += filaLinea('', 'var(--noche)', '<div class="bloque-cambio">' + escapar(real.cambio) + '</div>');
+  let html = filaLinea(etiqueta === undefined ? 'Hoy' : etiqueta, 'var(--' + colorTurno + ')', '<div class="bloque-' + colorTurno + '">' + frase(real.frase) + '</div>');
+  if (real.cambio) html += filaLinea('', 'var(--noche)', '<div class="bloque-cambio">' + frase(real.cambio) + '</div>');
   if (real.td && real.turno !== 'Libre') {
     html += filaLinea('', 'var(--bebe)', '<div class="bloque-bebe">Además tu mujer está de guardia. Descanso total de entreno.</div>');
   }
   if (!real.td) {
     real.sesiones.forEach((s) => { html += filaSesion(s, iso); });
-    if (!real.sesiones.length) html += filaLinea('', 'var(--tenue)', '<div class="bloque-libre">Hoy toca descanso</div>');
+    if (!real.sesiones.length) html += filaLinea('', 'var(--tenue)', '<div class="bloque-libre">' + (esHoy ? 'Hoy toca descanso' : 'Toca descanso') + '</div>');
   }
   html += filasExtras(iso);
-  if (real.cierre) html += filaLinea('', 'var(--tenue)', '<div class="bloque-cierre">' + escapar(real.cierre) + '</div>');
+  if (real.cierre) html += filaLinea('', 'var(--tenue)', '<div class="bloque-cierre">' + frase(real.cierre) + '</div>');
   if (real.agenda && real.agenda.length) {
     html += filaLinea('', 'var(--tenue)', '<div class="bloque-agenda"><b>También tienes</b>' +
       real.agenda.map((a) => '<div>' + escapar(a) + '</div>').join('') + '</div>');
   }
+  return html;
+}
+
+// Tu día solo con el plan (cuando el robot aún no lo ha preparado con los calendarios)
+function htmlDiaPlan(entrada, iso, turno) {
+  if (turno.toUpperCase().startsWith('TD')) {
+    return filaLinea('Todo el día', 'var(--bebe)', '<div class="bloque-bebe">Día con el bebé · descanso total</div>');
+  }
+  let html = '';
+  if (/saliente/i.test(turno)) html += filaLinea('8:30', 'var(--noche)', '<div class="bloque-noche">Sales de la noche: duerme primero</div>');
+  if (/^libre/i.test(turno)) html += filaLinea('Mañana', 'var(--libre)', '<div class="bloque-libre">Día libre' + (/festivo/i.test(turno) ? ' · festivo' : '') + '</div>');
+  if (/^día/i.test(turno)) html += filaLinea('8:30', 'var(--noche)', '<div class="bloque-noche">Turno de día · hasta las 20:30</div>');
+
+  sesionesDelDia(entrada).forEach((s) => { html += filaSesion(s, iso); });
+  html += filasExtras(iso);
+  if (!sesionesDelDia(entrada).length) {
+    html += filaLinea('', 'var(--tenue)', '<div class="bloque-libre">' + (iso === fechaISO(new Date()) ? 'Hoy toca descanso' : 'Toca descanso') + '</div>');
+  }
+  if (/noche/i.test(turno)) html += filaLinea('20:30', 'var(--noche)', '<div class="bloque-noche">Turno de noche · hasta las 8:30</div>');
   return html;
 }
 
@@ -273,14 +303,7 @@ function pintarDia() {
   } else if (turno.toUpperCase().startsWith('TD')) {
     html += filaLinea('Todo el día', 'var(--bebe)', '<div class="bloque-bebe">Día con el bebé · descanso total</div>');
   } else {
-    if (/saliente/i.test(turno)) html += filaLinea('8:30', 'var(--noche)', '<div class="bloque-noche">Sales de la noche: duerme primero</div>');
-    if (/^libre/i.test(turno)) html += filaLinea('Mañana', 'var(--libre)', '<div class="bloque-libre">Día libre' + (/festivo/i.test(turno) ? ' · festivo' : '') + '</div>');
-    if (/^día/i.test(turno)) html += filaLinea('8:30', 'var(--noche)', '<div class="bloque-noche">Turno de día · hasta las 20:30</div>');
-
-    sesionesDelDia(entrada).forEach((s) => { html += filaSesion(s, iso); });
-    html += filasExtras(iso);
-    if (!sesionesDelDia(entrada).length) html += filaLinea('', 'var(--tenue)', '<div class="bloque-libre">Hoy toca descanso</div>');
-    if (/noche/i.test(turno)) html += filaLinea('20:30', 'var(--noche)', '<div class="bloque-noche">Turno de noche · hasta las 8:30</div>');
+    html += htmlDiaPlan(entrada, iso, turno);
   }
 
   const razon = turno.toUpperCase().startsWith('TD') ? '' : porQueHoy({ turno_previsto: turno }, datosRobot.perfil);

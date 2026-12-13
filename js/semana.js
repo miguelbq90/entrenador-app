@@ -2,7 +2,8 @@
 //  PANTALLA SEMANA
 //  Los 7 días de una semana: el color dice cómo es el día
 //  (noche, libre, con el bebé…) y a la derecha, si ya está hecho.
-//  Con las flechas se pasa a la semana anterior o a la siguiente.
+//  Con las flechas se pasa a la semana anterior o a la siguiente,
+//  y al tocar un día se abre entero.
 // =============================================================
 
 const DIAS_CORTOS = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
@@ -185,7 +186,7 @@ function pintarSemana() {
     const marca = estado === 'hecho'
       ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>'
       : '';
-    return '<div class="dia-semana' + (esHoy ? ' hoy' : '') + '">' +
+    return '<div class="dia-semana tocable' + (esHoy ? ' hoy' : '') + '" data-fecha="' + e.fecha + '" role="button" tabindex="0">' +
       '<div class="dia-fecha"><div class="dia-nombre">' + DIAS_CORTOS[d.getDay()] + '</div><div class="dia-numero">' + d.getDate() + '</div></div>' +
       '<div class="dia-cuerpo"><span class="chip-dia ' + tipo.clase + '">' + tipo.texto + '</span>' +
       (real && real.td && real.turno !== 'Libre' ? ' <span class="chip-dia chip-bebe">Ella de guardia</span>' : '') +
@@ -197,11 +198,63 @@ function pintarSemana() {
   (semana.notas && semana.notas.length
     ? '<div class="tarjeta" style="margin-top: 4px"><p><b style="color:var(--texto)">' + escapar(semana.fase) + ' · ' + escapar(semana.km) + '</b></p><p>' + escapar(semana.notas[0]) + '</p></div>'
     : '');
+  // Al tocar un día, se abre entero
+  caja.querySelectorAll('[data-fecha]').forEach((el) => el.addEventListener('click', () => abrirDia(el.dataset.fecha)));
 }
+
+// ------------------------------------------------------------
+// UN DÍA, ENTERO
+// Al tocar un día de la semana se abre una hoja con todo:
+// tu turno, cada sesión sin cortar, lo que registró el reloj y la dieta.
+// Es solo para mirar: lo de hoy se apunta en la pantalla Hoy.
+// ------------------------------------------------------------
+function abrirDia(iso) {
+  const { semana, entrada } = buscarDia(datosRobot.plan, iso);
+  if (!entrada) return;
+  const hoyIso = fechaISO(new Date());
+  const real = diaReal(iso);
+  const fecha = new Date(iso + 'T12:00:00');
+  const titulo = fecha.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' });
+  const cuando = { [-1]: 'Ayer', 0: 'Hoy', 1: 'Mañana' }[Math.round((fecha - new Date(hoyIso + 'T12:00:00')) / 86400000)];
+
+  $('dia-antetitulo').textContent = (cuando ? cuando + ' · ' : '') + 'Semana ' + semana.semana + ' · ' + semana.fase;
+  $('dia-titulo').textContent = titulo.charAt(0).toUpperCase() + titulo.slice(1);
+  const tipo = tipoDeDia(turnoDelDia(entrada));
+  $('dia-chips').innerHTML = '<span class="chip-dia ' + tipo.clase + '">' + tipo.texto + '</span>' +
+    (real && real.td && real.turno !== 'Libre' ? ' <span class="chip-dia chip-bebe">Ella de guardia</span>' : '') +
+    (real && real.cambio ? ' <span class="chip-dia chip-cambio">Cambio</span>' : '');
+
+  const turno = real ? (real.td && real.turno === 'Libre' ? 'TD' : real.turno) : entrada.turno_previsto;
+  // Los motivos del robot hablan de «hoy»: para otro día, «ese día»
+  const vista = real && iso !== hoyIso
+    ? Object.assign({}, real, { sesiones: real.sesiones.map((x) => Object.assign({}, x, { motivo: x.motivo && paraOtroDia(x.motivo) })) })
+    : real;
+  let html = real ? htmlDiaReal(vista, iso, 'Turno') : htmlDiaPlan(entrada, iso, turno);
+  if (entrada.kcal) {
+    html += '<div class="tarjeta dieta-dia"><span class="dieta-que">Dieta del día</span><span class="dieta-kcal">' + escapar(entrada.kcal) + ' kcal</span></div>';
+  }
+  const razon = turno.toUpperCase().startsWith('TD') ? '' : porQueHoy({ turno_previsto: turno }, datosRobot.perfil);
+  if (razon) html += '<div class="tarjeta porque"><b>Ten en cuenta:</b> ' + (iso === hoyIso ? razon : paraOtroDia(razon)) + '</div>';
+  $('dia-cuerpo').innerHTML = '<div class="linea-dia">' + html + '</div>';
+
+  // Solo para mirar: los botones de apuntar se quedan en Hoy
+  $('dia-cuerpo').querySelectorAll('.botones-sesion').forEach((b) => {
+    if (iso < hoyIso && b.querySelector('[data-estado="hecho"]')) b.outerHTML = '<div class="chip-estado sin-apuntar">Sin apuntar</div>';
+    else b.remove();
+  });
+  $('boton-dia-en-hoy').classList.toggle('oculto', iso !== hoyIso);
+  $('velo-dia').classList.add('visible');
+  $('dia-cuerpo').parentElement.scrollTop = 0;
+}
+
+function cerrarDia() { $('velo-dia').classList.remove('visible'); }
 
 // Flechas y deslizar el dedo a izquierda o derecha sobre los días.
 // Se llama al final de app.js, cuando ya existe $.
 function prepararSemana() {
+  $('boton-cerrar-dia').addEventListener('click', cerrarDia);
+  $('boton-dia-en-hoy').addEventListener('click', () => { cerrarDia(); irA('hoy'); });
+  $('velo-dia').addEventListener('click', (ev) => { if (ev.target === $('velo-dia')) cerrarDia(); }); // tocar fuera cierra
   $('semana-anterior').addEventListener('click', () => cambiarSemana(-1));
   $('semana-siguiente').addEventListener('click', () => cambiarSemana(1));
   const zona = $('pantalla-semana');

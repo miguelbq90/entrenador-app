@@ -19,7 +19,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 
   <!-- El aspecto de la app vive en su propia pieza -->
-  <link rel="stylesheet" href="css/estilos.css?v=1.8.0">
+  <link rel="stylesheet" href="css/estilos.css?v=1.9.0">
 </head>
 <body>
 
@@ -198,13 +198,28 @@
     </div>
   </div>
 
+  <!-- ================ UN DÍA, ENTERO (desde Semana) ================ -->
+  <div class="velo" id="velo-dia">
+    <div class="hoja" role="dialog" aria-labelledby="dia-titulo">
+      <div class="asa"></div>
+      <div>
+        <div class="antetitulo" id="dia-antetitulo"></div>
+        <h1 id="dia-titulo" style="margin: 4px 0 0"></h1>
+      </div>
+      <div class="chips-dia" id="dia-chips"></div>
+      <div id="dia-cuerpo"></div>
+      <button class="secundario oculto" id="boton-dia-en-hoy">Apuntarlo en Hoy</button>
+      <button id="boton-cerrar-dia">Cerrar</button>
+    </div>
+  </div>
+
   <!-- Las piezas de la app, en este orden -->
-  <script src="js/version.js?v=1.8.0"></script>
-  <script src="js/avisos.js?v=1.8.0"></script>
-  <script src="js/robot.js?v=1.8.0"></script>
-  <script src="js/hoy.js?v=1.8.0"></script>
-  <script src="js/semana.js?v=1.8.0"></script>
-  <script src="js/app.js?v=1.8.0"></script>
-  <script src="js/aviso.js?v=1.8.0"></script>
+  <script src="js/version.js?v=1.9.0"></script>
+  <script src="js/avisos.js?v=1.9.0"></script>
+  <script src="js/robot.js?v=1.9.0"></script>
+  <script src="js/hoy.js?v=1.9.0"></script>
+  <script src="js/semana.js?v=1.9.0"></script>
+  <script src="js/app.js?v=1.9.0"></script>
+  <script src="js/aviso.js?v=1.9.0"></script>
 </body>
 </html>
