@@ -374,6 +374,9 @@ button:disabled { opacity: 0.45; }
 .botones-propuesta { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 2px; }
 .botones-propuesta button { min-height: 44px; font-size: 14px; padding: 8px; }
 .propuesta.sin-hueco .propuesta-texto { color: var(--ambar); }
+#lista-recolocadas { display: flex; flex-direction: column; gap: 12px; }
+#lista-recolocadas .propuesta + .propuesta { border-top: 1px solid var(--borde); padding-top: 12px; }
+#lista-recolocadas button { min-height: 44px; font-size: 14px; }
 
 /* Actualizar */
 .boton-actualizar {
