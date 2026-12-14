@@ -67,15 +67,17 @@ async function probarConexion() {
 
 async function cargarDatosUsuario() {
   const base = 'usuarios/' + usuarioRobot() + '/';
-  const [perfil, plan, diario, dias] = await Promise.all([
+  const [perfil, plan, diario, dias, reloj] = await Promise.all([
     leerArchivo(base + 'perfil.json'),
     leerArchivo(base + 'plan.json'),
     leerArchivo(base + 'diario.json'),
     // El resumen que el robot prepara cada 2 horas con vuestros calendarios (puede no existir aún)
-    leerArchivo(base + 'dias.json').catch(() => null)
+    leerArchivo(base + 'dias.json').catch(() => null),
+    // Las carreras que el robot ya ha dejado en tu reloj (puede no existir aún)
+    leerArchivo(base + 'reloj.json').catch(() => null)
   ]);
   return { perfil: perfil.datos, plan: plan.datos, diario: diario.datos, shaDiario: diario.sha,
-           dias: dias ? dias.datos : null };
+           dias: dias ? dias.datos : null, reloj: reloj ? reloj.datos : null };
 }
 
 // Apunta en el diario cómo fue una sesión. Si otro aparato guardó a la vez, lo reintenta una vez.
@@ -99,15 +101,30 @@ async function apuntarEnDiario(entrada) {
   }
 }
 
+// La dirección de avisos de este iPhone, para el robot (ver vigilarDireccion en avisos.js).
+// Va a la caja privada: sin la llave secreta del robot nadie puede mandarte avisos con ella.
+async function guardarDireccionEnRobot(direccion) {
+  const ruta = 'usuarios/' + usuarioRobot() + '/avisos.json';
+  let sha;
+  try { sha = (await leerArchivo(ruta)).sha; } catch (e) { sha = undefined; } // aún no existe: se crea
+  await guardarArchivo(ruta, {
+    _que_es: 'La dirección de este iPhone para los avisos. La pone la app sola cuando cambia; el robot la usa antes que el secreto PUSH_SUBSCRIPTION.',
+    direccion,
+    actualizado: new Date().toISOString()
+  }, sha, 'Avisos: dirección del iPhone al día');
+}
+
 // ------------------------------------------------------------
 // ACTUALIZAR AL MOMENTO
 // Le pide al robot que repase ya tu Garmin y vuestros calendarios: lanza «Preparar días»
 // en GitHub y espera a que termine (suele tardar menos de un minuto).
 // Necesita que la llave de la app tenga también el permiso «Actions: Read and write».
 const TAREA_ACTUALIZAR = '/actions/workflows/preparar-dias.yml';
+// «Enviar a Garmin»: manda al momento tus carreras de los próximos 7 días al reloj
+const TAREA_RELOJ = '/actions/workflows/al-reloj.yml';
 
-async function ultimaEjecucion() {
-  const r = await fetch(API + TAREA_ACTUALIZAR + '/runs?event=workflow_dispatch&per_page=1', {
+async function ultimaEjecucion(tarea) {
+  const r = await fetch(API + tarea + '/runs?event=workflow_dispatch&per_page=1', {
     headers: { Authorization: 'Bearer ' + llaveRobot(), Accept: 'application/vnd.github+json' }, cache: 'no-store'
   });
   if (r.status === 401) throw new Error('La llave no es válida o ha caducado. Crea otra y pégala en Ajustes.');
@@ -120,8 +137,13 @@ async function ultimaEjecucion() {
 const SIN_PERMISO_ACTIONS = 'La llave de la app todavía no puede despertar al robot. En GitHub, edita la llave y dale también el permiso «Actions: Read and write».';
 
 async function lanzarActualizacion(alAvanzar) {
-  const antes = await ultimaEjecucion();
-  const r = await fetch(API + TAREA_ACTUALIZAR + '/dispatches', {
+  return lanzarTarea(TAREA_ACTUALIZAR, alAvanzar, true);
+}
+
+// Despierta una tarea del robot y espera a que termine. true si salió bien.
+async function lanzarTarea(tarea, alAvanzar, conFases) {
+  const antes = await ultimaEjecucion(tarea);
+  const r = await fetch(API + tarea + '/dispatches', {
     method: 'POST',
     headers: { Authorization: 'Bearer ' + llaveRobot(), Accept: 'application/vnd.github+json' },
     body: JSON.stringify({ ref: 'main' }),
@@ -135,10 +157,10 @@ async function lanzarActualizacion(alAvanzar) {
   const limite = Date.now() + 3 * 60 * 1000;
   while (Date.now() < limite) {
     await new Promise((listo) => setTimeout(listo, 3000));
-    const ahora = await ultimaEjecucion();
+    const ahora = await ultimaEjecucion(tarea);
     if (!ahora || (antes && ahora.id === antes.id) || ahora.status === 'queued') { alAvanzar('despertando'); continue; }
     if (ahora.status === 'completed') { alAvanzar('listo'); return ahora.conclusion === 'success'; }
-    alAvanzar(await faseDe(ahora.id));
+    alAvanzar(conFases ? await faseDe(ahora.id) : 'trabajando');
   }
   throw new Error('El robot está tardando más de lo normal. Mira la app otra vez en un rato.');
 }

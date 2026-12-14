@@ -23,7 +23,7 @@ self.addEventListener('fetch', (evento) => {
 
 // Llega un aviso del robot
 self.addEventListener('push', (evento) => {
-  let datos = { titulo: 'Robot entrenador', cuerpo: '' };
+  let datos = { titulo: 'Impulso', cuerpo: '' };
   if (evento.data) {
     try {
       datos = Object.assign(datos, evento.data.json());

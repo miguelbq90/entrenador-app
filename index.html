@@ -3,30 +3,96 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Entrenador</title>
+  <title>Impulso</title>
 
   <!-- Le dice al iPhone que esto es una app -->
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="Entrenador">
-  <link rel="apple-touch-icon" href="icon-180.png">
-  <meta name="theme-color" content="#0B0D12">
+  <meta name="apple-mobile-web-app-title" content="Impulso">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0E1116">
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#F5F6F8">
+  <link rel="apple-touch-icon" href="icon-180.png?v=2.0.0">
 
-  <!-- Letra: Space Grotesk para títulos y números, Inter para textos -->
+  <!-- Letra: Big Shoulders (la de los dorsales y los marcadores) e Instrument Sans para leer -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-
-  <!-- El aspecto de la app vive en su propia pieza -->
-  <link rel="stylesheet" href="css/estilos.css?v=1.11.0">
+  <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;700;800;900&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/estilos.css?v=2.0.0">
 </head>
 <body>
+
+  <!-- ===================== PANTALLA DE CARGA ===================== -->
+  <div class="carga" id="carga" aria-live="polite">
+    <div class="carga-logo">
+<svg viewBox="40 230 1200 690" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Logo de Impulso: una flecha naranja que da un destello de luz">
+  <defs>
+    <linearGradient id="imp-chev" gradientUnits="userSpaceOnUse" x1="470" y1="890" x2="1010" y2="380">
+      <stop offset="0" stop-color="#E8340A"/>
+      <stop offset="0.42" stop-color="#FF7A1A"/>
+      <stop offset="0.78" stop-color="#FFB02E"/>
+      <stop offset="1" stop-color="#FFE45A"/>
+    </linearGradient>
+    <linearGradient id="imp-banda" gradientUnits="userSpaceOnUse" x1="370" y1="885" x2="800" y2="300">
+      <stop offset="0" stop-color="#8E1E04"/>
+      <stop offset="1" stop-color="#E2420C"/>
+    </linearGradient>
+    <linearGradient id="imp-azul" gradientUnits="userSpaceOnUse" x1="60" y1="0" x2="605" y2="0">
+      <stop offset="0" stop-color="#4DA3FF" stop-opacity="0"/>
+      <stop offset="0.5" stop-color="#1F6FE5"/>
+      <stop offset="0.88" stop-color="#4DA3FF"/>
+      <stop offset="1" stop-color="#8ED0FF"/>
+    </linearGradient>
+    <linearGradient id="imp-estela" gradientUnits="userSpaceOnUse" x1="60" y1="0" x2="470" y2="0">
+      <stop offset="0" stop-color="#4DA3FF" stop-opacity="0"/>
+      <stop offset="1" stop-color="#7CC0FF"/>
+    </linearGradient>
+    <linearGradient id="imp-trozo" gradientUnits="userSpaceOnUse" x1="190" y1="0" x2="442" y2="0">
+      <stop offset="0" stop-color="#FF7A1A" stop-opacity="0"/>
+      <stop offset="1" stop-color="#F0520E"/>
+    </linearGradient>
+    <radialGradient id="imp-chispa" cx="1060" cy="575" r="110" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFF6C8"/>
+      <stop offset="0.25" stop-color="#FFD23F" stop-opacity="0.85"/>
+      <stop offset="1" stop-color="#FF7A1A" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="imp-difuso" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="34"/></filter>
+    <filter id="imp-difuso-azul" x="-30%" y="-60%" width="160%" height="220%"><feGaussianBlur stdDeviation="18"/></filter>
+  </defs>
+  <g class="imp-brillo">
+    <path d="M480 265 H700 L1060 575 L700 885 H480 L840 575 Z" fill="#FF7A1A" opacity="0.95" filter="url(#imp-difuso)"/>
+    <path d="M110 482 H508 L600 575 L508 668 H110 Z" fill="#4DA3FF" opacity="0.55" filter="url(#imp-difuso-azul)"/>
+  </g>
+  <g class="imp-estelas">
+    <path d="M80 436 H470 V444 H80 Z" fill="url(#imp-estela)"/>
+    <path d="M120 744 H412 L398 758 H120 Z" fill="url(#imp-estela)"/>
+    <path d="M190 296 H305 L442 414 H327 Z" fill="url(#imp-trozo)"/>
+  </g>
+  <g class="imp-flecha">
+    <path d="M70 482 H508 L600 575 L508 668 H70 Z" fill="url(#imp-azul)"/>
+    <path d="M70 548 H560 L573 562 H70 Z" fill="#BFE4FF" opacity="0.3"/>
+  </g>
+  <g class="imp-chevron">
+    <path d="M362 265 H468 L828 575 L468 885 H362 L722 575 Z" fill="url(#imp-banda)"/>
+    <path d="M480 265 H700 L1060 575 L700 885 H480 L840 575 Z" fill="url(#imp-chev)"/>
+    <path d="M520 265 H700 L1060 575 H950 Z" fill="#FFE45A" opacity="0.28"/>
+    <path d="M700 265 L1060 575 L700 885" fill="none" stroke="#FFE98A" stroke-width="7" stroke-linejoin="round" opacity="0.75"/>
+  </g>
+  <g class="imp-chispa">
+    <circle cx="1060" cy="575" r="110" fill="url(#imp-chispa)" opacity="0.7"/>
+    <path d="M900 573 H1230 V577 H900 Z" fill="#FFE9A8" opacity="0.95"/>
+  </g>
+</svg>
+    </div>
+    <div class="marca-nombre">Impulso</div>
+    <div class="carga-frase" id="carga-frase">Cargando tu día…</div>
+  </div>
 
   <!-- ======================= INSTALAR ======================= -->
   <section class="pantalla instalar" id="pantalla-instalar">
     <div>
-      <div class="antetitulo">Robot entrenador</div>
+      <div class="antetitulo">Impulso</div>
       <h1>Primero, instálame</h1>
     </div>
     <div class="tarjeta">
@@ -34,27 +100,92 @@
       <ol>
         <li>Toca el botón <b>Compartir</b> de Safari (el cuadrado con la flecha).</li>
         <li>Elige <b>Añadir a pantalla de inicio</b> y luego <b>Añadir</b>.</li>
-        <li>Abre la app <b>Entrenador</b> desde su icono.</li>
+        <li>Abre la app desde su icono.</li>
       </ol>
     </div>
   </section>
 
   <!-- ========================= HOY ========================== -->
   <section class="pantalla" id="pantalla-hoy">
-    <div class="cabecera">
+    <div class="cabecera-marca">
+      <div class="marca-app">
+        <span class="marca-logo">
+<svg viewBox="40 230 1200 690" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <defs>
+    <linearGradient id="imh-chev" gradientUnits="userSpaceOnUse" x1="470" y1="890" x2="1010" y2="380">
+      <stop offset="0" stop-color="#E8340A"/>
+      <stop offset="0.42" stop-color="#FF7A1A"/>
+      <stop offset="0.78" stop-color="#FFB02E"/>
+      <stop offset="1" stop-color="#FFE45A"/>
+    </linearGradient>
+    <linearGradient id="imh-banda" gradientUnits="userSpaceOnUse" x1="370" y1="885" x2="800" y2="300">
+      <stop offset="0" stop-color="#8E1E04"/>
+      <stop offset="1" stop-color="#E2420C"/>
+    </linearGradient>
+    <linearGradient id="imh-azul" gradientUnits="userSpaceOnUse" x1="60" y1="0" x2="605" y2="0">
+      <stop offset="0" stop-color="#4DA3FF" stop-opacity="0"/>
+      <stop offset="0.5" stop-color="#1F6FE5"/>
+      <stop offset="0.88" stop-color="#4DA3FF"/>
+      <stop offset="1" stop-color="#8ED0FF"/>
+    </linearGradient>
+    <linearGradient id="imh-estela" gradientUnits="userSpaceOnUse" x1="60" y1="0" x2="470" y2="0">
+      <stop offset="0" stop-color="#4DA3FF" stop-opacity="0"/>
+      <stop offset="1" stop-color="#7CC0FF"/>
+    </linearGradient>
+    <linearGradient id="imh-trozo" gradientUnits="userSpaceOnUse" x1="190" y1="0" x2="442" y2="0">
+      <stop offset="0" stop-color="#FF7A1A" stop-opacity="0"/>
+      <stop offset="1" stop-color="#F0520E"/>
+    </linearGradient>
+    <radialGradient id="imh-chispa" cx="1060" cy="575" r="110" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFF6C8"/>
+      <stop offset="0.25" stop-color="#FFD23F" stop-opacity="0.85"/>
+      <stop offset="1" stop-color="#FF7A1A" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="imh-difuso" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="34"/></filter>
+    <filter id="imh-difuso-azul" x="-30%" y="-60%" width="160%" height="220%"><feGaussianBlur stdDeviation="18"/></filter>
+  </defs>
+  <g class="imp-brillo">
+    <path d="M480 265 H700 L1060 575 L700 885 H480 L840 575 Z" fill="#FF7A1A" opacity="0.95" filter="url(#imh-difuso)"/>
+    <path d="M110 482 H508 L600 575 L508 668 H110 Z" fill="#4DA3FF" opacity="0.55" filter="url(#imh-difuso-azul)"/>
+  </g>
+  <g class="imp-estelas">
+    <path d="M80 436 H470 V444 H80 Z" fill="url(#imh-estela)"/>
+    <path d="M120 744 H412 L398 758 H120 Z" fill="url(#imh-estela)"/>
+    <path d="M190 296 H305 L442 414 H327 Z" fill="url(#imh-trozo)"/>
+  </g>
+  <g class="imp-flecha">
+    <path d="M70 482 H508 L600 575 L508 668 H70 Z" fill="url(#imh-azul)"/>
+    <path d="M70 548 H560 L573 562 H70 Z" fill="#BFE4FF" opacity="0.3"/>
+  </g>
+  <g class="imp-chevron">
+    <path d="M362 265 H468 L828 575 L468 885 H362 L722 575 Z" fill="url(#imh-banda)"/>
+    <path d="M480 265 H700 L1060 575 L700 885 H480 L840 575 Z" fill="url(#imh-chev)"/>
+    <path d="M520 265 H700 L1060 575 H950 Z" fill="#FFE45A" opacity="0.28"/>
+    <path d="M700 265 L1060 575 L700 885" fill="none" stroke="#FFE98A" stroke-width="7" stroke-linejoin="round" opacity="0.75"/>
+  </g>
+  <g class="imp-chispa">
+    <circle cx="1060" cy="575" r="110" fill="url(#imh-chispa)" opacity="0.7"/>
+    <path d="M900 573 H1230 V577 H900 Z" fill="#FFE9A8" opacity="0.95"/>
+  </g>
+</svg>
+        </span>
+        <span class="marca-nombre">Impulso</span>
+      </div>
+      <button class="boton-redondo" aria-label="Ajustes" onclick="irA('ajustes')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>
+      </button>
+    </div>
+    <div class="cabecera saludo">
       <div>
         <div class="antetitulo" id="hoy-fecha"></div>
         <h1 id="hoy-saludo">Buenos días</h1>
       </div>
-      <button class="boton-redondo" aria-label="Ajustes" onclick="irA('ajustes')">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>
-      </button>
     </div>
 
-    <div class="marcadores" id="marcadores"></div>
+    <!-- Los tres círculos: cómo va la semana y los días que faltan (al tocarlos, Progreso) -->
+    <div class="marcadores" id="marcadores" role="button" tabindex="0" onclick="irA('progreso')" onkeydown="if (event.key === 'Enter') irA('progreso')"></div>
 
-    <div id="hoy-aviso"></div>
-    <!-- Propuestas del robot para recolocar entrenos que se caen (js/recolocar.js) -->
+    <!-- Propuestas del robot para recolocar entrenos que se caen -->
     <div id="hoy-propuestas"></div>
 
     <div class="fila-titulo">
@@ -68,14 +199,19 @@
         </button>
       </div>
     </div>
-
     <div id="hoy-progreso"></div>
     <div id="hoy-dia"></div>
+
+    <!-- Lo que comes hoy -->
+    <div id="hoy-dieta"></div>
+
+    <!-- El aviso de esta mañana -->
+    <div id="hoy-aviso"></div>
   </section>
 
   <!-- ======================== SEMANA ======================== -->
   <section class="pantalla" id="pantalla-semana">
-    <div class="cabecera" style="align-items: flex-end">
+    <div class="cabecera">
       <div>
         <div class="antetitulo" id="semana-titulo-fecha">Tu semana</div>
         <h1 id="semana-titulo">Tu semana</h1>
@@ -90,32 +226,33 @@
       <button class="semana-flecha" id="semana-siguiente" aria-label="Semana siguiente">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
     </div>
+    <div class="tarjeta semana-resumen oculto" id="semana-resumen"></div>
     <div class="lista-semana" id="semana-dias"></div>
   </section>
 
   <!-- ======================= PROGRESO ======================= -->
   <section class="pantalla" id="pantalla-progreso">
     <div>
-      <div class="antetitulo">Próximamente</div>
+      <div class="antetitulo">Camino al 10K del 28 de febrero</div>
       <h1>Tu progreso</h1>
     </div>
-    <div class="tarjeta tarjeta-vacia">
-      <p>Tu ritmo camino del 5:00/km, los kilómetros de cada semana y tus logros.</p>
+    <div id="progreso-contenido" style="display: flex; flex-direction: column; gap: 16px"></div>
+  </section>
+
+  <!-- ======================== MI PLAN ======================= -->
+  <section class="pantalla" id="pantalla-plan">
+    <div>
+      <div class="antetitulo">Tu objetivo, tus ritmos, tu dieta y tus reglas</div>
+      <h1>Mi plan</h1>
     </div>
+    <div id="plan-contenido" style="display: flex; flex-direction: column; gap: 16px"></div>
   </section>
 
   <!-- ======================== AJUSTES ======================= -->
   <section class="pantalla" id="pantalla-ajustes">
     <div>
-      <div class="antetitulo">Robot entrenador</div>
+      <div class="antetitulo">Impulso</div>
       <h1>Ajustes</h1>
-    </div>
-
-    <!-- Propuesta de la noche del 13 al 14 de diciembre: una copia aparte para revisar (no cambia nada) -->
-    <div class="tarjeta grupo-ajustes">
-      <h3>Propuesta de esta noche</h3>
-      <p style="margin: 0">Una versión nueva de la app para que la revises. Es solo para mirar: no cambia nada de esta.</p>
-      <a class="boton" href="./propuesta/" style="display: flex; align-items: center; justify-content: center; text-decoration: none">Ver la propuesta</a>
     </div>
 
     <div class="tarjeta grupo-ajustes">
@@ -127,36 +264,45 @@
     <div class="tarjeta grupo-ajustes">
       <h3>Conexión con tu robot</h3>
       <div class="estado"><span class="punto" id="estado-robot-punto"></span><span id="estado-robot-texto"></span></div>
-      <div class="grupo-ajustes" id="bloque-conectar">
-        <label for="campo-llave">Llave de la caja entrenador-cerebro</label>
-        <input type="password" id="campo-llave" autocomplete="off" placeholder="github_pat_…">
-        <label for="campo-usuario">Tu carpeta en el robot</label>
-        <input type="text" id="campo-usuario" autocomplete="off" autocapitalize="none" placeholder="miguel">
-        <button id="boton-conectar">Conectar</button>
-      </div>
-      <button id="boton-desconectar" class="secundario oculto">Quitar la llave de este iPhone</button>
-      <p class="oculto" id="error-robot" style="color: var(--aviso)"></p>
+      <details class="tecnica">
+        <summary>Llave y carpeta</summary>
+        <div>
+          <div class="grupo-ajustes" id="bloque-conectar">
+            <label for="campo-llave">Llave de la caja entrenador-cerebro</label>
+            <input type="password" id="campo-llave" autocomplete="off" placeholder="github_pat_…">
+            <label for="campo-usuario">Tu carpeta en el robot</label>
+            <input type="text" id="campo-usuario" autocomplete="off" autocapitalize="none" placeholder="miguel">
+            <button id="boton-conectar">Conectar</button>
+          </div>
+          <button id="boton-desconectar" class="secundario oculto">Quitar la llave de este iPhone</button>
+          <p class="oculto" id="error-robot" style="color: var(--rojo)"></p>
+        </div>
+      </details>
     </div>
 
     <div class="tarjeta grupo-ajustes">
       <h3>Avisos</h3>
       <div class="estado"><span class="punto" id="estado-avisos-punto"></span><span id="estado-avisos-texto"></span></div>
-      <button id="boton-preparar" class="oculto">Preparar avisos</button>
-      <button id="boton-rehacer" class="secundario oculto">Los avisos no llegan: rehacer dirección</button>
-      <p class="oculto" id="error-avisos" style="color: var(--aviso)"></p>
+      <details class="tecnica">
+        <summary>Si los avisos no llegan</summary>
+        <div>
+          <p class="nota">Si el iPhone cambia la dirección de los avisos, la app se la pasa sola al robot al abrirla. Este botón es por si aun así dejan de llegar.</p>
+          <button id="boton-preparar" class="oculto">Preparar avisos</button>
+          <button id="boton-rehacer" class="secundario oculto">Los avisos no llegan: rehacer dirección</button>
+          <p class="oculto" id="error-avisos" style="color: var(--rojo)"></p>
+        </div>
+      </details>
     </div>
 
     <!-- Textos para la caja fuerte de GitHub (solo al preparar o rehacer) -->
     <div class="grupo-ajustes oculto" id="bloque-llaves">
       <div class="tarjeta grupo-ajustes" id="bloque-privada">
         <h3>VAPID_PRIVATE_KEY</h3>
-        <p>La llave privada: con ella el robot demuestra que es él quien te escribe.</p>
         <textarea class="caja-llave" id="texto-privada" readonly></textarea>
         <button class="secundario" data-copiar="texto-privada">Copiar llave privada</button>
       </div>
       <div class="tarjeta grupo-ajustes">
         <h3>PUSH_SUBSCRIPTION</h3>
-        <p>La dirección de este iPhone para recibir avisos.</p>
         <textarea class="caja-llave" id="texto-suscripcion" readonly></textarea>
         <button class="secundario" data-copiar="texto-suscripcion">Copiar dirección</button>
       </div>
@@ -172,16 +318,16 @@
     <div class="firma">Miguel Hidalgo López-Maroto</div>
   </section>
 
-  <!-- ================== BARRA FLOTANTE ================== -->
+  <!-- ================== BARRA DE ABAJO ================== -->
   <nav class="barra" aria-label="Secciones">
     <button data-ir="hoy">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z"/></svg>Hoy</button>
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z"/></svg>Hoy</button>
     <button data-ir="semana">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 9h18M8 2v4M16 2v4"/></svg>Semana</button>
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 9h18M8 2v4M16 2v4"/></svg>Semana</button>
     <button data-ir="progreso">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Progreso</button>
-    <button data-ir="ajustes">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>Ajustes</button>
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l5-5 4 3 8-8"/><path d="M15 7h5v5"/></svg>Progreso</button>
+    <button data-ir="plan">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/></svg>Mi plan</button>
   </nav>
 
   <!-- ================= VENTANA DE NOVEDADES ================= -->
@@ -190,13 +336,12 @@
       <div class="asa"></div>
       <div class="etiqueta-version" id="novedades-version"></div>
       <h1 id="novedades-titulo" style="margin: 0">Novedades</h1>
-      <div class="nota" style="font-size: 15px">Esto es lo que ha aprendido tu robot.</div>
       <div id="novedades-lista" style="display: flex; flex-direction: column; gap: 16px"></div>
       <button id="boton-entendido">Entendido</button>
     </div>
   </div>
 
-  <!-- ============ EL AVISO DE LA MAÑANA, ENTERO ============ -->
+  <!-- ============ EL AVISO DE LA MAÑANA (si no se puede leer al robot) ============ -->
   <div class="velo" id="velo-aviso">
     <div class="hoja" role="dialog" aria-labelledby="aviso-titulo">
       <div class="asa"></div>
@@ -207,7 +352,7 @@
     </div>
   </div>
 
-  <!-- ================ UN DÍA, ENTERO (desde Semana) ================ -->
+  <!-- ================ UN DÍA, ENTERO ================ -->
   <div class="velo" id="velo-dia">
     <div class="hoja" role="dialog" aria-labelledby="dia-titulo">
       <div class="asa"></div>
@@ -222,14 +367,31 @@
     </div>
   </div>
 
+  <!-- ================ ¿POR QUÉ NO SALIÓ? (al marcar Fallo) ================ -->
+  <div class="velo" id="velo-fallo">
+    <div class="hoja" role="dialog" aria-labelledby="fallo-titulo">
+      <div class="asa"></div>
+      <div>
+        <div class="antetitulo" id="fallo-sesion"></div>
+        <h1 id="fallo-titulo" style="margin: 4px 0 0">¿Qué ha pasado?</h1>
+      </div>
+      <p class="nota" style="margin: 0; font-size: 15px">Con el motivo, el robot decide si te propone recolocarla o si toca descansar.</p>
+      <div class="motivos" id="fallo-motivos"></div>
+      <button class="secundario" id="boton-cerrar-fallo">Cancelar</button>
+    </div>
+  </div>
+
   <!-- Las piezas de la app, en este orden -->
-  <script src="js/version.js?v=1.11.0"></script>
-  <script src="js/avisos.js?v=1.11.0"></script>
-  <script src="js/robot.js?v=1.11.0"></script>
-  <script src="js/hoy.js?v=1.11.0"></script>
-  <script src="js/semana.js?v=1.11.0"></script>
-  <script src="js/recolocar.js?v=1.11.0"></script>
-  <script src="js/app.js?v=1.11.0"></script>
-  <script src="js/aviso.js?v=1.11.1"></script>
+  <script src="js/version.js?v=2.0.0"></script>
+  <script src="js/avisos.js?v=2.0.0"></script>
+  <script src="js/robot.js?v=2.0.0"></script>
+  <script src="js/hoy.js?v=2.0.0"></script>
+  <script src="js/semana.js?v=2.0.0"></script>
+  <script src="js/recolocar.js?v=2.0.0"></script>
+  <script src="js/progreso.js?v=2.0.0"></script>
+  <script src="js/miplan.js?v=2.0.0"></script>
+  <script src="js/carga.js?v=2.0.0"></script>
+  <script src="js/app.js?v=2.0.0"></script>
+  <script src="js/aviso.js?v=2.0.0"></script>
 </body>
 </html>

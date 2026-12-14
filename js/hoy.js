@@ -1,7 +1,9 @@
 // =============================================================
 //  PANTALLA HOY
-//  Con la libreta del robot dibuja tu día: turno, sesiones con su
-//  hora, los tres marcadores y los botones para apuntar cómo fue.
+//  Con la libreta del robot dibuja tu día: los tres círculos (cómo va
+//  la semana y los días que faltan), tu turno, las sesiones con su hora,
+//  el botón para mandar la carrera al reloj, lo que comes hoy y los
+//  botones para apuntar cómo fue.
 // =============================================================
 
 const FECHA_CARRERA = new Date(2027, 1, 28); // por si aún no hay conexión
@@ -9,7 +11,15 @@ const ESTADOS = {
   'hecho': 'Hecho ✓',
   'me-costo': 'Me costó',
   'posponer': 'Pospuesta',
+  'fallo': 'Fallo',
   'molestia': 'Molestia'
+};
+// Por qué no salió una sesión (al marcar «Fallo»)
+const MOTIVOS_FALLO = {
+  'molestia': { icono: '🩹', texto: 'Molestia o dolor' },
+  'cansancio': { icono: '🔋', texto: 'Cansancio' },
+  'tiempo': { icono: '⏱️', texto: 'Sin tiempo' },
+  'otro': { icono: '💬', texto: 'Otro motivo' }
 };
 let datosRobot = null; // lo último que leímos de la caja
 
@@ -157,21 +167,114 @@ function porQueHoy(entrada, perfil) {
   return '';
 }
 
+// ------------------------------------------------------------
+// KILÓMETROS de carrera previstos y hechos (Semana y Progreso)
+// ------------------------------------------------------------
+function kmDeTexto(t) {
+  const kms = (String(t).match(/(\d+(?:,\d+)?)\s*km/gi) || []).map((k) => parseFloat(k.replace(',', '.')));
+  return kms.length ? Math.max(...kms) : 0;
+}
+
+// Km de carrera previstos y hechos en una semana del plan
+function kmSemana(semana, diario) {
+  let previstos = 0, hechos = 0;
+  (semana ? semana.dias : []).forEach((d) => {
+    sesionesDelDia(d).filter((s) => s.clave === 'carrera' && s.cuenta && !['no-entra', 'movida'].includes(s.estado))
+      .forEach((s) => { previstos += kmDeTexto(s.detalle); });
+    diario.filter((x) => x.fecha === d.fecha && x.garmin && x.garmin.km).forEach((x) => { hechos += x.garmin.km; });
+  });
+  return { previstos: Math.round(previstos), hechos: Math.round(hechos * 10) / 10 };
+}
+
+// Los tres círculos de arriba: sesiones de la semana, días de racha y días al 10K.
+// Al tocarlos te llevan a Progreso.
 function pintarMarcadores(semana) {
   const dias = diasParaCarrera();
   let sesiones = '–', propSes = 0, textoRacha = '–', propRacha = 0;
   if (datosRobot) {
-    const c = cuentaSemana(semana, datosRobot.diario);
+    const s = semana || buscarDia(datosRobot.plan, fechaISO(new Date())).semana;
+    const c = cuentaSemana(s, datosRobot.diario);
     sesiones = c.hechas + '/' + c.total;
     propSes = c.total ? c.hechas / c.total : 0;
     const r = racha(datosRobot.plan, datosRobot.diario);
     textoRacha = r;
     propRacha = Math.min(1, r / 14);
   }
+  $('marcadores').setAttribute('aria-label', 'Sesiones de la semana: ' + sesiones + '. Días de racha: ' + textoRacha +
+    '. Faltan ' + dias + ' días para el 10K. Toca para ver tu progreso');
   $('marcadores').innerHTML =
     '<div class="marcador">' + anillo(sesiones, propSes, 'var(--acento)') + '<div class="etiqueta">Sesiones semana</div></div>' +
-    '<div class="marcador">' + anillo(textoRacha, propRacha, 'var(--libre)') + '<div class="etiqueta">Días de racha</div></div>' +
-    '<div class="marcador">' + anillo(dias, 1 - dias / 112, 'var(--noche)') + '<div class="etiqueta">Días al 10K</div></div>';
+    '<div class="marcador">' + anillo(textoRacha, propRacha, 'var(--menta)') + '<div class="etiqueta">Días de racha</div></div>' +
+    '<div class="marcador">' + anillo(dias, 1 - dias / 112, 'var(--azul)') + '<div class="etiqueta">Días al 10K</div></div>';
+}
+
+// ------------------------------------------------------------
+// LO QUE COMES HOY: calorías y macros según tu día de verdad
+// ------------------------------------------------------------
+function htmlMacros(d) {
+  // Cada barra: qué parte de las calorías del día viene de esa macro
+  const kcal = d.proteina * 4 + d.hidratos * 4 + d.grasa * 9;
+  const parte = (g, k) => Math.round((g * k / kcal) * 100) + '%';
+  return '<div class="dieta-macros">' +
+    '<div class="macro"><b>' + d.proteina + ' g</b><span>proteína</span><i style="--parte:' + parte(d.proteina, 4) + ';--color:var(--acento)"></i></div>' +
+    '<div class="macro"><b>' + d.hidratos + ' g</b><span>hidratos</span><i style="--parte:' + parte(d.hidratos, 4) + ';--color:var(--amarillo)"></i></div>' +
+    '<div class="macro"><b>' + d.grasa + ' g</b><span>grasa</span><i style="--parte:' + parte(d.grasa, 9) + ';--color:var(--azul)"></i></div>' +
+    '</div>';
+}
+
+function pintarDietaHoy() {
+  const caja = $('hoy-dieta');
+  if (!datosRobot) { caja.innerHTML = ''; return; }
+  const iso = fechaISO(new Date());
+  const { entrada } = buscarDia(datosRobot.plan, iso);
+  const real = diaReal(iso);
+  const d = real && real.dieta;
+  if (!d && !(entrada && entrada.kcal)) { caja.innerHTML = ''; return; }
+  caja.innerHTML = '<div class="tarjeta dieta-dia">' +
+    '<div class="dieta-fila"><div><h2>Lo que comes hoy</h2><div class="nota">' + (d ? 'Día de ' + escapar(d.nombre.toLowerCase()) : 'Según tu plan') + '</div></div>' +
+    '<div class="dieta-kcal">' + escapar(d ? d.kcal : entrada.kcal) + '<small>kcal</small></div></div>' +
+    (d ? htmlMacros(d) : '') +
+    (d && d.ajustada && entrada && entrada.kcal ? '<div class="nota">Ajustada a tu día: el plan decía ' + escapar(entrada.kcal) + ' kcal.</div>' : '') +
+    '</div>';
+}
+
+// ------------------------------------------------------------
+// TU CARRERA, AL RELOJ (por intervals.icu)
+// El robot manda solo las carreras de los próximos 7 días. Si ya está
+// en tu reloj, sale «En tu reloj»; si no (por ejemplo, porque acaba de
+// cambiar), el botón «Enviar a Garmin» se la pide al robot al momento.
+// ------------------------------------------------------------
+const ICONO_RELOJ = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="3"/><path d="M9 6 10 2h4l1 4M9 18l1 4h4l1-4M12 9.5V12l1.5 1.5"/></svg>';
+
+function htmlReloj(s, iso) {
+  if (s.clave !== 'carrera' || s.cuenta === false || !datosRobot) return '';
+  const limite = new Date(); limite.setDate(limite.getDate() + 6);
+  if (iso < fechaISO(new Date()) || iso > fechaISO(limite)) return '';
+  const r = datosRobot.reloj && datosRobot.reloj.entrenos && datosRobot.reloj.entrenos[iso];
+  if (r && r.detalle === s.detalle) return '<div class="chip-reloj">' + ICONO_RELOJ + 'En tu reloj</div>';
+  return '<button class="boton-reloj" data-reloj="' + iso + '">' + ICONO_RELOJ + '<span>Enviar a Garmin</span></button>';
+}
+
+function activarBotonesReloj(contenedor) {
+  contenedor.querySelectorAll('[data-reloj]').forEach((b) => b.addEventListener('click', () => enviarAlReloj(b)));
+}
+
+async function enviarAlReloj(boton) {
+  const iso = boton.dataset.reloj;
+  document.querySelectorAll('[data-reloj]').forEach((b) => { b.disabled = true; });
+  boton.querySelector('span').textContent = 'Mandándolo a tu reloj…';
+  boton.classList.add('girando');
+  try {
+    const bien = await lanzarTarea(TAREA_RELOJ, () => {});
+    await recargarRobot();
+    if ($('velo-dia') && $('velo-dia').classList.contains('visible')) abrirDia(iso);
+    const r = datosRobot && datosRobot.reloj && datosRobot.reloj.entrenos && datosRobot.reloj.entrenos[iso];
+    if (bien && r) tostada('Ya está en intervals.icu. Abre Garmin Connect y desliza hacia abajo para que llegue al reloj.');
+    else alert('El robot no ha podido mandarlo. Prueba otra vez en un rato.');
+  } catch (e) {
+    alert('No se ha podido mandar: ' + e.message);
+    pintarDia();
+  }
 }
 
 function filaLinea(hora, color, contenido, extraClase) {
@@ -192,22 +295,20 @@ function filaSesion(s, iso) {
     pie = '<div class="chip-estado' + (exacto ? '' : ' distinto') + '">' + escapar(texto) + '</div>' +
       '<div class="dato-reloj">' + escapar(lineaReloj(entrada.garmin)) + '</div>' +
       (entrada.notas || []).map((n) => '<div class="motivo-sesion">' + escapar(n) + '</div>').join('');
-    if (est === 'hecho' && iso === fechaISO(new Date())) {
-      // El reloj no sabe cómo te sentiste: eso lo dices tú
-      pie += '<div class="botones-sesion">' +
-        '<button class="secundario" data-sesion="' + s.clave + '" data-estado="me-costo">Me costó</button>' +
-        '<button class="secundario molestia" data-sesion="' + s.clave + '" data-estado="molestia">Molestia</button></div>';
-    }
   } else if (est) {
-    pie = '<div class="chip-estado">' + ESTADOS[est] + '</div>';
+    const motivo = entrada.motivo && MOTIVOS_FALLO[entrada.motivo] ? ' · ' + MOTIVOS_FALLO[entrada.motivo].texto : '';
+    const clase = est === 'fallo' || est === 'molestia' ? ' fallo' : (est === 'posponer' ? ' pospuesta' : '');
+    pie = '<div class="chip-estado' + clase + '">' + escapar(ESTADOS[est] + motivo) + '</div>';
   } else if (!noEntra) {
-    pie = '<div class="botones-sesion">' +
-      ['hecho', 'me-costo', 'posponer', 'molestia'].map((e) =>
-        '<button class="' + (e === 'hecho' ? '' : 'secundario') + (e === 'molestia' ? ' molestia' : '') + '" ' +
-        'data-sesion="' + s.clave + '" data-estado="' + e + '">' + ESTADOS[e].replace(' ✓', '') + '</button>').join('') +
+    // La carrera, a tu reloj; y tres botones: Hecho, Fallo (te pregunta por qué)
+    // y Pospuesto (el robot le busca hueco)
+    pie = htmlReloj(s, iso) + '<div class="botones-sesion">' +
+      '<button data-sesion="' + s.clave + '" data-estado="hecho">Hecho</button>' +
+      '<button class="secundario fallo" data-sesion="' + s.clave + '" data-estado="fallo" data-nombre="' + escapar(s.nombre + ' · ' + s.detalle) + '">Fallo</button>' +
+      '<button class="secundario" data-sesion="' + s.clave + '" data-estado="posponer">Pospuesto</button>' +
       '</div>';
   }
-  const motivo = s.motivo ? '<div class="motivo-sesion">' + escapar(s.motivo) + '</div>' : '';
+  const motivo = s.motivo ? '<div class="motivo-sesion' + (s.desde || s.estado === 'movida' ? ' movida' : '') + '">' + escapar(s.motivo) + '</div>' : '';
   return filaLinea(s.hora, est || noEntra ? 'var(--tenue)' : (s.estado === 'mover' ? 'var(--aviso)' : 'var(--acento)'),
     '<div class="bloque-sesion' + (est ? ' hecha' : '') + (noEntra ? ' no-entra' : '') + '">' +
     '<div class="nombre">' + s.nombre + '</div><div class="detalle">' + escapar(s.detalle) + '</div>' + motivo + pie + '</div>');
@@ -313,19 +414,37 @@ function pintarDia() {
   }
   caja.innerHTML = '<div class="linea-dia">' + html + '</div>';
 
-  caja.querySelectorAll('[data-estado]').forEach((b) => b.addEventListener('click', () => apuntar(b.dataset.sesion, b.dataset.estado)));
+  caja.querySelectorAll('[data-estado]').forEach((b) => b.addEventListener('click', () =>
+    (b.dataset.estado === 'fallo' ? preguntarFallo(b.dataset.sesion, b.dataset.nombre) : apuntar(b.dataset.sesion, b.dataset.estado))));
+  activarBotonesReloj(caja);
   pintarMarcadores(semana);
 }
 
-async function apuntar(sesion, estado) {
+// «Fallo»: primero, por qué
+let falloPendiente = null;
+function preguntarFallo(sesion, nombre) {
+  falloPendiente = sesion;
+  $('fallo-sesion').textContent = nombre;
+  $('fallo-motivos').innerHTML = Object.entries(MOTIVOS_FALLO).map(([clave, m]) =>
+    '<button data-motivo="' + clave + '"><span aria-hidden="true">' + m.icono + '</span>' + m.texto + '</button>').join('');
+  $('fallo-motivos').querySelectorAll('[data-motivo]').forEach((b) => b.addEventListener('click', () => {
+    $('velo-fallo').classList.remove('visible');
+    apuntar(falloPendiente, 'fallo', b.dataset.motivo);
+  }));
+  $('velo-fallo').classList.add('visible');
+}
+
+async function apuntar(sesion, estado, motivo) {
   const iso = fechaISO(new Date());
   document.querySelectorAll('[data-estado]').forEach((b) => { b.disabled = true; });
   try {
-    datosRobot.diario = await apuntarEnDiario({ fecha: iso, sesion, estado, hora: new Date().toISOString() });
-    if (estado === 'molestia') {
+    const entrada = { fecha: iso, sesion, estado, hora: new Date().toISOString() };
+    if (motivo) entrada.motivo = motivo;
+    datosRobot.diario = await apuntarEnDiario(entrada);
+    if (estado === 'molestia' || motivo === 'molestia') {
       alert('Apuntado. Hoy descansa. Si la molestia sigue mañana o va a más, consulta con un profesional antes de volver a entrenar.');
-    } else if (estado === 'posponer') {
-      alert('Apuntado. El robot va a buscarle un hueco que cumpla tus reglas: si lo encuentra, te lo propondrá aquí, en Hoy.');
+    } else if (estado === 'posponer' || estado === 'fallo') {
+      // El robot le busca un hueco que cumpla tus reglas y te lo propone aquí
       pintarDia();
       actualizarAhora();
       return;
@@ -334,6 +453,7 @@ async function apuntar(sesion, estado) {
     alert('No se pudo apuntar: ' + e.message);
   }
   pintarDia();
+  pintarMarcadores(null);
 }
 
 function pintarHoy() {
@@ -342,6 +462,7 @@ function pintarHoy() {
   pintarMarcadores(null);
   pintarDia();
   pintarPropuestas();
+  pintarDietaHoy();
 }
 
 // ------------------------------------------------------------
@@ -354,7 +475,7 @@ const FASES = [
   { clave: 'terminando', texto: 'Guardándolo todo', avance: 90 }
 ];
 
-function pintarProgreso(fase) {
+function pintarAvance(fase) {
   const orden = ['despertando', 'garmin', 'calendarios', 'terminando', 'listo'];
   const actual = orden.indexOf(fase);
   const avance = fase === 'listo' ? 100 : FASES[Math.max(actual, 0)].avance;
@@ -406,10 +527,10 @@ async function actualizarAhora() {
   boton.disabled = true;
   boton.classList.add('girando');
   $('texto-actualizar').textContent = 'Actualizando';
-  pintarProgreso('despertando');
+  pintarAvance('despertando');
   const antes = (datosRobot && datosRobot.diario) || [];
   try {
-    const bien = await lanzarActualizacion(pintarProgreso);
+    const bien = await lanzarActualizacion(pintarAvance);
     await recargarRobot();
     if (bien) {
       libreta.escribir('ultimaActualizacion', new Date().toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' }));
@@ -437,4 +558,6 @@ async function recargarRobot() {
   }
   pintarHoy();
   pintarSemana();
+  if ($('pantalla-progreso').classList.contains('activa')) pintarProgreso();
+  if ($('pantalla-plan').classList.contains('activa')) pintarPlan();
 }

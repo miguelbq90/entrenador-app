@@ -5,9 +5,21 @@
 //  La app enseña la ventana de novedades una sola vez por versión.
 // =============================================================
 
-const VERSION = '1.11.0';
+const VERSION = '2.0.0';
 
 const NOVEDADES = [
+  {
+    version: '2.0.0',
+    fecha: '14 de diciembre de 2026',
+    cambios: [
+      { icono: 'diseno', titulo: 'Tu app se llama Impulso', texto: 'Logo nuevo, letra de dorsal y colores de deporte: negro, naranja, azul y amarillo. Y modo claro, que sigue el ajuste de tu iPhone.' },
+      { icono: 'anillos', titulo: 'Tu logo late al abrir', texto: 'Mientras la app lee tus datos, la flecha da un empujón y un destello. Arriba, tus tres círculos: sesiones, racha y días al 10K.' },
+      { icono: 'reloj', titulo: 'Tu carrera, en el reloj', texto: 'Cada carrera de los próximos 7 días dice «En tu reloj». Si cambia algo, pulsa «Enviar a Garmin» y el robot la manda al momento.' },
+      { icono: 'botones', titulo: 'Hecho, Fallo y Pospuesto', texto: 'Al marcar Fallo te pregunta por qué. Con molestia toca descansar; con cansancio, el robot te propone algo más suave; si no tuviste tiempo, le busca otro hueco.' },
+      { icono: 'semana', titulo: 'Progreso y Mi plan', texto: 'Tus entrenos desde el 16 de noviembre, tus kilómetros y tus ritmos camino del 10K. Y tu plan entero dentro de la app.' },
+      { icono: 'avisos', titulo: 'Avisos que se arreglan solos', texto: 'Si el iPhone cambia la dirección de los avisos, la app se la pasa sola al robot. Ya no hay que copiar nada en GitHub.' }
+    ]
+  },
   {
     version: '1.11.0',
     fecha: '14 de diciembre de 2026',
