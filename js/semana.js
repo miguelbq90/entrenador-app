@@ -152,6 +152,7 @@ function pintarSemana() {
     $('semana-titulo').textContent = 'Tu semana';
     $('semana-chip').classList.add('oculto');
     $('semana-nav').classList.add('oculto');
+    $('semana-resumen').classList.add('oculto');
     caja.innerHTML = '<div class="tarjeta tarjeta-vacia"><p>' +
       (conectado() ? 'Leyendo tu libreta…' : 'Conecta la app con tu robot en Ajustes para ver tu semana.') + '</p></div>';
     return;
@@ -170,9 +171,18 @@ function pintarSemana() {
 
   if (semana.sinFecha) {
     $('semana-titulo-fecha').textContent = semana.fechas;
+    $('semana-resumen').classList.add('oculto');
     caja.innerHTML = htmlSemanaSinDias(semana);
     return;
   }
+
+  // Cómo va la semana: sesiones y kilómetros
+  const c = cuentaSemana(semana, datosRobot.diario);
+  const k = kmSemana(semana, datosRobot.diario);
+  $('semana-resumen').innerHTML =
+    '<div><b>' + c.hechas + '/' + c.total + '</b><span>sesiones</span></div>' +
+    '<div><b>' + String(k.hechos).replace('.', ',') + '/' + k.previstos + '</b><span>km de carrera</span></div>';
+  $('semana-resumen').classList.remove('oculto');
 
   const primero = new Date(semana.dias[0].fecha + 'T00:00:00');
   const ultimo = new Date(semana.dias[6].fecha + 'T00:00:00');
@@ -243,8 +253,15 @@ function htmlDieta(real, entrada) {
     '<div class="dieta-fila"><span class="dieta-que">Dieta · ' + escapar(d.nombre) + '</span><span class="dieta-kcal">' + escapar(d.kcal) + ' kcal</span></div>' +
     '<div class="dieta-macros"><span><b>' + d.proteina + ' g</b> proteína</span><span><b>' + d.hidratos + ' g</b> hidratos</span><span><b>' + d.grasa + ' g</b> grasa</span></div>' +
     (d.ajustada && entrada.kcal ? '<div class="nota">Ajustada a tu día: el plan decía ' + escapar(entrada.kcal) + ' kcal.</div>' : '') +
-    (d.fijos && d.fijos.length ? '<div class="nota">Ya cuenta con ' + d.fijos.map(escapar).join(' y ') + '.</div>' : '') +
+    botonMenu(entrada.fecha) +
     '</div>';
+}
+
+// «Crear menú»: aquí, en la ficha de cada día, para hacer los menús con tiempo y organizar la compra.
+// Llega con «Mi cocina» (necesita la llave de la API de Claude).
+function botonMenu(iso) {
+  if (iso < fechaISO(new Date())) return '';
+  return '<button class="secundario boton-menu" onclick="tostada(\'El menú llega con «Mi cocina»: Claude lo hará con las macros de este día y te sacará la lista de la compra de la semana.\')">Crear el menú de este día</button>';
 }
 
 function abrirDia(iso, opciones) {
@@ -282,6 +299,7 @@ function abrirDia(iso, opciones) {
   }
   $('dia-cuerpo').innerHTML = '<div class="linea-dia">' + html + '</div>';
   conectarBotones($('dia-cuerpo'));
+  activarBotonesReloj($('dia-cuerpo'));
 
   // Solo para mirar: los botones de apuntar se quedan en Hoy
   $('dia-cuerpo').querySelectorAll('.botones-sesion').forEach((b) => {

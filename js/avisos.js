@@ -49,7 +49,7 @@ async function suscribirse(llavePublicaBytes) {
 async function prepararAvisos() {
   const permiso = await Notification.requestPermission(); // justo tras tocar el botón
   if (permiso !== 'granted') {
-    throw new Error('No has dado permiso. Ve a Ajustes del iPhone → Notificaciones → Entrenador y actívalos.');
+    throw new Error('No has dado permiso. Ve a Ajustes del iPhone → Notificaciones, busca esta app y actívalos.');
   }
   const pareja = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']);
   const publica = new Uint8Array(await crypto.subtle.exportKey('raw', pareja.publicKey));
@@ -67,4 +67,30 @@ async function rehacerDireccion() {
     throw new Error('No encuentro la llave pública. Pulsa «Preparar avisos» para empezar de cero.');
   }
   await suscribirse(deBase64url(publica));
+}
+
+// ------------------------------------------------------------
+// AVISOS QUE SE ARREGLAN SOLOS
+// Cada vez que abres la app, mira la dirección de avisos de este iPhone.
+// Si el iPhone la ha cambiado (o la ha perdido), la rehace y se la pasa
+// al robot en usuarios/<tú>/avisos.json: ya no hace falta copiarla a GitHub.
+// ------------------------------------------------------------
+async function vigilarDireccion() {
+  if (!conectado() || !('serviceWorker' in navigator) || !('PushManager' in window)) return;
+  if (estadoAvisos() !== 'activos') return;           // aún sin preparar o sin permiso: nada que vigilar
+  const registro = await navigator.serviceWorker.ready;
+  let actual = await registro.pushManager.getSubscription();
+  if (!actual) {
+    // El iPhone la ha perdido: se rehace con la misma llave pública
+    const publica = libreta.leer('llavePublica');
+    if (!publica || Notification.permission !== 'granted') return;
+    await suscribirse(deBase64url(publica));
+    actual = await registro.pushManager.getSubscription();
+    if (!actual) return;
+  }
+  const texto = JSON.stringify(actual.toJSON());
+  if (texto !== libreta.leer('suscripcion')) libreta.escribir('suscripcion', texto);
+  if (libreta.leer('direccionEnRobot') === texto) return; // el robot ya la tiene
+  await guardarDireccionEnRobot(actual.toJSON());
+  libreta.escribir('direccionEnRobot', texto);
 }

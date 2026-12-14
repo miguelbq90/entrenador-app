@@ -17,13 +17,31 @@ const ICONOS = {
   botones: '<path d="M20 6 9 17l-5-5"/>',
   anillos: '<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 8 8"/>',
   semana: '<rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 9h18M8 2v4M16 2v4"/>',
-  porque: '<path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1V17h6v-.2c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2z"/>'
+  porque: '<path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1V17h6v-.2c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2z"/>',
+  reloj: '<rect x="6" y="6" width="12" height="12" rx="3"/><path d="M9 6 10 2h4l1 4M9 18l1 4h4l1-4M12 9.5V12l1.5 1.5"/>',
+  avisos: '<path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/>'
 };
 function svgIcono(nombre) {
   return '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" ' +
     'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICONOS[nombre] || '') + '</svg>';
 }
 const $ = (id) => document.getElementById(id);
+
+// Un aviso pequeño abajo, unos segundos
+function tostada(texto) {
+  let el = document.getElementById('tostada');
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'tostada';
+    el.className = 'tostada';
+    el.setAttribute('role', 'status');
+    document.body.appendChild(el);
+  }
+  el.textContent = texto;
+  el.classList.add('visible');
+  clearTimeout(tostada.temporizador);
+  tostada.temporizador = setTimeout(() => el.classList.remove('visible'), 3200);
+}
 
 // ------------------------------------------------------------
 // 1. ¿ESTÁ INSTALADA EN LA PANTALLA DE INICIO?
@@ -45,6 +63,8 @@ function irA(nombre) {
   window.scrollTo(0, 0);
   if (nombre === 'ajustes') pintarAjustes();
   if (nombre === 'semana') { semanaVista = null; pintarSemana(); } // al entrar, siempre la semana de hoy
+  if (nombre === 'progreso') pintarProgreso();
+  if (nombre === 'plan') pintarPlan();
 }
 document.querySelectorAll('.barra button').forEach((b) => b.addEventListener('click', () => irA(b.dataset.ir)));
 
@@ -56,7 +76,7 @@ function anillo(valor, proporcion, color) {
   const r = 25, circ = 2 * Math.PI * r;
   const arco = (circ * Math.min(1, Math.max(0, proporcion))).toFixed(1);
   return '<div class="anillo"><svg width="60" height="60" viewBox="0 0 60 60" aria-hidden="true">' +
-    '<circle cx="30" cy="30" r="' + r + '" fill="none" stroke="#232838" stroke-width="6"/>' +
+    '<circle cx="30" cy="30" r="' + r + '" fill="none" style="stroke:var(--pista)" stroke-width="6"/>' +
     '<circle cx="30" cy="30" r="' + r + '" fill="none" stroke="' + color + '" stroke-width="6" stroke-linecap="round" ' +
     'stroke-dasharray="' + arco + ' ' + circ.toFixed(1) + '" transform="rotate(-90 30 30)"/></svg>' +
     '<div class="valor">' + valor + '</div></div>';
@@ -144,11 +164,17 @@ $('boton-rehacer').addEventListener('click', async () => {
   mostrarError('');
   try {
     await rehacerDireccion();
-    // La dirección nueva hay que copiarla otra vez a la caja fuerte
-    $('bloque-llaves').classList.remove('oculto');
-    $('bloque-privada').classList.add('oculto');
-    $('boton-borrar').classList.add('oculto');
-    $('texto-suscripcion').value = libreta.leer('suscripcion') || '';
+    try {
+      // La app se la pasa sola al robot
+      await vigilarDireccion();
+      tostada('Dirección nueva hecha y pasada a tu robot: los avisos volverán a llegar.');
+    } catch (e) {
+      // Si no ha podido, como antes: copiarla a la caja fuerte de GitHub
+      $('bloque-llaves').classList.remove('oculto');
+      $('bloque-privada').classList.add('oculto');
+      $('boton-borrar').classList.add('oculto');
+      $('texto-suscripcion').value = libreta.leer('suscripcion') || '';
+    }
   } catch (e) { mostrarError(e.message || String(e)); }
 });
 
@@ -194,10 +220,17 @@ if (!instalada || !admiteAvisos) {
   irA('instalar');
   document.querySelector('.barra').classList.add('oculto');
 } else {
+  // Tu logo late mientras la app lee a tu robot
+  const terminarCarga = empezarCarga();
+  setTimeout(terminarCarga, 7000); // por si el robot tarda: la app no se queda esperando
   pintarHoy();
   irA('hoy');
-  recargarRobot();
-  if (libreta.leer('versionVista') !== VERSION) abrirNovedades();
+  recargarRobot().finally(() => {
+    terminarCarga();
+    if (libreta.leer('versionVista') !== VERSION) setTimeout(abrirNovedades, 1700);
+    // Si el iPhone ha cambiado la dirección de los avisos, se la pasa al robot (sin que hagas nada)
+    vigilarDireccion().catch((e) => console.warn('Avisos:', e.message));
+  });
 }
 
 // El botón ⟳ de «Tu día» (su lógica está en hoy.js)
