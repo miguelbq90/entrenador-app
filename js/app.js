@@ -157,7 +157,10 @@ function mostrarError(texto) {
 
 $('boton-preparar').addEventListener('click', async () => {
   mostrarError('');
-  try { await prepararAvisos(); } catch (e) { mostrarError(e.message || String(e)); }
+  try {
+    const como = await prepararAvisos();
+    if (como === 'con-robot') tostada('Avisos activos: tu robot ya tiene la dirección de este iPhone.');
+  } catch (e) { mostrarError(e.message || String(e)); }
   pintarAjustes();
 });
 

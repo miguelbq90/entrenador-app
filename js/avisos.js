@@ -45,18 +45,49 @@ async function suscribirse(llavePublicaBytes) {
   libreta.escribir('suscripcion', JSON.stringify(suscripcion.toJSON()));
 }
 
-// Primera vez: permiso + pareja de llaves + dirección
+// La llave PÚBLICA de avisos que deja el robot en usuarios/<tú>/llave-avisos.json.
+// Sale del secreto VAPID_PRIVATE_KEY (la privada no se mueve de GitHub). null si no está.
+async function llavePublicaDelRobot() {
+  if (!conectado()) return null;
+  try {
+    const { datos } = await leerArchivo('usuarios/' + usuarioRobot() + '/llave-avisos.json');
+    const texto = (datos && datos.llave_publica) || '';
+    if (!/^[A-Za-z0-9_-]{80,100}$/.test(texto)) return null;
+    const bytes = deBase64url(texto);
+    return (bytes.length === 65 && bytes[0] === 4) ? texto : null; // un punto P-256 sin comprimir
+  } catch (e) {
+    return null;
+  }
+}
+
+// Primera vez (o tras reinstalar): permiso + llave + dirección
 async function prepararAvisos() {
+  if (!conectado()) {
+    throw new Error('Primero conecta la app con tu robot (arriba, pega tu llave y pulsa «Conectar») y luego vuelve aquí.');
+  }
   const permiso = await Notification.requestPermission(); // justo tras tocar el botón
   if (permiso !== 'granted') {
     throw new Error('No has dado permiso. Ve a Ajustes del iPhone → Notificaciones, busca esta app y actívalos.');
   }
+  // Si el robot ya tiene su llave, la app se da de alta con ella y le pasa la dirección:
+  // no hay que copiar nada en los secretos de GitHub.
+  const delRobot = await llavePublicaDelRobot();
+  if (delRobot) {
+    libreta.escribir('llavePublica', delRobot);
+    libreta.borrar('llavePrivada');
+    libreta.borrar('direccionEnRobot');
+    await suscribirse(deBase64url(delRobot));
+    try { await vigilarDireccion(); } catch (e) { /* sin cobertura: se la pasa al robot la próxima vez que abras la app */ }
+    return 'con-robot';
+  }
+  // Si no (la primera vez de todas): pareja nueva y hay que guardar la privada en GitHub
   const pareja = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']);
   const publica = new Uint8Array(await crypto.subtle.exportKey('raw', pareja.publicKey));
   const privada = (await crypto.subtle.exportKey('jwk', pareja.privateKey)).d;
   libreta.escribir('llavePublica', aBase64url(publica));
   libreta.escribir('llavePrivada', privada);
   await suscribirse(publica);
+  return 'llaves-nuevas';
 }
 
 // Si los avisos dejan de llegar: nueva dirección con la misma llave pública
