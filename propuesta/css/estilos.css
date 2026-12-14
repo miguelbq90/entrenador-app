@@ -275,38 +275,19 @@ body.con-banda .pantalla { padding-top: 14px; }
    ============================================================= */
 .saludo h1 { font-size: 44px; }
 
-/* El dorsal: papel blanco, damero arriba, imperdibles en las esquinas */
-.dorsal {
-  cursor: pointer;
-  position: relative; background: var(--papel); color: var(--tinta);
-  border-radius: 14px; overflow: hidden;
-  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.35);
-  padding: 0 18px 14px;
+/* Los tres círculos: sesiones de la semana, racha y días al 10K (al tocarlos, Progreso) */
+.marcadores { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; cursor: pointer; border-radius: 20px; }
+.marcador {
+  padding: 14px 8px 12px; border-radius: 18px; background: var(--superficie); border: 1px solid var(--borde);
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
 }
-.dorsal-damero {
-  margin: 0 -18px 10px; height: 24px;
-  background:
-    linear-gradient(90deg, var(--acento) 50%, var(--damero-azul) 50%) 0 0 / 24px 12px,
-    linear-gradient(90deg, var(--damero-azul) 50%, var(--acento) 50%) 0 12px / 24px 12px;
-  background-repeat: repeat-x;
+.anillo { position: relative; width: 64px; height: 64px; }
+.anillo svg { display: block; width: 64px; height: 64px; }
+.anillo .valor {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  font-family: var(--letra-titulos); font-size: 20px; font-weight: 800; font-variant-numeric: tabular-nums;
 }
-.imperdible { position: absolute; width: 11px; height: 11px; border-radius: 50%; background: #CDD3DF; box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.35); }
-.imperdible.a { top: 34px; left: 10px; } .imperdible.b { top: 34px; right: 10px; }
-.imperdible.c { bottom: 10px; left: 10px; } .imperdible.d { bottom: 10px; right: 10px; }
-.dorsal-carrera { font-size: 14px; font-weight: 700; text-align: center; }
-.dorsal-numero {
-  font-family: var(--letra-titulos); font-weight: 900; font-size: 112px; line-height: 0.86;
-  text-align: center; letter-spacing: -1px; font-variant-numeric: tabular-nums; margin-top: 2px;
-}
-.dorsal-que { text-align: center; font-size: 15px; font-weight: 600; color: #3A4660; margin-top: 4px; }
-.dorsal-pie {
-  display: grid; grid-template-columns: 1fr 1fr 1fr; margin: 14px 4px 0; padding-top: 12px;
-  border-top: 2px dashed #CBD2DE;
-}
-.dorsal-dato { text-align: center; }
-.dorsal-dato b { display: block; font-family: var(--letra-titulos); font-size: 28px; font-weight: 800; line-height: 1; }
-.dorsal-dato span { display: block; font-size: 12px; color: #4B5875; margin-top: 3px; }
-.dorsal-dato + .dorsal-dato { border-left: 1px solid #DDE2EB; }
+.marcador .etiqueta { font-size: 12px; font-weight: 600; color: var(--suave); text-align: center; line-height: 1.25; }
 
 /* Tu día (línea de tiempo) */
 .linea-dia { display: flex; flex-direction: column; gap: 10px; }
@@ -332,6 +313,15 @@ body.con-banda .pantalla { padding-top: 14px; }
 .botones-sesion button { min-height: 44px; font-size: 14px; padding: 8px 6px; }
 .botones-sesion button.molestia, .botones-sesion button.fallo { color: var(--rojo-texto); border-color: var(--rojo-borde); background: var(--rojo-fondo); }
 .botones-sesion.dos { grid-template-columns: 1fr 1fr; }
+/* Tu carrera, al reloj */
+.boton-reloj { margin-top: 10px; min-height: 48px; background: var(--azul-fondo); color: var(--azul-texto); border: 1px solid var(--azul); }
+.boton-reloj.girando svg { animation: girar 1.2s linear infinite; }
+.chip-reloj {
+  align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; margin-top: 8px;
+  padding: 5px 10px; border-radius: 10px; background: var(--azul-fondo); color: var(--azul-texto); font-size: 13px; font-weight: 700;
+}
+.chip-reloj svg { width: 15px; height: 15px; }
+.boton-menu { margin-top: 2px; }
 .chip-estado {
   align-self: flex-start; margin-top: 6px; padding: 4px 10px; border-radius: 10px;
   background: var(--menta-fondo); font-size: 13px; font-weight: 700; color: var(--menta);
@@ -460,7 +450,7 @@ body.con-banda .pantalla { padding-top: 14px; }
 .semana-pastilla.etiqueta { background: transparent; border-color: transparent; color: var(--tenue); pointer-events: none; }
 
 /* Resumen de la semana: kilómetros previstos y hechos */
-.semana-resumen { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; padding: 14px 4px; }
+.semana-resumen { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0; padding: 14px 4px; }
 .semana-resumen > div { text-align: center; }
 .semana-resumen > div + div { border-left: 1px solid var(--linea); }
 .semana-resumen b { display: block; font-family: var(--letra-titulos); font-size: 28px; font-weight: 800; line-height: 1; }
