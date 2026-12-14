@@ -67,7 +67,7 @@ async function probarConexion() {
 
 async function cargarDatosUsuario() {
   const base = 'usuarios/' + usuarioRobot() + '/';
-  const [perfil, plan, diario, dias, reloj, ajustes] = await Promise.all([
+  const [perfil, plan, diario, dias, reloj, ajustes, menus] = await Promise.all([
     leerArchivo(base + 'perfil.json'),
     leerArchivo(base + 'plan.json'),
     leerArchivo(base + 'diario.json'),
@@ -76,10 +76,13 @@ async function cargarDatosUsuario() {
     // Las carreras que el robot ya ha dejado en tu reloj (puede no existir aún)
     leerArchivo(base + 'reloj.json').catch(() => null),
     // Tus decisiones de recolocar (no existe hasta la primera)
-    leerArchivo(base + 'ajustes.json').catch(() => null)
+    leerArchivo(base + 'ajustes.json').catch(() => null),
+    // Los menús que hayas creado (llegan con «Mi cocina»; no existe hasta el primero)
+    leerArchivo(base + 'menus.json').catch(() => null)
   ]);
   return { perfil: perfil.datos, plan: plan.datos, diario: diario.datos, shaDiario: diario.sha,
-           dias: dias ? dias.datos : null, reloj: reloj ? reloj.datos : null, ajustes: ajustes ? ajustes.datos : null };
+           dias: dias ? dias.datos : null, reloj: reloj ? reloj.datos : null, ajustes: ajustes ? ajustes.datos : null,
+           menus: menus ? menus.datos : null };
 }
 
 // Apunta en el diario cómo fue una sesión. Si otro aparato guardó a la vez, lo reintenta una vez.

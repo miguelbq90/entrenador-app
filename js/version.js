@@ -5,9 +5,17 @@
 //  La app enseña la ventana de novedades una sola vez por versión.
 // =============================================================
 
-const VERSION = '2.0.0';
+const VERSION = '2.0.1';
 
 const NOVEDADES = [
+  {
+    version: '2.0.1',
+    fecha: '14 de diciembre de 2026',
+    cambios: [
+      { icono: 'reloj', titulo: 'Cuándo llega cada carrera al reloj', texto: 'Las carreras que quedan a más de una semana dicen qué día llegarán solas a tu reloj, por ejemplo «Llega a tu reloj el vie 18».' },
+      { icono: 'porque', titulo: 'Toca «Lo que comes hoy»', texto: 'La tarjeta se despliega: ahí verás el menú del día cuando lo hayas creado. En la ficha de cada día, también.' }
+    ]
+  },
   {
     version: '2.0.0',
     fecha: '14 de diciembre de 2026',

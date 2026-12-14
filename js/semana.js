@@ -245,15 +245,11 @@ function htmlAyer(iso) {
 // La dieta del día: la del robot (según tu día de verdad) o, si no la hay, las calorías del plan
 function htmlDieta(real, entrada) {
   const d = real && real.dieta;
-  if (!d) {
-    return entrada.kcal ? '<div class="tarjeta dieta-dia"><div class="dieta-fila"><span class="dieta-que">Dieta del día</span>' +
-      '<span class="dieta-kcal">' + escapar(entrada.kcal) + ' kcal</span></div></div>' : '';
-  }
-  return '<div class="tarjeta dieta-dia">' +
-    '<div class="dieta-fila"><span class="dieta-que">Dieta · ' + escapar(d.nombre) + '</span><span class="dieta-kcal">' + escapar(d.kcal) + ' kcal</span></div>' +
-    '<div class="dieta-macros"><span><b>' + d.proteina + ' g</b> proteína</span><span><b>' + d.hidratos + ' g</b> hidratos</span><span><b>' + d.grasa + ' g</b> grasa</span></div>' +
-    (d.ajustada && entrada.kcal ? '<div class="nota">Ajustada a tu día: el plan decía ' + escapar(entrada.kcal) + ' kcal.</div>' : '') +
-    botonMenu(entrada.fecha) +
+  if (!d && !entrada.kcal) return '';
+  // La misma tarjeta que «Lo que comes hoy», con el menú si ya lo has creado
+  return '<div class="tarjeta dieta-dia"><div class="dieta-cabeza"><h2>Lo que comes</h2></div>' +
+    htmlCuerpoDieta(d, entrada) +
+    (menuDelDia(entrada.fecha) ? htmlMenu(entrada.fecha) : botonMenu(entrada.fecha)) +
     '</div>';
 }
 
@@ -261,7 +257,7 @@ function htmlDieta(real, entrada) {
 // Llega con «Mi cocina» (necesita la llave de la API de Claude).
 function botonMenu(iso) {
   if (iso < fechaISO(new Date())) return '';
-  return '<button class="secundario boton-menu" onclick="tostada(\'El menú llega con «Mi cocina»: Claude lo hará con las macros de este día y te sacará la lista de la compra de la semana.\')">Crear el menú de este día</button>';
+  return '<button class="secundario boton-menu" onclick="event.stopPropagation(); tostada(\'El menú llega con «Mi cocina»: Claude lo hará con las macros de este día y te sacará la lista de la compra de la semana.\')">Crear el menú de este día</button>';
 }
 
 function abrirDia(iso, opciones) {
