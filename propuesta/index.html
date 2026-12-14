@@ -3,38 +3,98 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Relevo · propuesta</title>
+  <title>Impulso · propuesta</title>
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="theme-color" content="#0F1626">
-  <link rel="apple-touch-icon" href="iconos/icono-180.png">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0E1116">
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#F5F6F8">
+  <link rel="apple-touch-icon" href="iconos/icono-180.png?v=impulso">
 
   <!-- Letra: Big Shoulders (la de los dorsales y los marcadores) e Instrument Sans para leer -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;700;800;900&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/estilos.css?v=p1">
+  <link rel="stylesheet" href="css/estilos.css?v=p2">
 </head>
 <body class="con-banda">
 
   <!-- Esta versión es solo para mirar: no guarda nada en tu robot -->
   <div class="banda-prueba">
-    <span>Propuesta de esta noche: lo que toques no se guarda</span>
+    <span>Propuesta de Impulso: lo que toques no se guarda</span>
     <a href="../">Volver a mi app</a>
   </div>
 
   <!-- ===================== PANTALLA DE CARGA ===================== -->
   <div class="carga" id="carga" aria-live="polite">
-    <div class="carga-escena" id="carga-escena"></div>
-    <div class="carga-nombre">Relevo</div>
-    <div class="carga-frase" id="carga-frase">Atando cordones…</div>
-    <div class="carga-barra"><i></i></div>
+    <div class="carga-logo">
+<svg viewBox="40 230 1200 690" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Logo de Impulso: una flecha naranja que da un destello de luz">
+  <defs>
+    <linearGradient id="imp-chev" gradientUnits="userSpaceOnUse" x1="470" y1="890" x2="1010" y2="380">
+      <stop offset="0" stop-color="#E8340A"/>
+      <stop offset="0.42" stop-color="#FF7A1A"/>
+      <stop offset="0.78" stop-color="#FFB02E"/>
+      <stop offset="1" stop-color="#FFE45A"/>
+    </linearGradient>
+    <linearGradient id="imp-banda" gradientUnits="userSpaceOnUse" x1="370" y1="885" x2="800" y2="300">
+      <stop offset="0" stop-color="#8E1E04"/>
+      <stop offset="1" stop-color="#E2420C"/>
+    </linearGradient>
+    <linearGradient id="imp-azul" gradientUnits="userSpaceOnUse" x1="60" y1="0" x2="605" y2="0">
+      <stop offset="0" stop-color="#4DA3FF" stop-opacity="0"/>
+      <stop offset="0.5" stop-color="#1F6FE5"/>
+      <stop offset="0.88" stop-color="#4DA3FF"/>
+      <stop offset="1" stop-color="#8ED0FF"/>
+    </linearGradient>
+    <linearGradient id="imp-estela" gradientUnits="userSpaceOnUse" x1="60" y1="0" x2="470" y2="0">
+      <stop offset="0" stop-color="#4DA3FF" stop-opacity="0"/>
+      <stop offset="1" stop-color="#7CC0FF"/>
+    </linearGradient>
+    <linearGradient id="imp-trozo" gradientUnits="userSpaceOnUse" x1="190" y1="0" x2="442" y2="0">
+      <stop offset="0" stop-color="#FF7A1A" stop-opacity="0"/>
+      <stop offset="1" stop-color="#F0520E"/>
+    </linearGradient>
+    <radialGradient id="imp-chispa" cx="1060" cy="575" r="110" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFF6C8"/>
+      <stop offset="0.25" stop-color="#FFD23F" stop-opacity="0.85"/>
+      <stop offset="1" stop-color="#FF7A1A" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="imp-difuso" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="34"/></filter>
+    <filter id="imp-difuso-azul" x="-30%" y="-60%" width="160%" height="220%"><feGaussianBlur stdDeviation="18"/></filter>
+  </defs>
+  <g class="imp-brillo">
+    <path d="M480 265 H700 L1060 575 L700 885 H480 L840 575 Z" fill="#FF7A1A" opacity="0.95" filter="url(#imp-difuso)"/>
+    <path d="M110 482 H508 L600 575 L508 668 H110 Z" fill="#4DA3FF" opacity="0.55" filter="url(#imp-difuso-azul)"/>
+  </g>
+  <g class="imp-estelas">
+    <path d="M80 436 H470 V444 H80 Z" fill="url(#imp-estela)"/>
+    <path d="M120 744 H412 L398 758 H120 Z" fill="url(#imp-estela)"/>
+    <path d="M190 296 H305 L442 414 H327 Z" fill="url(#imp-trozo)"/>
+  </g>
+  <g class="imp-flecha">
+    <path d="M70 482 H508 L600 575 L508 668 H70 Z" fill="url(#imp-azul)"/>
+    <path d="M70 548 H560 L573 562 H70 Z" fill="#BFE4FF" opacity="0.3"/>
+  </g>
+  <g class="imp-chevron">
+    <path d="M362 265 H468 L828 575 L468 885 H362 L722 575 Z" fill="url(#imp-banda)"/>
+    <path d="M480 265 H700 L1060 575 L700 885 H480 L840 575 Z" fill="url(#imp-chev)"/>
+    <path d="M520 265 H700 L1060 575 H950 Z" fill="#FFE45A" opacity="0.28"/>
+    <path d="M700 265 L1060 575 L700 885" fill="none" stroke="#FFE98A" stroke-width="7" stroke-linejoin="round" opacity="0.75"/>
+  </g>
+  <g class="imp-chispa">
+    <circle cx="1060" cy="575" r="110" fill="url(#imp-chispa)" opacity="0.7"/>
+    <path d="M900 573 H1230 V577 H900 Z" fill="#FFE9A8" opacity="0.95"/>
+  </g>
+</svg>
+    </div>
+    <div class="marca-nombre">Impulso</div>
+    <div class="carga-frase" id="carga-frase">Cargando tu día…</div>
   </div>
 
   <!-- ======================= INSTALAR ======================= -->
   <section class="pantalla instalar" id="pantalla-instalar">
     <div>
-      <div class="antetitulo">Relevo</div>
+      <div class="antetitulo">Impulso</div>
       <h1>Primero, instálame</h1>
     </div>
     <div class="tarjeta">
@@ -49,14 +109,79 @@
 
   <!-- ========================= HOY ========================== -->
   <section class="pantalla" id="pantalla-hoy">
+    <div class="cabecera-marca">
+      <div class="marca-app">
+        <span class="marca-logo">
+<svg viewBox="40 230 1200 690" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <defs>
+    <linearGradient id="imh-chev" gradientUnits="userSpaceOnUse" x1="470" y1="890" x2="1010" y2="380">
+      <stop offset="0" stop-color="#E8340A"/>
+      <stop offset="0.42" stop-color="#FF7A1A"/>
+      <stop offset="0.78" stop-color="#FFB02E"/>
+      <stop offset="1" stop-color="#FFE45A"/>
+    </linearGradient>
+    <linearGradient id="imh-banda" gradientUnits="userSpaceOnUse" x1="370" y1="885" x2="800" y2="300">
+      <stop offset="0" stop-color="#8E1E04"/>
+      <stop offset="1" stop-color="#E2420C"/>
+    </linearGradient>
+    <linearGradient id="imh-azul" gradientUnits="userSpaceOnUse" x1="60" y1="0" x2="605" y2="0">
+      <stop offset="0" stop-color="#4DA3FF" stop-opacity="0"/>
+      <stop offset="0.5" stop-color="#1F6FE5"/>
+      <stop offset="0.88" stop-color="#4DA3FF"/>
+      <stop offset="1" stop-color="#8ED0FF"/>
+    </linearGradient>
+    <linearGradient id="imh-estela" gradientUnits="userSpaceOnUse" x1="60" y1="0" x2="470" y2="0">
+      <stop offset="0" stop-color="#4DA3FF" stop-opacity="0"/>
+      <stop offset="1" stop-color="#7CC0FF"/>
+    </linearGradient>
+    <linearGradient id="imh-trozo" gradientUnits="userSpaceOnUse" x1="190" y1="0" x2="442" y2="0">
+      <stop offset="0" stop-color="#FF7A1A" stop-opacity="0"/>
+      <stop offset="1" stop-color="#F0520E"/>
+    </linearGradient>
+    <radialGradient id="imh-chispa" cx="1060" cy="575" r="110" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFF6C8"/>
+      <stop offset="0.25" stop-color="#FFD23F" stop-opacity="0.85"/>
+      <stop offset="1" stop-color="#FF7A1A" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="imh-difuso" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="34"/></filter>
+    <filter id="imh-difuso-azul" x="-30%" y="-60%" width="160%" height="220%"><feGaussianBlur stdDeviation="18"/></filter>
+  </defs>
+  <g class="imp-brillo">
+    <path d="M480 265 H700 L1060 575 L700 885 H480 L840 575 Z" fill="#FF7A1A" opacity="0.95" filter="url(#imh-difuso)"/>
+    <path d="M110 482 H508 L600 575 L508 668 H110 Z" fill="#4DA3FF" opacity="0.55" filter="url(#imh-difuso-azul)"/>
+  </g>
+  <g class="imp-estelas">
+    <path d="M80 436 H470 V444 H80 Z" fill="url(#imh-estela)"/>
+    <path d="M120 744 H412 L398 758 H120 Z" fill="url(#imh-estela)"/>
+    <path d="M190 296 H305 L442 414 H327 Z" fill="url(#imh-trozo)"/>
+  </g>
+  <g class="imp-flecha">
+    <path d="M70 482 H508 L600 575 L508 668 H70 Z" fill="url(#imh-azul)"/>
+    <path d="M70 548 H560 L573 562 H70 Z" fill="#BFE4FF" opacity="0.3"/>
+  </g>
+  <g class="imp-chevron">
+    <path d="M362 265 H468 L828 575 L468 885 H362 L722 575 Z" fill="url(#imh-banda)"/>
+    <path d="M480 265 H700 L1060 575 L700 885 H480 L840 575 Z" fill="url(#imh-chev)"/>
+    <path d="M520 265 H700 L1060 575 H950 Z" fill="#FFE45A" opacity="0.28"/>
+    <path d="M700 265 L1060 575 L700 885" fill="none" stroke="#FFE98A" stroke-width="7" stroke-linejoin="round" opacity="0.75"/>
+  </g>
+  <g class="imp-chispa">
+    <circle cx="1060" cy="575" r="110" fill="url(#imh-chispa)" opacity="0.7"/>
+    <path d="M900 573 H1230 V577 H900 Z" fill="#FFE9A8" opacity="0.95"/>
+  </g>
+</svg>
+        </span>
+        <span class="marca-nombre">Impulso</span>
+      </div>
+      <button class="boton-redondo" aria-label="Ajustes" onclick="irA('ajustes')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>
+      </button>
+    </div>
     <div class="cabecera saludo">
       <div>
         <div class="antetitulo" id="hoy-fecha"></div>
         <h1 id="hoy-saludo">Buenos días</h1>
       </div>
-      <button class="boton-redondo" aria-label="Ajustes" onclick="irA('ajustes')">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>
-      </button>
     </div>
 
     <!-- Tu dorsal: los días que faltan y cómo va la semana -->
@@ -128,7 +253,7 @@
   <!-- ======================== AJUSTES ======================= -->
   <section class="pantalla" id="pantalla-ajustes">
     <div>
-      <div class="antetitulo">Relevo</div>
+      <div class="antetitulo">Impulso</div>
       <h1>Ajustes</h1>
     </div>
 
@@ -136,12 +261,6 @@
       <h3>Tu nombre</h3>
       <label for="campo-nombre">Para saludarte por las mañanas</label>
       <input type="text" id="campo-nombre" autocomplete="given-name" placeholder="Tu nombre">
-    </div>
-
-    <div class="tarjeta grupo-ajustes">
-      <h3>Tu mascota</h3>
-      <label>La que calienta mientras la app carga</label>
-      <div class="elegir" id="elegir-mascota"></div>
     </div>
 
     <div class="tarjeta grupo-ajustes">
@@ -267,17 +386,17 @@
   </div>
 
   <!-- Las piezas de la app, en este orden -->
-  <script src="js/version.js?v=p1"></script>
-  <script src="js/prueba.js?v=p1"></script>
-  <script src="js/avisos.js?v=p1"></script>
-  <script src="js/robot.js?v=p1"></script>
-  <script src="js/hoy.js?v=p1"></script>
-  <script src="js/semana.js?v=p1"></script>
-  <script src="js/recolocar.js?v=p1"></script>
-  <script src="js/progreso.js?v=p1"></script>
-  <script src="js/miplan.js?v=p1"></script>
-  <script src="js/carga.js?v=p1"></script>
-  <script src="js/app.js?v=p1"></script>
-  <script src="js/aviso.js?v=p1"></script>
+  <script src="js/version.js?v=p2"></script>
+  <script src="js/prueba.js?v=p2"></script>
+  <script src="js/avisos.js?v=p2"></script>
+  <script src="js/robot.js?v=p2"></script>
+  <script src="js/hoy.js?v=p2"></script>
+  <script src="js/semana.js?v=p2"></script>
+  <script src="js/recolocar.js?v=p2"></script>
+  <script src="js/progreso.js?v=p2"></script>
+  <script src="js/miplan.js?v=p2"></script>
+  <script src="js/carga.js?v=p2"></script>
+  <script src="js/app.js?v=p2"></script>
+  <script src="js/aviso.js?v=p2"></script>
 </body>
 </html>

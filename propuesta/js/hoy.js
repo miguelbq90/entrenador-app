@@ -223,9 +223,9 @@ function htmlMacros(d) {
   const kcal = d.proteina * 4 + d.hidratos * 4 + d.grasa * 9;
   const parte = (g, k) => Math.round((g * k / kcal) * 100) + '%';
   return '<div class="dieta-macros">' +
-    '<div class="macro"><b>' + d.proteina + ' g</b><span>proteína</span><i style="--parte:' + parte(d.proteina, 4) + ';--color:var(--azul)"></i></div>' +
+    '<div class="macro"><b>' + d.proteina + ' g</b><span>proteína</span><i style="--parte:' + parte(d.proteina, 4) + ';--color:var(--acento)"></i></div>' +
     '<div class="macro"><b>' + d.hidratos + ' g</b><span>hidratos</span><i style="--parte:' + parte(d.hidratos, 4) + ';--color:var(--amarillo)"></i></div>' +
-    '<div class="macro"><b>' + d.grasa + ' g</b><span>grasa</span><i style="--parte:' + parte(d.grasa, 9) + ';--color:var(--menta)"></i></div>' +
+    '<div class="macro"><b>' + d.grasa + ' g</b><span>grasa</span><i style="--parte:' + parte(d.grasa, 9) + ';--color:var(--azul)"></i></div>' +
     '</div>';
 }
 

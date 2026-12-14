@@ -16,7 +16,7 @@ function htmlObjetivo() {
     ['Suave', r.suave, 'var(--menta)'],
     ['Umbral', r.umbral, 'var(--azul)'],
     ['Tu 10K hoy', r.diez_k_actual, 'var(--lila)'],
-    ['Objetivo', r.objetivo_carrera, 'var(--amarillo)']
+    ['Objetivo', r.objetivo_carrera, 'var(--acento)']
   ].filter((f) => f[1] && f[1].min_km);
   // Barras: cuanto más rápido, más larga (de 7:00 a 4:30 por km)
   const largo = (min) => { const s = aSegundos(min.split('-')[0]); return Math.max(8, Math.min(100, ((420 - s) / 150) * 100)); };
