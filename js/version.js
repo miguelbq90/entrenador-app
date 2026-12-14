@@ -17,6 +17,7 @@ const NOVEDADES = [
       { icono: 'reloj', titulo: 'Tu carrera, en el reloj', texto: 'Cada carrera de los próximos 7 días dice «En tu reloj». Si cambia algo, pulsa «Enviar a Garmin» y el robot la manda al momento.' },
       { icono: 'botones', titulo: 'Hecho, Fallo y Pospuesto', texto: 'Al marcar Fallo te pregunta por qué. Con molestia toca descansar; con cansancio, el robot te propone algo más suave; si no tuviste tiempo, le busca otro hueco.' },
       { icono: 'semana', titulo: 'Progreso y Mi plan', texto: 'Tus entrenos desde el 16 de noviembre, tus kilómetros y tus ritmos camino del 10K. Y tu plan entero dentro de la app.' },
+      { icono: 'ajustes', titulo: 'Deshacer al recolocar', texto: 'Si aceptas o rechazas mover un entreno sin querer, en Ajustes → «Entrenos recolocados» lo deshaces y el robot vuelve a buscarle hueco.' },
       { icono: 'avisos', titulo: 'Avisos que se arreglan solos', texto: 'Si el iPhone cambia la dirección de los avisos, la app se la pasa sola al robot. Ya no hay que copiar nada en GitHub.' }
     ]
   },

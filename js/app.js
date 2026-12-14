@@ -93,6 +93,7 @@ function pintarAjustes() {
   $('bloque-conectar').classList.toggle('oculto', conectado());
   $('boton-desconectar').classList.toggle('oculto', !conectado());
   $('texto-version').textContent = 'Versión ' + VERSION;
+  pintarRecolocadas();
 
   const estado = estadoAvisos();
   const textos = {
