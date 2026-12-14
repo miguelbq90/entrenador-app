@@ -222,6 +222,36 @@ function htmlMacros(d) {
     '</div>';
 }
 
+// Calorías del día, sus macros y si se ha ajustado a tu día (en Hoy y en la ficha de cada día)
+function htmlCuerpoDieta(d, entrada) {
+  return '<div class="dieta-fila"><div class="nota">' + (d ? 'Día de ' + escapar(d.nombre.toLowerCase()) : 'Según tu plan') + '</div>' +
+    '<div class="dieta-kcal">' + escapar(d ? d.kcal : entrada.kcal) + '<small>kcal</small></div></div>' +
+    (d ? htmlMacros(d) : '') +
+    (d && d.ajustada && entrada && entrada.kcal ? '<div class="nota">Ajustada a tu día: el plan decía ' + escapar(entrada.kcal) + ' kcal.</div>' : '');
+}
+
+// El menú que hayas creado para un día (usuarios/<tú>/menus.json → dias[AAAA-MM-DD]), o null.
+// Lo escribe «Mi cocina»: { comidas: [{ momento: 'Desayuno', plato: '…', kcal: 450 }, …] }
+function menuDelDia(iso) {
+  const m = datosRobot && datosRobot.menus && datosRobot.menus.dias && datosRobot.menus.dias[iso];
+  return m && Array.isArray(m.comidas) && m.comidas.length ? m : null;
+}
+
+// Las comidas del menú; si aún no hay menú, lo dice y deja el botón para crearlo
+function htmlMenu(iso, cuando) {
+  const menu = menuDelDia(iso);
+  if (!menu) {
+    return '<div class="dieta-menu vacio"><div class="nota">Aún no has creado el menú de ' + (cuando || 'este día') + '.</div>' + botonMenu(iso) + '</div>';
+  }
+  return '<div class="dieta-menu">' + menu.comidas.map((c) =>
+    '<div class="comida"><div class="momento">' + escapar(c.momento || '') + '</div>' +
+    '<div class="plato">' + escapar(c.plato || '') + '</div>' +
+    (c.kcal ? '<div class="kcal">' + escapar(c.kcal) + ' kcal</div>' : '') + '</div>'
+  ).join('') + '</div>';
+}
+
+const FLECHA_ABRIR = '<svg class="flecha-abrir" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+
 function pintarDietaHoy() {
   const caja = $('hoy-dieta');
   if (!datosRobot) { caja.innerHTML = ''; return; }
@@ -230,12 +260,24 @@ function pintarDietaHoy() {
   const real = diaReal(iso);
   const d = real && real.dieta;
   if (!d && !(entrada && entrada.kcal)) { caja.innerHTML = ''; return; }
-  caja.innerHTML = '<div class="tarjeta dieta-dia">' +
-    '<div class="dieta-fila"><div><h2>Lo que comes hoy</h2><div class="nota">' + (d ? 'Día de ' + escapar(d.nombre.toLowerCase()) : 'Según tu plan') + '</div></div>' +
-    '<div class="dieta-kcal">' + escapar(d ? d.kcal : entrada.kcal) + '<small>kcal</small></div></div>' +
-    (d ? htmlMacros(d) : '') +
-    (d && d.ajustada && entrada && entrada.kcal ? '<div class="nota">Ajustada a tu día: el plan decía ' + escapar(entrada.kcal) + ' kcal.</div>' : '') +
+  const abierta = caja.dataset.abierta === iso;   // se queda abierta si la app se repinta
+  // Toda la tarjeta se toca: se despliega el menú del día (si lo has creado)
+  caja.innerHTML = '<div class="tarjeta dieta-dia desplegable' + (abierta ? ' abierta' : '') + '" role="button" tabindex="0" aria-expanded="' + abierta + '">' +
+    '<div class="dieta-cabeza"><h2>Lo que comes hoy</h2><span class="dieta-abrir">' + (menuDelDia(iso) ? 'Ver menú' : 'Menú') + FLECHA_ABRIR + '</span></div>' +
+    htmlCuerpoDieta(d, entrada) +
+    '<div class="dieta-desplegada">' + htmlMenu(iso, 'hoy') + '</div>' +
     '</div>';
+  const tarjeta = caja.firstElementChild;
+  const alternar = () => {
+    const ahora = !tarjeta.classList.contains('abierta');
+    tarjeta.classList.toggle('abierta', ahora);
+    tarjeta.setAttribute('aria-expanded', ahora);
+    if (ahora) caja.dataset.abierta = iso; else delete caja.dataset.abierta;
+  };
+  tarjeta.addEventListener('click', (e) => { if (!e.target.closest('button')) alternar(); });
+  tarjeta.addEventListener('keydown', (e) => {
+    if ((e.key === 'Enter' || e.key === ' ') && e.target === tarjeta) { e.preventDefault(); alternar(); }
+  });
 }
 
 // ------------------------------------------------------------
@@ -243,13 +285,20 @@ function pintarDietaHoy() {
 // El robot manda solo las carreras de los próximos 7 días. Si ya está
 // en tu reloj, sale «En tu reloj»; si no (por ejemplo, porque acaba de
 // cambiar), el botón «Enviar a Garmin» se la pide al robot al momento.
+// Las que quedan más lejos dicen qué día llegarán solas («Llega a tu reloj el vie 18»).
 // ------------------------------------------------------------
 const ICONO_RELOJ = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="3"/><path d="M9 6 10 2h4l1 4M9 18l1 4h4l1-4M12 9.5V12l1.5 1.5"/></svg>';
 
 function htmlReloj(s, iso) {
   if (s.clave !== 'carrera' || s.cuenta === false || !datosRobot) return '';
   const limite = new Date(); limite.setDate(limite.getDate() + 6);
-  if (iso < fechaISO(new Date()) || iso > fechaISO(limite)) return '';
+  if (iso < fechaISO(new Date())) return '';
+  if (iso > fechaISO(limite)) {
+    // Aún queda más de una semana: el robot la manda sola 6 días antes
+    const llega = new Date(iso + 'T12:00:00'); llega.setDate(llega.getDate() - 6);
+    const texto = llega.toLocaleDateString('es-ES', { weekday: 'short', day: 'numeric' }).replace('.', '');
+    return '<div class="chip-reloj pronto">' + ICONO_RELOJ + 'Llega a tu reloj el ' + escapar(texto) + '</div>';
+  }
   const r = datosRobot.reloj && datosRobot.reloj.entrenos && datosRobot.reloj.entrenos[iso];
   if (r && r.detalle === s.detalle) return '<div class="chip-reloj">' + ICONO_RELOJ + 'En tu reloj</div>';
   return '<button class="boton-reloj" data-reloj="' + iso + '">' + ICONO_RELOJ + '<span>Enviar a Garmin</span></button>';

@@ -309,6 +309,25 @@ button:disabled { opacity: 0.45; }
 }
 .chip-reloj svg { width: 15px; height: 15px; }
 .boton-menu { margin-top: 2px; }
+/* Carreras a más de una semana: llegan solas al reloj (más discreto que «En tu reloj») */
+.chip-reloj.pronto { background: transparent; color: var(--suave); border: 1px dashed var(--borde-fuerte); font-weight: 600; }
+/* «Lo que comes hoy» se despliega al tocarla: el menú del día */
+.dieta-dia.desplegable { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.dieta-dia.desplegable:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; }
+.dieta-cabeza { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.dieta-fila .nota { align-self: flex-end; padding-bottom: 3px; }
+.dieta-abrir { display: inline-flex; align-items: center; gap: 2px; padding: 4px 6px 4px 10px; border-radius: 10px;
+  background: var(--superficie-2); color: var(--texto-2); font-size: 13px; font-weight: 700; white-space: nowrap; }
+.flecha-abrir { transition: transform .2s ease; }
+.dieta-dia.abierta .flecha-abrir { transform: rotate(180deg); }
+.dieta-desplegada { display: none; }
+.dieta-dia.abierta .dieta-desplegada { display: block; }
+.dieta-menu { display: flex; flex-direction: column; gap: 10px; padding-top: 12px; border-top: 1px solid var(--borde); }
+.dieta-menu.vacio { gap: 10px; }
+.comida .momento { font-size: 12px; font-weight: 700; color: var(--amarillo); text-transform: none; }
+.comida .plato { font-size: 15px; color: var(--texto); line-height: 1.35; }
+.comida .kcal { font-size: 12px; color: var(--suave); margin-top: 2px; }
+@media (prefers-reduced-motion: reduce) { .flecha-abrir { transition: none; } }
 .chip-estado {
   align-self: flex-start; margin-top: 6px; padding: 4px 10px; border-radius: 10px;
   background: var(--menta-fondo); font-size: 13px; font-weight: 700; color: var(--menta);
