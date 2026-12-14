@@ -44,7 +44,7 @@ function irA(nombre) {
   document.querySelectorAll('.pantalla').forEach((p) => p.classList.toggle('activa', p.id === 'pantalla-' + nombre));
   document.querySelectorAll('.barra button').forEach((b) => b.classList.toggle('activa', b.dataset.ir === nombre));
   window.scrollTo(0, 0);
-  if (nombre === 'ajustes') { pintarAjustes(); pintarElegirMascota(); }
+  if (nombre === 'ajustes') pintarAjustes();
   if (nombre === 'semana') { semanaVista = null; pintarSemana(); } // al entrar, siempre la semana de hoy
   if (nombre === 'progreso') pintarProgreso();
   if (nombre === 'plan') pintarPlan();
@@ -59,7 +59,7 @@ function anillo(valor, proporcion, color) {
   const r = 25, circ = 2 * Math.PI * r;
   const arco = (circ * Math.min(1, Math.max(0, proporcion))).toFixed(1);
   return '<div class="anillo"><svg width="60" height="60" viewBox="0 0 60 60" aria-hidden="true">' +
-    '<circle cx="30" cy="30" r="' + r + '" fill="none" stroke="#232838" stroke-width="6"/>' +
+    '<circle cx="30" cy="30" r="' + r + '" fill="none" style="stroke:var(--pista)" stroke-width="6"/>' +
     '<circle cx="30" cy="30" r="' + r + '" fill="none" stroke="' + color + '" stroke-width="6" stroke-linecap="round" ' +
     'stroke-dasharray="' + arco + ' ' + circ.toFixed(1) + '" transform="rotate(-90 30 30)"/></svg>' +
     '<div class="valor">' + valor + '</div></div>';
@@ -198,7 +198,7 @@ if (!instalada || !admiteAvisos) {
   irA('instalar');
   document.querySelector('.barra').classList.add('oculto');
 } else {
-  // La mascota calienta mientras la app lee a tu robot
+  // Tu logo late mientras la app lee a tu robot
   const terminarCarga = empezarCarga();
   setTimeout(terminarCarga, 7000); // por si el robot tarda: la app no se queda esperando
   pintarHoy();

@@ -103,15 +103,15 @@ function htmlKmSemanas() {
   const y = (v) => alto - abajo - (v / max) * (alto - abajo - arriba);
   const barras = datos.map((d, i) => {
     const x = i * paso + (paso - barra) / 2;
-    return '<rect x="' + x + '" y="' + y(d.previstos) + '" width="' + barra + '" height="' + (alto - abajo - y(d.previstos)) + '" rx="5" fill="none" stroke="#34476E" stroke-width="1.5" stroke-dasharray="' + (d.futura ? '4 3' : '0') + '"/>' +
-      (d.hechos ? '<rect x="' + x + '" y="' + y(d.hechos) + '" width="' + barra + '" height="' + (alto - abajo - y(d.hechos)) + '" rx="5" fill="#FFD23F"/>' +
+    return '<rect x="' + x + '" y="' + y(d.previstos) + '" width="' + barra + '" height="' + (alto - abajo - y(d.previstos)) + '" rx="5" fill="none" style="stroke:var(--borde-fuerte)" stroke-width="1.5" stroke-dasharray="' + (d.futura ? '4 3' : '0') + '"/>' +
+      (d.hechos ? '<rect x="' + x + '" y="' + y(d.hechos) + '" width="' + barra + '" height="' + (alto - abajo - y(d.hechos)) + '" rx="5" style="fill:var(--acento)"/>' +
         '<text class="valor-barra" x="' + (x + barra / 2) + '" y="' + (y(d.hechos) - 5) + '" text-anchor="middle">' + km1(d.hechos) + '</text>' : '') +
       '<text x="' + (x + barra / 2) + '" y="' + (alto - 6) + '" text-anchor="middle">S' + d.n + '</text>';
   }).join('');
   return '<div class="tarjeta grafica">' +
     '<div class="grafica-cabecera"><b>Kilómetros por semana</b><span>de carrera</span></div>' +
     '<svg viewBox="0 0 ' + ancho + ' ' + alto + '" role="img" aria-label="Kilómetros corridos frente a los previstos en cada semana">' + barras + '</svg>' +
-    '<div class="leyenda"><span><i style="background:#FFD23F"></i>Corridos</span><span><i style="border:1.5px solid #34476E"></i>Previstos</span></div>' +
+    '<div class="leyenda"><span><i style="background:var(--acento)"></i>Corridos</span><span><i style="border:1.5px solid var(--borde-fuerte)"></i>Previstos</span></div>' +
     '</div>';
 }
 
@@ -132,13 +132,13 @@ function htmlRitmos() {
   const x = (i) => izq + (carreras.length === 1 ? (ancho - izq) / 2 : (i / (carreras.length - 1)) * (ancho - izq - 14) + 7);
   const puntos = carreras.map((d, i) => x(i) + ',' + y(aSegundos(d.garmin.ritmo))).join(' ');
   const svg =
-    '<rect x="' + izq + '" y="' + y(suaveRapido) + '" width="' + (ancho - izq) + '" height="' + (y(suaveLento) - y(suaveRapido)) + '" fill="#102E2A"/>' +
-    '<text x="' + (ancho - 4) + '" y="' + (y(suaveLento) - 5) + '" text-anchor="end" style="fill:#4EDFA4">Zona suave</text>' +
-    '<line x1="' + izq + '" x2="' + ancho + '" y1="' + y(objetivo) + '" y2="' + y(objetivo) + '" stroke="#FFD23F" stroke-width="1.5" stroke-dasharray="5 4"/>' +
-    '<text x="' + (ancho - 4) + '" y="' + (y(objetivo) - 5) + '" text-anchor="end" style="fill:#FFD23F">Ritmo del sub-50</text>' +
+    '<rect x="' + izq + '" y="' + y(suaveRapido) + '" width="' + (ancho - izq) + '" height="' + (y(suaveLento) - y(suaveRapido)) + '" style="fill:var(--menta-fondo)"/>' +
+    '<text x="' + (ancho - 4) + '" y="' + (y(suaveLento) - 5) + '" text-anchor="end" style="fill:var(--menta)">Zona suave</text>' +
+    '<line x1="' + izq + '" x2="' + ancho + '" y1="' + y(objetivo) + '" y2="' + y(objetivo) + '" style="stroke:var(--acento)" stroke-width="1.5" stroke-dasharray="5 4"/>' +
+    '<text x="' + (ancho - 4) + '" y="' + (y(objetivo) - 5) + '" text-anchor="end" style="fill:var(--acento-texto)">Ritmo del sub-50</text>' +
     [suaveLento, suaveRapido, objetivo].map((s) => '<text x="0" y="' + (y(s) + 4) + '">' + aRitmo(s) + '</text>').join('') +
-    '<polyline points="' + puntos + '" fill="none" stroke="#EEF2F8" stroke-width="2" stroke-linejoin="round"/>' +
-    carreras.map((d, i) => '<circle cx="' + x(i) + '" cy="' + y(aSegundos(d.garmin.ritmo)) + '" r="5" fill="#0F1626" stroke="#EEF2F8" stroke-width="2.5"/>' +
+    '<polyline points="' + puntos + '" fill="none" style="stroke:var(--texto)" stroke-width="2" stroke-linejoin="round"/>' +
+    carreras.map((d, i) => '<circle cx="' + x(i) + '" cy="' + y(aSegundos(d.garmin.ritmo)) + '" r="5" style="fill:var(--fondo);stroke:var(--texto)" stroke-width="2.5"/>' +
       '<text x="' + x(i) + '" y="' + (alto - 4) + '" text-anchor="middle">' + new Date(d.fecha + 'T12:00:00').getDate() + '/' + (new Date(d.fecha + 'T12:00:00').getMonth() + 1) + '</text>').join('');
   return '<div class="tarjeta grafica">' +
     '<div class="grafica-cabecera"><b>Tus ritmos</b><span>min/km, más rápido arriba</span></div>' +

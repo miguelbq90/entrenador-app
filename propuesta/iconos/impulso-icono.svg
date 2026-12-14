@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="110 60 1030 1030" width="1024" height="1024">
+  <rect x="110" y="60" width="1030" height="1030" fill="#0E1116"/>
+  <defs>
+    <linearGradient id="imp-chev" gradientUnits="userSpaceOnUse" x1="470" y1="890" x2="1010" y2="380">
+      <stop offset="0" stop-color="#E8340A"/>
+      <stop offset="0.42" stop-color="#FF7A1A"/>
+      <stop offset="0.78" stop-color="#FFB02E"/>
+      <stop offset="1" stop-color="#FFE45A"/>
+    </linearGradient>
+    <linearGradient id="imp-banda" gradientUnits="userSpaceOnUse" x1="370" y1="885" x2="800" y2="300">
+      <stop offset="0" stop-color="#8E1E04"/>
+      <stop offset="1" stop-color="#E2420C"/>
+    </linearGradient>
+    <linearGradient id="imp-azul" gradientUnits="userSpaceOnUse" x1="60" y1="0" x2="605" y2="0">
+      <stop offset="0" stop-color="#4DA3FF" stop-opacity="0"/>
+      <stop offset="0.5" stop-color="#1F6FE5"/>
+      <stop offset="0.88" stop-color="#4DA3FF"/>
+      <stop offset="1" stop-color="#8ED0FF"/>
+    </linearGradient>
+    <linearGradient id="imp-estela" gradientUnits="userSpaceOnUse" x1="60" y1="0" x2="470" y2="0">
+      <stop offset="0" stop-color="#4DA3FF" stop-opacity="0"/>
+      <stop offset="1" stop-color="#7CC0FF"/>
+    </linearGradient>
+    <linearGradient id="imp-trozo" gradientUnits="userSpaceOnUse" x1="190" y1="0" x2="442" y2="0">
+      <stop offset="0" stop-color="#FF7A1A" stop-opacity="0"/>
+      <stop offset="1" stop-color="#F0520E"/>
+    </linearGradient>
+    <radialGradient id="imp-chispa" cx="1060" cy="575" r="110" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFF6C8"/>
+      <stop offset="0.25" stop-color="#FFD23F" stop-opacity="0.85"/>
+      <stop offset="1" stop-color="#FF7A1A" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="imp-difuso" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="34"/></filter>
+    <filter id="imp-difuso-azul" x="-30%" y="-60%" width="160%" height="220%"><feGaussianBlur stdDeviation="18"/></filter>
+  </defs>
+  <g class="imp-brillo">
+    <path d="M480 265 H700 L1060 575 L700 885 H480 L840 575 Z" fill="#FF7A1A" opacity="0.95" filter="url(#imp-difuso)"/>
+    <path d="M110 482 H508 L600 575 L508 668 H110 Z" fill="#4DA3FF" opacity="0.55" filter="url(#imp-difuso-azul)"/>
+  </g>
+  <g class="imp-estelas">
+    <path d="M80 436 H470 V444 H80 Z" fill="url(#imp-estela)"/>
+    <path d="M120 744 H412 L398 758 H120 Z" fill="url(#imp-estela)"/>
+    <path d="M190 296 H305 L442 414 H327 Z" fill="url(#imp-trozo)"/>
+  </g>
+  <g class="imp-flecha">
+    <path d="M70 482 H508 L600 575 L508 668 H70 Z" fill="url(#imp-azul)"/>
+    <path d="M70 548 H560 L573 562 H70 Z" fill="#BFE4FF" opacity="0.3"/>
+  </g>
+  <g class="imp-chevron">
+    <path d="M362 265 H468 L828 575 L468 885 H362 L722 575 Z" fill="url(#imp-banda)"/>
+    <path d="M480 265 H700 L1060 575 L700 885 H480 L840 575 Z" fill="url(#imp-chev)"/>
+    <path d="M520 265 H700 L1060 575 H950 Z" fill="#FFE45A" opacity="0.28"/>
+    <path d="M700 265 L1060 575 L700 885" fill="none" stroke="#FFE98A" stroke-width="7" stroke-linejoin="round" opacity="0.75"/>
+  </g>
+  <g class="imp-chispa">
+    <circle cx="1060" cy="575" r="110" fill="url(#imp-chispa)" opacity="0.7"/>
+    <path d="M900 573 H1230 V577 H900 Z" fill="#FFE9A8" opacity="0.95"/>
+  </g>
+</svg>

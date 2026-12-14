@@ -12,8 +12,8 @@ const NOVEDADES = [
     version: '2.0 · propuesta',
     fecha: 'noche del 13 al 14 de diciembre de 2026',
     cambios: [
-      { icono: 'diseno', titulo: 'Una cara nueva: Relevo', texto: 'El relevo de turno de la ambulancia y el relevo de una carrera. Colores de alta visibilidad, letra de dorsal y tu dorsal en Hoy con los días que faltan.' },
-      { icono: 'anillos', titulo: 'Una mascota calienta mientras carga', texto: 'Pulso o Relevín: elige la tuya en Ajustes.' },
+      { icono: 'diseno', titulo: 'Tu app se llama Impulso', texto: 'Logo nuevo, letra de dorsal y colores de deporte: negro, naranja, azul y amarillo. Con modo claro, que sigue el ajuste de tu iPhone.' },
+      { icono: 'anillos', titulo: 'Tu logo late al abrir', texto: 'Mientras la app lee tus datos, la flecha da un empujón y un destello.' },
       { icono: 'botones', titulo: 'Hecho, Fallo y Pospuesto', texto: 'Al marcar Fallo te pregunta por qué. Con eso el robot decide si te busca otro hueco o si toca descansar.' },
       { icono: 'semana', titulo: 'Progreso y Mi plan', texto: 'Tus entrenos, tus kilómetros y tus ritmos camino del 10K. Y tu plan entero dentro de la app: objetivo, ritmos, fases, dieta y reglas.' },
       { icono: 'porque', titulo: 'Solo para mirar', texto: 'Esta propuesta lee tus datos pero no guarda nada. Valida punto por punto y lo hacemos de verdad.' }
