@@ -237,6 +237,40 @@ if (!instalada || !admiteAvisos) {
   });
 }
 
+// ------------------------------------------------------------
+// 7. VERSIÓN NUEVA SIN CERRAR LA APP
+// El iPhone deja la app «dormida» en segundo plano, así que al volver a ella
+// sigue la versión vieja. Por eso la app mira si en GitHub hay otra versión
+// (al abrirla, al volver a ella y cada 30 minutos) y, si la hay, enseña la
+// franja «Hay una versión nueva · Actualizar». Al tocarla, se recarga sola
+// (el cartero, sw.js, siempre pide a GitHub los archivos nuevos).
+// ------------------------------------------------------------
+let ultimaComprobacion = 0;
+async function versionPublicada() {
+  const r = await fetch('js/version.js?comprobar=' + Date.now(), { cache: 'no-store' });
+  if (!r.ok) return null;
+  const m = (await r.text()).match(/const VERSION = '([^']+)'/);
+  return m ? m[1] : null;
+}
+async function comprobarVersion() {
+  if (Date.now() - ultimaComprobacion < 60 * 1000) return;   // como mucho, una vez por minuto
+  ultimaComprobacion = Date.now();
+  try {
+    const publicada = await versionPublicada();
+    if (publicada && publicada !== VERSION) $('franja-version').classList.add('visible');
+  } catch (e) { /* sin cobertura: ya se mirará la próxima vez */ }
+}
+$('boton-actualizar-app').addEventListener('click', () => {
+  $('boton-actualizar-app').textContent = 'Actualizando…';
+  $('boton-actualizar-app').disabled = true;
+  location.reload();
+});
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') comprobarVersion();
+});
+setInterval(() => { if (document.visibilityState === 'visible') comprobarVersion(); }, 30 * 60 * 1000);
+setTimeout(comprobarVersion, 4000);
+
 // El botón ⟳ de «Tu día» (su lógica está en hoy.js)
 $('icono-actualizar').innerHTML = svgIcono('actualizar');
 $('boton-actualizar').addEventListener('click', actualizarAhora);
