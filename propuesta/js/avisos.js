@@ -78,3 +78,29 @@ async function rehacerDireccion() {
   }
   await suscribirse(deBase64url(publica));
 }
+
+// ------------------------------------------------------------
+// AVISOS QUE SE ARREGLAN SOLOS
+// Cada vez que abres la app, mira la dirección de avisos de este iPhone.
+// Si el iPhone la ha cambiado (o la ha perdido), la rehace y se la pasa
+// al robot en usuarios/<tú>/avisos.json: ya no hace falta copiarla a GitHub.
+// ------------------------------------------------------------
+async function vigilarDireccion() {
+  if (!conectado() || !('serviceWorker' in navigator) || !('PushManager' in window)) return;
+  if (estadoAvisos() !== 'activos') return;           // aún sin preparar o sin permiso: nada que vigilar
+  const registro = await navigator.serviceWorker.ready;
+  let actual = await registro.pushManager.getSubscription();
+  if (!actual) {
+    // El iPhone la ha perdido: se rehace con la misma llave pública
+    const publica = libreta.leer('llavePublica');
+    if (!publica || Notification.permission !== 'granted') return;
+    await suscribirse(deBase64url(publica));
+    actual = await registro.pushManager.getSubscription();
+    if (!actual) return;
+  }
+  const texto = JSON.stringify(actual.toJSON());
+  if (texto !== libreta.leer('suscripcion')) libreta.escribir('suscripcion', texto);
+  if (libreta.leer('direccionEnRobot') === texto) return; // el robot ya la tiene
+  await guardarDireccionEnRobot(actual.toJSON());
+  libreta.escribir('direccionEnRobot', texto);
+}

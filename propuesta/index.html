@@ -184,8 +184,8 @@
       </div>
     </div>
 
-    <!-- Tu dorsal: los días que faltan y cómo va la semana -->
-    <div id="hoy-dorsal"></div>
+    <!-- Los tres círculos: cómo va la semana y los días que faltan (al tocarlos, Progreso) -->
+    <div class="marcadores" id="marcadores" role="button" tabindex="0" onclick="irA('progreso')" onkeydown="if (event.key === 'Enter') irA('progreso')"></div>
 
     <!-- Propuestas del robot para recolocar entrenos que se caen -->
     <div id="hoy-propuestas"></div>

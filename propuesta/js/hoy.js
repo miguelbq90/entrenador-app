@@ -1,8 +1,9 @@
 // =============================================================
 //  PANTALLA HOY
-//  Con la libreta del robot dibuja tu día: tu dorsal (los días que
-//  faltan y cómo va la semana), tu turno, las sesiones con su hora,
-//  la dieta del día y los botones para apuntar cómo fue.
+//  Con la libreta del robot dibuja tu día: los tres círculos (cómo va
+//  la semana y los días que faltan), tu turno, las sesiones con su hora,
+//  el botón para mandar la carrera al reloj, lo que comes hoy y los
+//  botones para apuntar cómo fue.
 // =============================================================
 
 const FECHA_CARRERA = new Date(2027, 1, 28); // por si aún no hay conexión
@@ -167,8 +168,7 @@ function porQueHoy(entrada, perfil) {
 }
 
 // ------------------------------------------------------------
-// TU DORSAL: los días que faltan para el 10K, en grande,
-// y debajo cómo va la semana (sesiones, km y racha)
+// KILÓMETROS de carrera previstos y hechos (Semana y Progreso)
 // ------------------------------------------------------------
 function kmDeTexto(t) {
   const kms = (String(t).match(/(\d+(?:,\d+)?)\s*km/gi) || []).map((k) => parseFloat(k.replace(',', '.')));
@@ -186,33 +186,26 @@ function kmSemana(semana, diario) {
   return { previstos: Math.round(previstos), hechos: Math.round(hechos * 10) / 10 };
 }
 
+// Los tres círculos de arriba: sesiones de la semana, días de racha y días al 10K.
+// Al tocarlos te llevan a Progreso.
 function pintarMarcadores(semana) {
   const dias = diasParaCarrera();
-  let sesiones = '–', textoRacha = '–', km = '–';
+  let sesiones = '–', propSes = 0, textoRacha = '–', propRacha = 0;
   if (datosRobot) {
     const s = semana || buscarDia(datosRobot.plan, fechaISO(new Date())).semana;
     const c = cuentaSemana(s, datosRobot.diario);
     sesiones = c.hechas + '/' + c.total;
-    textoRacha = racha(datosRobot.plan, datosRobot.diario);
-    const k = kmSemana(s, datosRobot.diario);
-    km = String(k.hechos).replace('.', ',') + '/' + k.previstos;
+    propSes = c.total ? c.hechas / c.total : 0;
+    const r = racha(datosRobot.plan, datosRobot.diario);
+    textoRacha = r;
+    propRacha = Math.min(1, r / 14);
   }
-  const fecha = datosRobot ? new Date(datosRobot.perfil.carrera.fecha + 'T12:00:00') : FECHA_CARRERA;
-  const nombreCarrera = (datosRobot ? datosRobot.perfil.carrera.distancia : '10K') + ' del ' +
-    fecha.toLocaleDateString('es-ES', { day: 'numeric', month: 'long' });
-  $('hoy-dorsal').innerHTML =
-    '<div class="dorsal" role="button" tabindex="0" onclick="irA(\'progreso\')" aria-label="Faltan ' + dias + ' días para tu ' + nombreCarrera + '. Toca para ver tu progreso">' +
-      '<div class="dorsal-damero"></div>' +
-      '<span class="imperdible a"></span><span class="imperdible b"></span><span class="imperdible c"></span><span class="imperdible d"></span>' +
-      '<div class="dorsal-carrera">' + escapar(nombreCarrera) + '</div>' +
-      '<div class="dorsal-numero">' + dias + '</div>' +
-      '<div class="dorsal-que">' + (dias === 1 ? 'día para la salida' : 'días para la salida') + '</div>' +
-      '<div class="dorsal-pie">' +
-        '<div class="dorsal-dato"><b>' + sesiones + '</b><span>sesiones esta semana</span></div>' +
-        '<div class="dorsal-dato"><b>' + km + '</b><span>km esta semana</span></div>' +
-        '<div class="dorsal-dato"><b>' + textoRacha + '</b><span>días de racha</span></div>' +
-      '</div>' +
-    '</div>';
+  $('marcadores').setAttribute('aria-label', 'Sesiones de la semana: ' + sesiones + '. Días de racha: ' + textoRacha +
+    '. Faltan ' + dias + ' días para el 10K. Toca para ver tu progreso');
+  $('marcadores').innerHTML =
+    '<div class="marcador">' + anillo(sesiones, propSes, 'var(--acento)') + '<div class="etiqueta">Sesiones semana</div></div>' +
+    '<div class="marcador">' + anillo(textoRacha, propRacha, 'var(--menta)') + '<div class="etiqueta">Días de racha</div></div>' +
+    '<div class="marcador">' + anillo(dias, 1 - dias / 112, 'var(--azul)') + '<div class="etiqueta">Días al 10K</div></div>';
 }
 
 // ------------------------------------------------------------
@@ -242,9 +235,50 @@ function pintarDietaHoy() {
     '<div class="dieta-kcal">' + escapar(d ? d.kcal : entrada.kcal) + '<small>kcal</small></div></div>' +
     (d ? htmlMacros(d) : '') +
     (d && d.ajustada && entrada && entrada.kcal ? '<div class="nota">Ajustada a tu día: el plan decía ' + escapar(entrada.kcal) + ' kcal.</div>' : '') +
-    (d && d.fijos && d.fijos.length ? '<div class="nota">Ya cuenta con ' + d.fijos.map(escapar).join(' y ') + '.</div>' : '') +
-    '<button class="secundario" onclick="tostada(\'El menú del día llega con «Mi cocina»: lo hará Claude con tus macros.\')">Crear menú del día</button>' +
     '</div>';
+}
+
+// ------------------------------------------------------------
+// TU CARRERA, AL RELOJ (por intervals.icu)
+// El robot manda solo las carreras de los próximos 7 días. Si ya está
+// en tu reloj, sale «En tu reloj»; si no (por ejemplo, porque acaba de
+// cambiar), el botón «Enviar a Garmin» se la pide al robot al momento.
+// ------------------------------------------------------------
+const ICONO_RELOJ = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="3"/><path d="M9 6 10 2h4l1 4M9 18l1 4h4l1-4M12 9.5V12l1.5 1.5"/></svg>';
+
+function htmlReloj(s, iso) {
+  if (s.clave !== 'carrera' || s.cuenta === false || !datosRobot) return '';
+  const limite = new Date(); limite.setDate(limite.getDate() + 6);
+  if (iso < fechaISO(new Date()) || iso > fechaISO(limite)) return '';
+  const r = datosRobot.reloj && datosRobot.reloj.entrenos && datosRobot.reloj.entrenos[iso];
+  if (r && r.detalle === s.detalle) return '<div class="chip-reloj">' + ICONO_RELOJ + 'En tu reloj</div>';
+  return '<button class="boton-reloj" data-reloj="' + iso + '">' + ICONO_RELOJ + '<span>Enviar a Garmin</span></button>';
+}
+
+function activarBotonesReloj(contenedor) {
+  contenedor.querySelectorAll('[data-reloj]').forEach((b) => b.addEventListener('click', () => enviarAlReloj(b)));
+}
+
+async function enviarAlReloj(boton) {
+  if (MODO_PRUEBA) {
+    tostada('En tu app de verdad, ahora el robot mandaría este entreno a tu reloj.');
+    return;
+  }
+  const iso = boton.dataset.reloj;
+  document.querySelectorAll('[data-reloj]').forEach((b) => { b.disabled = true; });
+  boton.querySelector('span').textContent = 'Mandándolo a tu reloj…';
+  boton.classList.add('girando');
+  try {
+    const bien = await lanzarTarea(TAREA_RELOJ, () => {});
+    await recargarRobot();
+    if ($('velo-dia') && $('velo-dia').classList.contains('visible')) abrirDia(iso);
+    const r = datosRobot && datosRobot.reloj && datosRobot.reloj.entrenos && datosRobot.reloj.entrenos[iso];
+    if (bien && r) tostada('Ya está en intervals.icu. Abre Garmin Connect y desliza hacia abajo para que llegue al reloj.');
+    else alert('El robot no ha podido mandarlo. Prueba otra vez en un rato.');
+  } catch (e) {
+    alert('No se ha podido mandar: ' + e.message);
+    pintarDia();
+  }
 }
 
 function filaLinea(hora, color, contenido, extraClase) {
@@ -265,19 +299,14 @@ function filaSesion(s, iso) {
     pie = '<div class="chip-estado' + (exacto ? '' : ' distinto') + '">' + escapar(texto) + '</div>' +
       '<div class="dato-reloj">' + escapar(lineaReloj(entrada.garmin)) + '</div>' +
       (entrada.notas || []).map((n) => '<div class="motivo-sesion">' + escapar(n) + '</div>').join('');
-    if (est === 'hecho' && iso === fechaISO(new Date())) {
-      // El reloj no sabe cómo te sentiste: eso lo dices tú
-      pie += '<div class="nota" style="margin-top:8px">¿Cómo te sentiste?</div><div class="botones-sesion dos" style="margin-top:6px">' +
-        '<button class="secundario" data-sesion="' + s.clave + '" data-estado="me-costo">Me costó</button>' +
-        '<button class="secundario molestia" data-sesion="' + s.clave + '" data-estado="molestia">Molestia</button></div>';
-    }
   } else if (est) {
     const motivo = entrada.motivo && MOTIVOS_FALLO[entrada.motivo] ? ' · ' + MOTIVOS_FALLO[entrada.motivo].texto : '';
     const clase = est === 'fallo' || est === 'molestia' ? ' fallo' : (est === 'posponer' ? ' pospuesta' : '');
     pie = '<div class="chip-estado' + clase + '">' + escapar(ESTADOS[est] + motivo) + '</div>';
   } else if (!noEntra) {
-    // Tres botones: Hecho, Fallo (te pregunta por qué) y Pospuesto (el robot le busca hueco)
-    pie = '<div class="botones-sesion">' +
+    // La carrera, a tu reloj; y tres botones: Hecho, Fallo (te pregunta por qué)
+    // y Pospuesto (el robot le busca hueco)
+    pie = htmlReloj(s, iso) + '<div class="botones-sesion">' +
       '<button data-sesion="' + s.clave + '" data-estado="hecho">Hecho</button>' +
       '<button class="secundario fallo" data-sesion="' + s.clave + '" data-estado="fallo" data-nombre="' + escapar(s.nombre + ' · ' + s.detalle) + '">Fallo</button>' +
       '<button class="secundario" data-sesion="' + s.clave + '" data-estado="posponer">Pospuesto</button>' +
@@ -391,6 +420,7 @@ function pintarDia() {
 
   caja.querySelectorAll('[data-estado]').forEach((b) => b.addEventListener('click', () =>
     (b.dataset.estado === 'fallo' ? preguntarFallo(b.dataset.sesion, b.dataset.nombre) : apuntar(b.dataset.sesion, b.dataset.estado))));
+  activarBotonesReloj(caja);
   pintarMarcadores(semana);
 }
 
@@ -453,7 +483,7 @@ const FASES = [
   { clave: 'terminando', texto: 'Guardándolo todo', avance: 90 }
 ];
 
-function pintarProgreso(fase) {
+function pintarAvance(fase) {
   const orden = ['despertando', 'garmin', 'calendarios', 'terminando', 'listo'];
   const actual = orden.indexOf(fase);
   const avance = fase === 'listo' ? 100 : FASES[Math.max(actual, 0)].avance;
@@ -505,10 +535,10 @@ async function actualizarAhora() {
   boton.disabled = true;
   boton.classList.add('girando');
   $('texto-actualizar').textContent = 'Actualizando';
-  pintarProgreso('despertando');
+  pintarAvance('despertando');
   const antes = (datosRobot && datosRobot.diario) || [];
   try {
-    const bien = await lanzarActualizacion(pintarProgreso);
+    const bien = await lanzarActualizacion(pintarAvance);
     await recargarRobot();
     if (bien) {
       libreta.escribir('ultimaActualizacion', new Date().toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' }));
