@@ -5,9 +5,16 @@
 //  La app enseña la ventana de novedades una sola vez por versión.
 // =============================================================
 
-const VERSION = '2.0.1';
+const VERSION = '2.0.2';
 
 const NOVEDADES = [
+  {
+    version: '2.0.2',
+    fecha: '14 de diciembre de 2026',
+    cambios: [
+      { icono: 'novedades', titulo: 'Actualizar sin cerrar la app', texto: 'Cuando haya una versión nueva, arriba saldrá «Hay una versión nueva de Impulso». Pulsa «Actualizar» y listo: ya no hace falta cerrar la app.' }
+    ]
+  },
   {
     version: '2.0.1',
     fecha: '14 de diciembre de 2026',
