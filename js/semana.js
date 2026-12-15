@@ -135,7 +135,7 @@ function pintarNavegacion(pos, posHoy, total, hoy) {
   } else {
     // Nada que pulsar: en medio, la fase y los km de la semana
     const s = todasLasSemanas()[pos];
-    centro.textContent = s.fase + ' · ' + (/[a-z]/i.test(s.km) ? s.km : s.km + ' km');
+    centro.textContent = s.fase + (s.km ? ' · ' + (/[a-z]/i.test(s.km) ? s.km : s.km + ' km') : '');
     centro.className = 'semana-pastilla etiqueta';
     centro.onclick = null;
   }
@@ -143,11 +143,11 @@ function pintarNavegacion(pos, posHoy, total, hoy) {
 
 // Una semana que aún no tiene días: lo que toca, en una tarjeta
 function htmlSemanaSinDias(s) {
-  const km = /[a-z]/i.test(s.km) ? s.km : s.km + ' km';
+  const km = !s.km ? '' : (/[a-z]/i.test(s.km) ? s.km : s.km + ' km');
   const fila = (que, texto) => texto
     ? '<div class="sin-dias-fila"><span class="sin-dias-que">' + que + '</span><span>' + escapar(texto) + '</span></div>' : '';
   return '<div class="tarjeta sin-dias">' +
-    '<p><b style="color:var(--texto)">' + escapar(s.fase) + ' · ' + escapar(km) + '</b></p>' +
+    '<p><b style="color:var(--texto)">' + escapar(s.fase) + (km ? ' · ' + escapar(km) : '') + '</b></p>' +
     fila('Rodaje suave', s.suave) + fila('Calidad', s.calidad) + fila('Tirada larga', s.larga) + fila('Gimnasio', s.gimnasio) +
     '<p class="nota">Los días exactos los colocaremos con tu calendario de febrero.</p>' +
     '</div>';
@@ -173,7 +173,8 @@ function pintarSemana() {
   const semana = semanas[pos];
 
   $('semana-titulo').textContent = nombreDeSemana(pos, posHoy, semana.semana);
-  $('semana-chip').textContent = 'Semana ' + semana.semana + ' de ' + semanas.length;
+  const totalSemanas = semanas.filter((s) => s.semana >= 1).length;   // la de arranque (0) no cuenta
+  $('semana-chip').textContent = semana.semana === 0 ? 'Semana de arranque' : 'Semana ' + semana.semana + ' de ' + totalSemanas;
   $('semana-chip').classList.remove('oculto');
   pintarNavegacion(pos, posHoy, semanas.length, hoy);
 
@@ -217,7 +218,7 @@ function pintarSemana() {
       '</div>';
   }).join('') +
   (semana.notas && semana.notas.length
-    ? '<div class="tarjeta" style="margin-top: 4px"><p><b style="color:var(--texto)">' + escapar(semana.fase) + ' · ' + escapar(semana.km) + '</b></p><p>' + escapar(semana.notas[0]) + '</p></div>'
+    ? '<div class="tarjeta" style="margin-top: 4px"><p><b style="color:var(--texto)">' + escapar(semana.fase) + (semana.km ? ' · ' + escapar(semana.km) : '') + '</b></p><p>' + escapar(semana.notas[0]) + '</p></div>'
     : '');
   // Al tocar un día, se abre entero
   caja.querySelectorAll('[data-fecha]').forEach((el) => el.addEventListener('click', () => abrirDia(el.dataset.fecha)));

@@ -45,7 +45,8 @@ const PANTALLAS_ENCUESTA = [
       { clave: 'molestias_texto', tipo: 'texto', marcador: '¿Dónde y desde cuándo?', si: (r) => r.molestias === 'si' }] },
   { id: 'tiempo', titulo: '¿Cuánto tiempo tienes?',
     ayuda: 'Tus turnos y lo que tengas apuntado lo mira el robot en tu calendario: si un día no puedes, te mueve el entreno.',
-    campos: [{ clave: 'dias_semana', tipo: 'una', etiqueta: '¿Cuántos días a la semana quieres entrenar?', opciones: [['2', '2'], ['3', '3'], ['4', '4'], ['5', '5']] },
+    campos: [{ clave: 'empezar', tipo: 'una', etiqueta: '¿Cuándo quieres empezar?', opciones: [['manana', 'Mañana mismo'], ['lunes', 'El lunes que viene']] },
+      { clave: 'dias_semana', tipo: 'una', etiqueta: '¿Cuántos días a la semana quieres entrenar?', opciones: [['2', '2'], ['3', '3'], ['4', '4'], ['5', '5']] },
       { clave: 'dias_preferidos', tipo: 'dias', etiqueta: '¿Qué días te vienen mejor?', opcional: true },
       { clave: 'momento', tipo: 'una', etiqueta: '¿A qué hora sueles poder?', opciones: [
         ['manana', 'Por la mañana'], ['mediodia', 'A mediodía'], ['tarde', 'Por la tarde'], ['noche', 'Por la noche'], ['depende', 'Depende del día']] }] },
@@ -182,7 +183,7 @@ function respuestasLimpias() {
     nivel: r.nivel, salidas_semana: r.salidas, lo_mas_largo: r.lo_mas_largo, marca: r.marca,
     historia: (r.ultima_temporada || r.historia) ? { ultima_temporada: r.ultima_temporada, texto: r.historia } : null,
     molestias: r.molestias === 'si' ? (r.molestias_texto || 'sí') : 'no',
-    dias_semana: r.dias_semana, dias_preferidos: r.dias_preferidos || [], momento: r.momento,
+    empezar: r.empezar, dias_semana: r.dias_semana, dias_preferidos: r.dias_preferidos || [], momento: r.momento,
     otros_deportes: r.otros_deportes || [], reloj: r.reloj,
     dieta: r.dieta_quiere === 'si' ? { quiere: true, edad: r.edad, peso: r.peso, altura: r.altura, meta: r.meta_dieta,
                                       tener_en_cuenta: r.dieta_tener_en_cuenta, no_como: r.no_como } : { quiere: false },
@@ -202,6 +203,7 @@ function pintarResumenEncuesta() {
     ['Objetivo', r.objetivo === 'otro' ? r.objetivo_texto : nombreDe('objetivo', r.objetivo)],
     ['Fecha', r.carrera ? new Date(r.carrera.fecha + 'T12:00:00').toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' }) + ' · ' + nombreDe('carrera_distancia', r.carrera.distancia) : 'Sin fecha'],
     ['Ahora', nombreDe('nivel', r.nivel)],
+    ['Empiezas', r.empezar === 'manana' ? 'Mañana mismo' : 'El lunes que viene'],
     ['Entrenar', r.dias_semana + ' días a la semana, ' + nombreDe('momento', r.momento).toLowerCase()],
     ['Dieta', r.dieta.quiere ? 'Sí' : 'No']
   ];
