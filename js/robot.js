@@ -5,10 +5,11 @@
 //  va escrita en el código: la app es pública y cualquiera la vería.
 // =============================================================
 
-// El robot (sus tareas) vive en entrenador-cerebro. Tus datos, en «tu caja»: la misma,
-// o una caja privada solo tuya (así tu llave no abre los datos de nadie más).
+// El robot vive en entrenador-cerebro. Tus datos, en «tu caja»: la misma, o una caja
+// privada solo tuya. Las tareas (Actualizar, Enviar a Garmin, Crear plan, Mi cocina) se
+// piden SIEMPRE a tu caja: en una caja propia hay unas tareas «mensajeras» con el mismo
+// nombre que se las pasan al robot. Así tu llave solo abre tu caja y nada más.
 const ROBOT = 'miguelbq90/entrenador-cerebro';
-const API_ROBOT = 'https://api.github.com/repos/' + ROBOT;
 function cajaRobot() { return libreta.leer('cajaRobot') || ROBOT; }
 function apiCaja() { return 'https://api.github.com/repos/' + cajaRobot(); }
 
@@ -46,9 +47,8 @@ async function pedirA(base, ruta, opciones = {}) {
   if (!respuesta.ok) throw fallo('GitHub respondió con un error (' + respuesta.status + ').');
   return respuesta.json();
 }
-// En tu caja (tus datos) o en la del robot (sus tareas)
+// Todo se pide a tu caja: tus datos y tus tareas
 function pedir(ruta, opciones) { return pedirA(apiCaja(), ruta, opciones); }
-function pedirRobot(ruta, opciones) { return pedirA(API_ROBOT, ruta, opciones); }
 
 // Lee un archivo JSON de la caja. Devuelve { datos, sha } (sha = su "huella", hace falta para guardarlo)
 async function leerArchivo(ruta) {
@@ -161,7 +161,7 @@ const TAREA_PLAN = '/actions/workflows/crear-plan.yml';
 const TAREA_COCINA = '/actions/workflows/cocina.yml';
 
 async function ultimaEjecucion(tarea) {
-  const r = await fetch(API_ROBOT + tarea + '/runs?event=workflow_dispatch&per_page=1', {
+  const r = await fetch(apiCaja() + tarea + '/runs?event=workflow_dispatch&per_page=1', {
     headers: { Authorization: 'Bearer ' + llaveRobot(), Accept: 'application/vnd.github+json' }, cache: 'no-store'
   });
   if (r.status === 401) throw new Error('La llave no es válida o ha caducado. Crea otra y pégala en Ajustes.');
@@ -181,7 +181,7 @@ async function lanzarActualizacion(alAvanzar) {
 // «entradas»: lo que necesita la tarea (p. ej. tu carpeta y los días de Mi cocina).
 async function lanzarTarea(tarea, alAvanzar, conFases, entradas, minutos) {
   const antes = await ultimaEjecucion(tarea);
-  const r = await fetch(API_ROBOT + tarea + '/dispatches', {
+  const r = await fetch(apiCaja() + tarea + '/dispatches', {
     method: 'POST',
     headers: { Authorization: 'Bearer ' + llaveRobot(), Accept: 'application/vnd.github+json' },
     body: JSON.stringify(entradas ? { ref: 'main', inputs: entradas } : { ref: 'main' }),
@@ -206,7 +206,7 @@ async function lanzarTarea(tarea, alAvanzar, conFases, entradas, minutos) {
 // ¿Por qué paso va? Garmin → calendarios → terminando
 async function faseDe(idEjecucion) {
   try {
-    const datos = await pedirRobot('/actions/runs/' + idEjecucion + '/jobs');
+    const datos = await pedir('/actions/runs/' + idEjecucion + '/jobs');
     const pasos = ((datos.jobs || [])[0] || {}).steps || [];
     const paso = (nombre) => pasos.find((p) => p.name === nombre) || {};
     if (paso('Apuntar tu Garmin en el diario').status !== 'completed') return 'garmin';
