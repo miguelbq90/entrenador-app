@@ -33,8 +33,25 @@ function escapar(t) {
 
 function diasParaCarrera() {
   const hoy = new Date(); hoy.setHours(0, 0, 0, 0);
-  const meta = datosRobot ? new Date(datosRobot.perfil.carrera.fecha + 'T00:00:00') : FECHA_CARRERA;
+  const carrera = datosRobot && datosRobot.perfil.carrera;
+  const meta = carrera && carrera.fecha ? new Date(carrera.fecha + 'T00:00:00') : FECHA_CARRERA;
   return Math.max(0, Math.round((meta - hoy) / 86400000));
+}
+
+// El tercer círculo: días a tu carrera (si tienes una con fecha) o la semana del plan en la que vas
+function tercerMarcador() {
+  const p = datosRobot && datosRobot.perfil;
+  if (!datosRobot || (p.carrera && p.carrera.fecha)) {
+    const dias = diasParaCarrera();
+    const distancia = (p && p.carrera && p.carrera.distancia) || '10K';
+    const inicio = datosRobot && datosRobot.plan.inicio ? new Date(datosRobot.plan.inicio + 'T00:00:00') : null;
+    const total = inicio ? Math.max(1, Math.round((new Date(p.carrera.fecha + 'T00:00:00') - inicio) / 86400000)) : 112;
+    return { valor: dias, prop: 1 - dias / total, etiqueta: 'Días al ' + distancia, frase: 'Faltan ' + dias + ' días para el ' + distancia };
+  }
+  const plan = datosRobot.plan;
+  const { semana } = buscarDia(plan, fechaISO(new Date()));
+  const n = semana ? semana.semana : 0, total = plan.semanas.length + (plan.semanas_sin_fecha || []).length;
+  return { valor: n + '/' + total, prop: total ? n / total : 0, etiqueta: 'Semana del plan', frase: 'Vas por la semana ' + n + ' de ' + total };
 }
 
 function saludo() {
@@ -189,7 +206,7 @@ function kmSemana(semana, diario) {
 // Los tres círculos de arriba: sesiones de la semana, días de racha y días al 10K.
 // Al tocarlos te llevan a Progreso.
 function pintarMarcadores(semana) {
-  const dias = diasParaCarrera();
+  const tercero = tercerMarcador();
   let sesiones = '–', propSes = 0, textoRacha = '–', propRacha = 0;
   if (datosRobot) {
     const s = semana || buscarDia(datosRobot.plan, fechaISO(new Date())).semana;
@@ -201,11 +218,11 @@ function pintarMarcadores(semana) {
     propRacha = Math.min(1, r / 14);
   }
   $('marcadores').setAttribute('aria-label', 'Sesiones de la semana: ' + sesiones + '. Días de racha: ' + textoRacha +
-    '. Faltan ' + dias + ' días para el 10K. Toca para ver tu progreso');
+    '. ' + tercero.frase + '. Toca para ver tu progreso');
   $('marcadores').innerHTML =
     '<div class="marcador">' + anillo(sesiones, propSes, 'var(--acento)') + '<div class="etiqueta">Sesiones semana</div></div>' +
     '<div class="marcador">' + anillo(textoRacha, propRacha, 'var(--menta)') + '<div class="etiqueta">Días de racha</div></div>' +
-    '<div class="marcador">' + anillo(dias, 1 - dias / 112, 'var(--azul)') + '<div class="etiqueta">Días al 10K</div></div>';
+    '<div class="marcador">' + anillo(tercero.valor, tercero.prop, 'var(--azul)') + '<div class="etiqueta">' + escapar(tercero.etiqueta) + '</div></div>';
 }
 
 // ------------------------------------------------------------
@@ -244,10 +261,12 @@ function htmlMenu(iso, cuando) {
     return '<div class="dieta-menu vacio"><div class="nota">Aún no has creado el menú de ' + (cuando || 'este día') + '.</div>' + botonMenu(iso) + '</div>';
   }
   return '<div class="dieta-menu">' + menu.comidas.map((c) =>
-    '<div class="comida"><div class="momento">' + escapar(c.momento || '') + '</div>' +
+    '<div class="comida"><div class="momento">' + escapar(c.momento || '') + (c.kcal ? '<span class="kcal"> · ' + escapar(c.kcal) + ' kcal</span>' : '') + '</div>' +
     '<div class="plato">' + escapar(c.plato || '') + '</div>' +
-    (c.kcal ? '<div class="kcal">' + escapar(c.kcal) + ' kcal</div>' : '') + '</div>'
-  ).join('') + '</div>';
+    (c.preparacion ? '<div class="preparacion">' + escapar(c.preparacion) + '</div>' : '') + '</div>'
+  ).join('') +
+  (iso >= fechaISO(new Date()) && robotPiensa() ? '<button class="enlace otro-menu" data-menu="' + iso + '">¿No te apetece? Hacer otro menú</button>' : '') +
+  '</div>';
 }
 
 const FLECHA_ABRIR = '<svg class="flecha-abrir" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
@@ -268,6 +287,7 @@ function pintarDietaHoy() {
     '<div class="dieta-desplegada">' + htmlMenu(iso, 'hoy') + '</div>' +
     '</div>';
   const tarjeta = caja.firstElementChild;
+  activarBotonesMenu(tarjeta);
   const alternar = () => {
     const ahora = !tarjeta.classList.contains('abierta');
     tarjeta.classList.toggle('abierta', ahora);
@@ -291,6 +311,7 @@ const ICONO_RELOJ = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none"
 
 function htmlReloj(s, iso) {
   if (s.clave !== 'carrera' || s.cuenta === false || !datosRobot) return '';
+  if (!datosRobot.perfil.intervals) return '';   // sin intervals.icu en tu perfil, nada va a tu reloj
   const limite = new Date(); limite.setDate(limite.getDate() + 6);
   if (iso < fechaISO(new Date())) return '';
   if (iso > fechaISO(limite)) {
@@ -512,6 +533,7 @@ function pintarHoy() {
   pintarDia();
   pintarPropuestas();
   pintarDietaHoy();
+  pintarBotonAmigos();
 }
 
 // ------------------------------------------------------------
@@ -598,13 +620,16 @@ async function actualizarAhora() {
 
 async function recargarRobot() {
   if (!conectado()) { datosRobot = null; pintarHoy(); return; }
-  pintarDia();
+  if (!datosRobot || datosRobot.plan) pintarDia();
   try {
     datosRobot = await cargarDatosUsuario();
   } catch (e) {
     $('hoy-dia').innerHTML = '<div class="tarjeta"><p style="color:var(--aviso)">' + escapar(e.message) + '</p></div>';
     return;
   }
+  // Aún sin plan: la bienvenida con la encuesta (o cómo va tu plan)
+  if (!datosRobot.plan) { mostrarBienvenida(); return; }
+  if ($('pantalla-bienvenida').classList.contains('activa') || document.querySelector('.barra').classList.contains('oculto')) salirDeBienvenida();
   pintarHoy();
   pintarSemana();
   if ($('pantalla-progreso').classList.contains('activa')) pintarProgreso();

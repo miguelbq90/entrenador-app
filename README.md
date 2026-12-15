@@ -15,8 +15,11 @@ Dirección: https://miguelbq90.github.io/entrenador-app/
 | `js/robot.js` | La conexión con la caja privada del robot: leer la libreta y apuntar en el diario. La llave nunca va en el código: la pega cada persona en Ajustes. |
 | `js/hoy.js` | La pantalla Hoy: los tres círculos, tu día como línea de tiempo, los botones Hecho/Fallo/Pospuesto, «Enviar a Garmin» / «En tu reloj» (lee `usuarios/<tú>/reloj.json`) y lo que comes hoy. |
 | `js/carga.js` | La pantalla de carga: el logo da un empujón y un destello mientras la app lee al robot. |
-| `js/progreso.js` | La pantalla Progreso: camino al 10K, cifras, km por semana, ritmos, marcas y tus entrenos. |
+| `js/progreso.js` | La pantalla Progreso: camino a tu carrera (o al final del plan), cifras, km por semana, ritmos, marcas y tus entrenos. |
 | `js/miplan.js` | La pantalla Mi plan: objetivo, ritmos, fases, dieta de cada tipo de día, horarios y reglas. |
+| `js/bienvenida.js` | Quien entra por primera vez (sin plan): portada, encuesta de 12 preguntas y espera mientras el robot crea el plan (tarea «Crear plan»). |
+| `js/amigos.js` | La pantalla Amigos: los entrenos que otros comparten contigo (los copia el robot a tu caja, `amigos.json`). |
+| `js/cocina.js` | Mi cocina: menús por día con tus macros (tarea «Mi cocina») y la lista de la compra de los días que elijas. |
 | `iconos/` | El logo de Impulso en vectorial (`impulso-icono.svg` con fondo, `impulso-simbolo.svg` sin fondo). Los iconos `icon-*.png` salen de ahí. |
 | `js/semana.js` | La pantalla Semana: los 7 días con el color de cada tipo de día y lo que ya está hecho. |
 | `js/app.js` | La lógica: qué pantalla se ve, cómo se rellena Hoy y qué hace cada botón. |
