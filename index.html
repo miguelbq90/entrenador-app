@@ -13,13 +13,13 @@
   <meta name="color-scheme" content="dark light">
   <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0E1116">
   <meta name="theme-color" media="(prefers-color-scheme: light)" content="#F5F6F8">
-  <link rel="apple-touch-icon" href="icon-180.png?v=2.1.0">
+  <link rel="apple-touch-icon" href="icon-180.png?v=2.2.0">
 
   <!-- Letra: Big Shoulders (la de los dorsales y los marcadores) e Instrument Sans para leer -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;700;800;900&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/estilos.css?v=2.1.0">
+  <link rel="stylesheet" href="css/estilos.css?v=2.2.0">
 </head>
 <body>
 
@@ -172,9 +172,6 @@
         <span class="marca-nombre">Impulso</span>
       </div>
       <div class="botones-cabecera">
-      <button class="boton-redondo oculto" id="boton-amigos" aria-label="Amigos" onclick="irA('amigos')">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.6"/><path d="M16.5 14.6c2.6.2 4.4 1.8 5 4.4"/></svg>
-      </button>
       <button class="boton-redondo" aria-label="Ajustes" onclick="irA('ajustes')">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>
       </button>
@@ -267,9 +264,6 @@
         <div class="antetitulo">Lo que comparten contigo</div>
         <h1>Amigos</h1>
       </div>
-      <button class="boton-redondo" aria-label="Volver a Hoy" onclick="irA('hoy')">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
-      </button>
     </div>
     <div id="amigos-contenido"></div>
   </section>
@@ -353,6 +347,11 @@
       <button class="secundario" id="boton-compartir"></button>
     </div>
 
+    <div class="tarjeta grupo-ajustes oculto" id="tarjeta-gasto">
+      <h3>Gasto de Claude</h3>
+      <div id="gasto-contenido"></div>
+    </div>
+
     <div class="tarjeta grupo-ajustes" id="tarjeta-sugerencias">
       <h3>Sugerencias</h3>
       <label for="campo-sugerencia">¿Algo que no se entiende, que falla o que te gustaría? Cuéntalo aquí y llegará a quien hace la app.</label>
@@ -385,6 +384,8 @@
       <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l5-5 4 3 8-8"/><path d="M15 7h5v5"/></svg>Progreso</button>
     <button data-ir="plan">
       <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/></svg>Mi plan</button>
+    <button data-ir="amigos">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.6"/><path d="M16.5 14.6c2.6.2 4.4 1.8 5 4.4"/></svg>Amigos</button>
   </nav>
 
   <!-- ================= VENTANA DE NOVEDADES ================= -->
@@ -452,19 +453,20 @@
   </div>
 
   <!-- Las piezas de la app, en este orden -->
-  <script src="js/version.js?v=2.1.0"></script>
-  <script src="js/avisos.js?v=2.1.0"></script>
-  <script src="js/robot.js?v=2.1.0"></script>
-  <script src="js/hoy.js?v=2.1.0"></script>
-  <script src="js/semana.js?v=2.1.0"></script>
-  <script src="js/recolocar.js?v=2.1.0"></script>
-  <script src="js/progreso.js?v=2.1.0"></script>
-  <script src="js/miplan.js?v=2.1.0"></script>
-  <script src="js/bienvenida.js?v=2.1.0"></script>
-  <script src="js/amigos.js?v=2.1.0"></script>
-  <script src="js/cocina.js?v=2.1.0"></script>
-  <script src="js/carga.js?v=2.1.0"></script>
-  <script src="js/app.js?v=2.1.0"></script>
-  <script src="js/aviso.js?v=2.1.0"></script>
+  <script src="js/version.js?v=2.2.0"></script>
+  <script src="js/avisos.js?v=2.2.0"></script>
+  <script src="js/robot.js?v=2.2.0"></script>
+  <script src="js/hoy.js?v=2.2.0"></script>
+  <script src="js/semana.js?v=2.2.0"></script>
+  <script src="js/recolocar.js?v=2.2.0"></script>
+  <script src="js/progreso.js?v=2.2.0"></script>
+  <script src="js/miplan.js?v=2.2.0"></script>
+  <script src="js/bienvenida.js?v=2.2.0"></script>
+  <script src="js/amigos.js?v=2.2.0"></script>
+  <script src="js/cocina.js?v=2.2.0"></script>
+  <script src="js/gasto.js?v=2.2.0"></script>
+  <script src="js/carga.js?v=2.2.0"></script>
+  <script src="js/app.js?v=2.2.0"></script>
+  <script src="js/aviso.js?v=2.2.0"></script>
 </body>
 </html>

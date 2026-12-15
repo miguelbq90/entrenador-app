@@ -255,14 +255,26 @@ function menuDelDia(iso) {
 }
 
 // Las comidas del menú; si aún no hay menú, lo dice y deja el botón para crearlo
+// Lo que lleva cada plato y cuánto («Pechuga de pollo … 150 g»): no es lo mismo
+// una boloñesa con 100 g de carne que con 1 kg
+function htmlIngredientes(lista) {
+  if (!Array.isArray(lista) || !lista.length) return '';
+  return '<ul class="ingredientes">' + lista.map((i) => {
+    const nombre = String(i.nombre || '');
+    return '<li><span>' + escapar(nombre.charAt(0).toUpperCase() + nombre.slice(1)) + '</span>' +
+      '<b>' + escapar(cantidadBonita(i)) + '</b></li>';
+  }).join('') + '</ul>';
+}
+
 function htmlMenu(iso, cuando) {
   const menu = menuDelDia(iso);
   if (!menu) {
     return '<div class="dieta-menu vacio"><div class="nota">Aún no has creado el menú de ' + (cuando || 'este día') + '.</div>' + botonMenu(iso) + '</div>';
   }
-  return '<div class="dieta-menu">' + menu.comidas.map((c) =>
+  return '<div class="dieta-menu"><div class="nota menu-para">Cantidades para 1 persona, en crudo.</div>' + menu.comidas.map((c) =>
     '<div class="comida"><div class="momento">' + escapar(c.momento || '') + (c.kcal ? '<span class="kcal"> · ' + escapar(c.kcal) + ' kcal</span>' : '') + '</div>' +
     '<div class="plato">' + escapar(c.plato || '') + '</div>' +
+    htmlIngredientes(c.ingredientes) +
     (c.preparacion ? '<div class="preparacion">' + escapar(c.preparacion) + '</div>' : '') + '</div>'
   ).join('') +
   (iso >= fechaISO(new Date()) && robotPiensa() ? '<button class="enlace otro-menu" data-menu="' + iso + '">¿No te apetece? Hacer otro menú</button>' : '') +
@@ -543,7 +555,6 @@ function pintarHoy() {
   pintarDia();
   pintarPropuestas();
   pintarDietaHoy();
-  pintarBotonAmigos();
 }
 
 // ------------------------------------------------------------

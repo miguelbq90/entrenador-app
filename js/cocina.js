@@ -121,11 +121,14 @@ function listaDeLaCompra(fechas) {
 }
 
 function cantidadBonita(i) {
-  let n = i.cantidad;
+  let n = Number(i.cantidad) || 0;
   if (i.unidad === 'g' && n >= 1000) return String(Math.round(n / 100) / 10).replace('.', ',') + ' kg';
   if (i.unidad === 'ml' && n >= 1000) return String(Math.round(n / 100) / 10).replace('.', ',') + ' l';
   n = Math.round(n * 10) / 10;
-  return String(n).replace('.', ',') + (i.unidad ? ' ' + i.unidad : '');
+  const numero = String(n).replace('.', ',');
+  if (i.unidad === 'ud') return numero + (n === 1 ? ' unidad' : ' unidades');
+  if (i.unidad === 'cda') return numero + (n === 1 ? ' cucharada' : ' cucharadas');
+  return numero + (i.unidad ? ' ' + i.unidad : '');
 }
 
 function pintarCompra() {

@@ -91,6 +91,7 @@ function pintarAjustes() {
   $('campo-usuario').value = usuarioRobot();
   $('campo-caja').value = cajaRobot();
   pintarCompartir();
+  pintarGasto();
   // Desde la bienvenida (aún sin plan) no hay barra de abajo: este botón te devuelve
   $('boton-volver-bienvenida').classList.toggle('oculto', !(datosRobot && !datosRobot.plan));
   $('estado-robot-texto').textContent = conectado() ? 'Conectada a tu robot' : 'Sin conectar';
