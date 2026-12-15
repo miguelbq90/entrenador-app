@@ -245,6 +245,6 @@ function pintarProgreso() {
   $('progreso-antetitulo').textContent = c && c.fecha
     ? 'Camino al ' + (c.distancia || 'objetivo') + ' del ' + new Date(c.fecha + 'T12:00:00').toLocaleDateString('es-ES', { day: 'numeric', month: 'long' })
     : 'Tu progreso';
-  caja.innerHTML = htmlCamino() + htmlCifras() + htmlKmSemanas() + htmlConsejo() + htmlRitmos() + htmlMarcas() + htmlHistorial();
+  caja.innerHTML = htmlCamino() + htmlCifras() + htmlKmSemanas() + htmlConsejo() + htmlRitmos() + htmlPeso() + htmlMarcas() + htmlHistorial();
   caja.querySelectorAll('[data-dia]').forEach((b) => b.addEventListener('click', () => abrirDia(b.dataset.dia)));
 }

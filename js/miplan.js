@@ -86,6 +86,7 @@ function pintarPlan() {
     caja.innerHTML = '<div class="tarjeta tarjeta-vacia"><p>' + (conectado() ? 'Leyendo tu libreta…' : 'Conecta la app con tu robot en Ajustes para ver tu plan.') + '</p></div>';
     return;
   }
-  caja.innerHTML = htmlObjetivo() + htmlFases() + htmlDietas() + htmlHorarios() + htmlReglas() +
+  caja.innerHTML = htmlEntrenador() + htmlObjetivo() + htmlFases() + htmlDietas() + htmlHorarios() + htmlReglas() +
     (planCompleto() ? '<a class="boton secundario" href="' + escapar(planCompleto()) + '" target="_blank" rel="noopener">Abrir el plan completo</a>' : '');
+  activarEntrenador(caja);
 }

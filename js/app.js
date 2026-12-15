@@ -91,6 +91,7 @@ function pintarAjustes() {
   $('campo-usuario').value = usuarioRobot();
   $('campo-caja').value = cajaRobot();
   pintarCompartir();
+  pintarAjusteBascula();
   pintarGasto();
   // Desde la bienvenida (aún sin plan) no hay barra de abajo: este botón te devuelve
   $('boton-volver-bienvenida').classList.toggle('oculto', !(datosRobot && !datosRobot.plan));

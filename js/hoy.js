@@ -554,6 +554,7 @@ function pintarHoy() {
   pintarMarcadores(null);
   pintarDia();
   pintarPropuestas();
+  pintarBascula();
   pintarDietaHoy();
 }
 
