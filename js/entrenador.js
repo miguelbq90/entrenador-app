@@ -270,7 +270,7 @@ async function enviarNota() {
 }
 
 // ------------------------------------------------------------
-// 3. HOY: la báscula de los domingos (y lunes y martes, si se te pasó)
+// 3. HOY: la báscula, solo los domingos
 // ------------------------------------------------------------
 function domingoDeEstaSemana() {
   const d = new Date(); d.setHours(12, 0, 0, 0);
@@ -281,8 +281,7 @@ function domingoDeEstaSemana() {
 
 function tocaBascula() {
   if (!datosRobot || !datosRobot.perfil || !(datosRobot.perfil.bascula && datosRobot.perfil.bascula.dia === 'domingo')) return false;
-  const hoy = new Date().getDay();
-  if (![0, 1, 2].includes(hoy)) return false;   // domingo, o lunes y martes si se te pasó
+  if (new Date().getDay() !== 0) return false;   // solo los domingos
   const domingo = domingoDeEstaSemana();
   if (libreta.leer('bascula-saltada') === domingo) return false;
   const pesos = (datosRobot.medidas && datosRobot.medidas.peso) || [];
