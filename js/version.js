@@ -5,9 +5,19 @@
 //  La app enseña la ventana de novedades una sola vez por versión.
 // =============================================================
 
-const VERSION = '2.1.0';
+const VERSION = '2.2.0';
 
 const NOVEDADES = [
+  {
+    version: '2.2.0',
+    fecha: '15 de diciembre de 2026',
+    cambios: [
+      { icono: 'porque', titulo: 'Menús con cantidades', texto: 'Cada plato dice qué lleva y cuánto: «Pechuga de pollo, 150 g». Son para 1 persona y en crudo, tal cual lo pesas antes de cocinar.' },
+      { icono: 'anillos', titulo: 'Amigos, en la barra de abajo', texto: 'Tiene su propia pestaña. Si aún nadie comparte contigo, te lo dice; y abajo ves lo que compartes tú.' },
+      { icono: 'ajustes', titulo: 'Lo que gasta Claude', texto: 'En Ajustes, el titular de la cuenta ve lo que lleva gastado el robot este mes, lo que le queda, quién lo ha gastado y en qué.' },
+      { icono: 'reloj', titulo: 'El pádel, bien apuntado', texto: 'Tu reloj guarda el pádel con otro nombre y la app lo tomaba por un entreno extra. Ya cuenta como el pádel del plan. Y si el pádel está en tu calendario, ya no te avisa de que choca con él.' }
+    ]
+  },
   {
     version: '2.1.0',
     fecha: '15 de diciembre de 2026',

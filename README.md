@@ -20,6 +20,7 @@ Dirección: https://miguelbq90.github.io/entrenador-app/
 | `js/bienvenida.js` | Quien entra por primera vez (sin plan): portada, encuesta de 12 preguntas y espera mientras el robot crea el plan (tarea «Crear plan»). |
 | `js/amigos.js` | La pantalla Amigos: los entrenos que otros comparten contigo (los copia el robot a tu caja, `amigos.json`). |
 | `js/cocina.js` | Mi cocina: menús por día con tus macros (tarea «Mi cocina») y la lista de la compra de los días que elijas. |
+| `js/gasto.js` | «Gasto de Claude» en Ajustes: lo que lleva gastado el robot en la API (lee `gastos-api.json`; solo existe en la caja del titular). |
 | `iconos/` | El logo de Impulso en vectorial (`impulso-icono.svg` con fondo, `impulso-simbolo.svg` sin fondo). Los iconos `icon-*.png` salen de ahí. |
 | `js/semana.js` | La pantalla Semana: los 7 días con el color de cada tipo de día y lo que ya está hecho. |
 | `js/app.js` | La lógica: qué pantalla se ve, cómo se rellena Hoy y qué hace cada botón. |

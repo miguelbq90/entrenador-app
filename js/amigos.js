@@ -3,8 +3,8 @@
 //  Los entrenos que tus amigos comparten contigo: solo sus carreras
 //  y su gym, con fecha, km, minutos y ritmo (nada de dieta ni de su
 //  calendario). Los copia el robot a TU caja (amigos.json), así tu
-//  llave nunca abre los datos de nadie. El botón de Amigos sale en
-//  Hoy, junto a Ajustes, cuando alguien comparte contigo.
+//  llave nunca abre los datos de nadie. Amigos tiene su pestaña en
+//  la barra de abajo; lo que compartes tú se decide en Ajustes.
 // =============================================================
 
 const ICONO_AMIGOS = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.6"/><path d="M16.5 14.6c2.6.2 4.4 1.8 5 4.4"/></svg>';
@@ -12,13 +12,6 @@ const ICONO_AMIGOS = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none
 function listaAmigos() {
   const a = datosRobot && datosRobot.amigos && datosRobot.amigos.amigos;
   return a ? Object.entries(a).filter(([, v]) => v && v.nombre) : [];
-}
-
-// El botón redondo de Hoy (al lado de Ajustes)
-function pintarBotonAmigos() {
-  const boton = $('boton-amigos');
-  if (!boton) return;
-  boton.classList.toggle('oculto', !listaAmigos().length);
 }
 
 function lineaEntrenoAmigo(a) {
@@ -33,7 +26,10 @@ function pintarAmigos() {
   const caja = $('amigos-contenido');
   const amigos = listaAmigos();
   if (!amigos.length) {
-    caja.innerHTML = '<div class="tarjeta tarjeta-vacia"><p>Aún nadie comparte sus entrenos contigo.</p></div>';
+    caja.innerHTML = '<div class="tarjeta tarjeta-vacia"><p>Aún nadie comparte sus entrenos contigo.</p>' +
+      '<p class="nota">Cuando alguien lo haga, aquí verás sus carreras y su gym: el día, la hora, los km, el tiempo y el ritmo.</p></div>' +
+      htmlLoTuyo();
+    activarLoTuyo(caja);
     return;
   }
   const lunes = new Date(); lunes.setHours(12, 0, 0, 0); lunes.setDate(lunes.getDate() - ((lunes.getDay() + 6) % 7));
@@ -56,7 +52,27 @@ function pintarAmigos() {
         : '<p class="nota">Cuando entrene, lo verás aquí.</p>') +
       '</div>';
   }).join('') +
-  '<p class="nota amigos-pie">Solo ves lo que cada uno ha elegido compartir. Tú decides lo tuyo en Ajustes → Amigos.</p>';
+  htmlLoTuyo() +
+  '<p class="nota amigos-pie">Solo ves lo que cada uno ha elegido compartir.</p>';
+  activarLoTuyo(caja);
+}
+
+// «Lo que compartes tú»: el resumen aquí; el interruptor está en Ajustes → Amigos
+function htmlLoTuyo() {
+  const conf = datosRobot && datosRobot.perfil && datosRobot.perfil.amigos;
+  const amigos = (datosRobot && datosRobot.amigos && datosRobot.amigos.amigos) || {};
+  const con = (conf && conf.comparto_con) || [];
+  const nombres = con.map((c) => (amigos[c] && amigos[c].nombre) || c).join(', ');
+  const texto = con.length
+    ? 'Compartes tus carreras y tu gym con ' + nombres + '. Nada de tu dieta ni de tu calendario.'
+    : 'Ahora no compartes tus entrenos con nadie.';
+  return '<div class="tarjeta lo-tuyo"><h2>Lo que compartes tú</h2><p class="nota">' + escapar(texto) + '</p>' +
+    (conf ? '<button class="secundario" data-ir-ajustes>Cambiarlo en Ajustes</button>' : '') + '</div>';
+}
+
+function activarLoTuyo(caja) {
+  const b = caja.querySelector('[data-ir-ajustes]');
+  if (b) b.addEventListener('click', () => irA('ajustes'));
 }
 
 function diaCortoAmigo(iso) {
