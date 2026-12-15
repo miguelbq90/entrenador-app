@@ -65,8 +65,10 @@ const PANTALLAS_ENCUESTA = [
         marcador: 'Una indicación de tu médico, si das el pecho…', opcional: true, si: (r) => r.dieta_quiere === 'si' },
       { clave: 'no_como', tipo: 'texto', etiqueta: '¿Algo que no comas o te siente mal? (opcional)', marcador: 'Alergias, intolerancias, lo que no te gusta…',
         opcional: true, si: (r) => r.dieta_quiere === 'si' }] },
-  { id: 'mas', titulo: '¿Algo más que deba saber?', ayuda: 'Opcional: cualquier cosa que ayude a hacer tu plan.',
-    campos: [{ clave: 'algo_mas', tipo: 'texto', largo: true, marcador: 'Escribe aquí…', opcional: true }] }
+  // El hueco libre: lo que la persona quiera pedirle a su entrenador, con sus palabras (el robot le da prioridad)
+  { id: 'mas', titulo: 'Ahora, con tus palabras', ayuda: 'Lo que quieras que tu entrenador tenga en cuenta: lo que te gusta, lo que no, cómo te sientes al correr, tus horarios… Lo leerá antes de hacer tu plan.',
+    campos: [{ clave: 'algo_mas', tipo: 'texto', largo: true, opcional: true,
+      marcador: 'Por ejemplo: me agobian las series, prefiero salir sin reloj de ritmo; los domingos quiero correr con una amiga; me gustaría acabar una carrera popular en primavera…' }] }
 ];
 
 let encuesta = { paso: 0, r: {} };
