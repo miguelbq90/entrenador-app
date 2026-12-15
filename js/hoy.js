@@ -463,6 +463,16 @@ function pintarDia() {
   $('hoy-nota').textContent = ultima && libreta.leer('ultimaActualizacionDia') === iso ? 'Actualizado ' + ultima
     : (real ? 'Plan + calendarios' : 'De tu libreta');
   if (!entrada) {
+    const inicio = datosRobot.plan.inicio;
+    if (inicio && fechaISO(new Date()) < inicio) {
+      // Un plan recién creado empieza el lunes: hasta entonces, nada que hacer
+      const d = new Date(inicio + 'T12:00:00');
+      caja.innerHTML = '<div class="tarjeta"><p style="color:var(--texto)"><b>Tu plan empieza el ' +
+        escapar(d.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' })) + '.</b></p>' +
+        '<p>Hasta entonces, descansa o sal a andar. En Semana ya puedes ver tus primeros entrenos.</p>' +
+        '<button class="secundario" onclick="irA(\'semana\')">Ver mi primera semana</button></div>';
+      return;
+    }
     caja.innerHTML = '<div class="tarjeta tarjeta-vacia"><p>Esta semana aún no tiene días asignados. La colocaremos con tu calendario.</p></div>';
     return;
   }
