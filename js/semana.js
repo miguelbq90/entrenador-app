@@ -38,12 +38,14 @@ function resumenDelDia(entrada) {
   const real = diaReal(entrada.fecha);
   if (real ? real.td : entrada.turno_previsto.toUpperCase().startsWith('TD')) return '<div class="dia-plan">Descanso total</div>';
   const sesiones = sesionesDelDia(entrada);
+  const pareja = real && real.pareja && real.pareja.tramos && real.pareja.tramos.length
+    ? '<div class="dia-plan dia-pareja">' + escapar(textoPareja(real.pareja)) + '</div>' : '';
   const extras = extrasDe(datosRobot.diario, entrada.fecha).map((d) =>
     '<div class="dia-plan extra"><span class="dia-hora">' + d.garmin.hora + '</span>+ ' + escapar(d.garmin.que) + '</div>').join('');
-  if (!sesiones.length) return '<div class="dia-plan">Descanso</div>' + extras;
+  if (!sesiones.length) return pareja + '<div class="dia-plan">Descanso</div>' + extras;
   // Las que no entran (trabajas) o has movido a otro día salen tachadas; las que chocan con algo, en amarillo
   const corta = (iso) => DIAS_CORTOS[new Date(iso + 'T12:00:00').getDay()].toLowerCase() + ' ' + new Date(iso + 'T12:00:00').getDate();
-  return sesiones.map((s) =>
+  return pareja + sesiones.map((s) =>
     '<div class="dia-plan' + (['no-entra', 'movida'].includes(s.estado) ? ' tachado' : (s.estado === 'mover' ? ' mover' : '')) + '">' +
     '<span class="dia-hora">' + s.hora + '</span>' +
     escapar(s.clave === 'padel' ? 'Pádel · ' + s.detalle : corto(s.detalle)) + avisoComparacion(entrada.fecha, s.clave) +
