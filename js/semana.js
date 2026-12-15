@@ -16,6 +16,7 @@ function tipoDeDia(turno) {
   if (t.startsWith('saliente')) return { clase: 'chip-saliente', texto: 'Saliente de noche' };
   if (t.startsWith('noche')) return { clase: 'chip-noche', texto: 'Noche · 20:30' };
   if (t.startsWith('día')) return { clase: 'chip-noche', texto: 'Turno de día' };
+  if (t.startsWith('guardia')) return { clase: 'chip-noche', texto: 'Guardia' };
   if (t.includes('festivo')) return { clase: 'chip-festivo', texto: 'Libre · festivo' };
   return { clase: 'chip-libre', texto: 'Libre' };
 }
