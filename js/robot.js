@@ -86,7 +86,7 @@ async function leerSiHay(ruta) {
 async function cargarDatosUsuario() {
   const base = 'usuarios/' + usuarioRobot() + '/';
   const opcional = (n) => leerArchivo(base + n).catch(() => null);
-  const [perfil, plan, diario, dias, reloj, ajustes, menus, robot, amigos, encuesta, planEstado] = await Promise.all([
+  const [perfil, plan, diario, dias, reloj, ajustes, menus, robot, amigos, encuesta, planEstado, entrenador, notasEntrenador, medidas] = await Promise.all([
     leerArchivo(base + 'perfil.json'),
     // Quien acaba de entrar aún no tiene plan: la app le enseña la bienvenida con la encuesta
     leerSiHay(base + 'plan.json'),
@@ -105,12 +105,18 @@ async function cargarDatosUsuario() {
     opcional('amigos.json'),
     // La encuesta de bienvenida y cómo va tu plan (solo al principio)
     opcional('encuesta.json'),
-    opcional('plan-estado.json')
+    opcional('plan-estado.json'),
+    // Tu entrenador: lo que te propone, lo que le has contado y tu báscula de los domingos
+    opcional('entrenador.json'),
+    opcional('notas-entrenador.json'),
+    opcional('medidas.json')
   ]);
   return { perfil: perfil.datos, plan: plan ? plan.datos : null, diario: diario ? diario.datos : [], shaDiario: diario ? diario.sha : undefined,
            dias: dias ? dias.datos : null, reloj: reloj ? reloj.datos : null, ajustes: ajustes ? ajustes.datos : null,
            menus: menus ? menus.datos : null, robot: robot ? robot.datos : null, amigos: amigos ? amigos.datos : null,
-           encuesta: encuesta ? encuesta.datos : null, planEstado: planEstado ? planEstado.datos : null };
+           encuesta: encuesta ? encuesta.datos : null, planEstado: planEstado ? planEstado.datos : null,
+           entrenador: entrenador ? entrenador.datos : null, notasEntrenador: notasEntrenador ? notasEntrenador.datos : null,
+           medidas: medidas ? medidas.datos : null };
 }
 
 // Apunta en el diario cómo fue una sesión. Si otro aparato guardó a la vez, lo reintenta una vez.
@@ -159,6 +165,7 @@ const TAREA_RELOJ = '/actions/workflows/al-reloj.yml';
 // Crear tu plan con la encuesta de bienvenida, y Mi cocina (los dos usan la API de Claude)
 const TAREA_PLAN = '/actions/workflows/crear-plan.yml';
 const TAREA_COCINA = '/actions/workflows/cocina.yml';
+const TAREA_ENTRENADOR = '/actions/workflows/entrenador.yml';
 
 async function ultimaEjecucion(tarea) {
   const r = await fetch(apiCaja() + tarea + '/runs?event=workflow_dispatch&per_page=1', {

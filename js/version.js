@@ -5,9 +5,18 @@
 //  La app enseña la ventana de novedades una sola vez por versión.
 // =============================================================
 
-const VERSION = '2.2.0';
+const VERSION = '2.3.0';
 
 const NOVEDADES = [
+  {
+    version: '2.3.0',
+    fecha: '15 de diciembre de 2026',
+    cambios: [
+      { icono: 'porque', titulo: 'Tu entrenador', texto: 'En Mi plan, «Cuéntale cómo te fue»: elige la sesión, marca si te sobró, fue justo, no llegaste o notaste molestias, y escríbelo con tus palabras. Te propone cambios para los próximos 14 días y tú decides si los aplicas.' },
+      { icono: 'reloj', titulo: 'Si aplicas, llega al reloj', texto: 'Los cambios que aceptas se ponen en tu plan, en tus días y en lo que se manda a tu reloj. Si no te convencen, «Ahora no» y todo sigue igual.' },
+      { icono: 'anillos', titulo: 'La báscula de los domingos', texto: 'El domingo, el aviso te lo recuerda y en Hoy apuntas tu peso (y la cintura, si quieres). Con eso tu entrenador revisa tu semana. En Progreso verás cómo va tu peso.' }
+    ]
+  },
   {
     version: '2.2.0',
     fecha: '15 de diciembre de 2026',
