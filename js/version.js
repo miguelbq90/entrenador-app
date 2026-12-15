@@ -5,9 +5,16 @@
 //  La app enseña la ventana de novedades una sola vez por versión.
 // =============================================================
 
-const VERSION = '2.3.0';
+const VERSION = '2.3.1';
 
 const NOVEDADES = [
+  {
+    version: '2.3.1',
+    fecha: '15 de diciembre de 2026',
+    cambios: [
+      { icono: 'anillos', titulo: 'La báscula, solo los domingos', texto: 'La casilla del peso sale en Hoy únicamente los domingos. Si un domingo no te pesas, no pasa nada: la semana siguiente vuelve.' }
+    ]
+  },
   {
     version: '2.3.0',
     fecha: '15 de diciembre de 2026',
