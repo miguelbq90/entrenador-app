@@ -5,9 +5,16 @@
 //  La app enseña la ventana de novedades una sola vez por versión.
 // =============================================================
 
-const VERSION = '2.3.3';
+const VERSION = '2.3.4';
 
 const NOVEDADES = [
+  {
+    version: '2.3.4',
+    fecha: '15 de diciembre de 2026',
+    cambios: [
+      { icono: 'semana', titulo: 'Empezar mañana mismo', texto: 'La encuesta de bienvenida pregunta «¿Cuándo quieres empezar?». Si eliges «Mañana mismo», el plan arranca al día siguiente con unos días suaves hasta el lunes, que es cuando empieza la semana 1.' }
+    ]
+  },
   {
     version: '2.3.3',
     fecha: '15 de diciembre de 2026',

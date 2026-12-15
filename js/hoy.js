@@ -50,7 +50,9 @@ function tercerMarcador() {
   }
   const plan = datosRobot.plan;
   const { semana } = buscarDia(plan, fechaISO(new Date()));
-  const n = semana ? semana.semana : 0, total = plan.semanas.length + (plan.semanas_sin_fecha || []).length;
+  // La «semana 0» de arranque (si empezaste antes del lunes) no cuenta en el total
+  const n = semana ? semana.semana : 0, total = plan.semanas.filter((s) => s.semana >= 1).length + (plan.semanas_sin_fecha || []).length;
+  if (semana && semana.semana === 0) return { valor: '0/' + total, prop: 0.02, etiqueta: 'Arranque', frase: 'Estás en tu semana de arranque: el lunes empieza la semana 1 de ' + total };
   return { valor: n + '/' + total, prop: total ? n / total : 0, etiqueta: 'Semana del plan', frase: 'Vas por la semana ' + n + ' de ' + total };
 }
 
