@@ -5,14 +5,15 @@
 //  La app enseña la ventana de novedades una sola vez por versión.
 // =============================================================
 
-const VERSION = '2.3.2';
+const VERSION = '2.3.3';
 
 const NOVEDADES = [
   {
-    version: '2.3.2',
+    version: '2.3.3',
     fecha: '15 de diciembre de 2026',
     cambios: [
-      { icono: 'porque', titulo: 'Una bienvenida más discreta', texto: 'La encuesta de las personas nuevas ya no pregunta nada personal. Hay una pregunta abierta y opcional, «¿Algo te ha puesto difícil entrenar?», y cada uno cuenta solo lo que quiera.' }
+      { icono: 'porque', titulo: 'Una bienvenida más discreta', texto: 'La encuesta de las personas nuevas ya no pregunta nada personal. Hay una pregunta abierta y opcional, «¿Algo te ha puesto difícil entrenar?», y cada uno cuenta solo lo que quiera.' },
+      { icono: 'porque', titulo: 'Con tus palabras', texto: 'La encuesta acaba con un hueco libre para pedirle a tu entrenador lo que quieras, y el robot le da prioridad. Después, en Mi plan → «Cuéntale cómo te fue» → «Algo general», puedes seguir pidiéndole cosas.' }
     ]
   },
   {
