@@ -310,7 +310,9 @@ if (!instalada || !admiteAvisos) {
   irA('hoy');
   recargarRobot().finally(() => {
     terminarCarga();
-    if (libreta.leer('versionVista') !== VERSION) setTimeout(abrirNovedades, 1700);
+    // Las novedades, a quien ya usaba la app; a quien la estrena no le cuentan nada
+    if (!libreta.leer('versionVista')) libreta.escribir('versionVista', VERSION);
+    else if (libreta.leer('versionVista') !== VERSION) setTimeout(abrirNovedades, 1700);
     // Si el iPhone ha cambiado la dirección de los avisos, se la pasa al robot (sin que hagas nada)
     vigilarDireccion().catch((e) => console.warn('Avisos:', e.message));
   });

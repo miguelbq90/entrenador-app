@@ -34,15 +34,12 @@ const PANTALLAS_ENCUESTA = [
     campos: [{ clave: 'lo_mas_largo', tipo: 'una', opciones: [
       ['nada', 'Nunca he corrido una carrera'], ['5K', '5 km'], ['10K', '10 km'], ['media', 'Media maratón'], ['maraton', 'Maratón']] },
       { clave: 'marca', tipo: 'texto', etiqueta: '¿Recuerdas algún tiempo tuyo? (opcional)', marcador: 'Por ejemplo: 5 km en 32 min', opcional: true }] },
-  { id: 'posparto', titulo: 'Si has sido mamá', ayuda: 'Es para empezar al ritmo justo. Si no es tu caso, elige «No es mi caso». Puedes no contestar.',
-    campos: [{ clave: 'posparto_hace', tipo: 'una', etiqueta: '¿Hace cuánto?', opciones: [
-      ['no-aplica', 'No es mi caso'], ['<6m', 'Menos de 6 meses'], ['6-12m', 'Entre 6 meses y 1 año'], ['>12m', 'Más de 1 año'], ['prefiero-no', 'Prefiero no decirlo']] },
-      { clave: 'posparto_sintomas', tipo: 'una', etiqueta: 'Al correr o saltar, ¿notas pérdidas de orina, pesadez o molestias en el suelo pélvico?',
-        opciones: [['no', 'No'], ['a-veces', 'A veces'], ['si', 'Sí'], ['prefiero-no', 'Prefiero no decirlo']],
-        si: (r) => r.posparto_hace && !['no-aplica', 'prefiero-no'].includes(r.posparto_hace) },
-      { clave: 'posparto_fisio', tipo: 'una', etiqueta: '¿Te ha revisado un fisio de suelo pélvico?',
-        opciones: [['si', 'Sí, y me dio el visto bueno'], ['no', 'No'], ['prefiero-no', 'Prefiero no decirlo']],
-        si: (r) => r.posparto_hace && !['no-aplica', 'prefiero-no'].includes(r.posparto_hace) }] },
+  // Neutra a propósito: nada de preguntar por embarazos ni nada personal. Cada uno cuenta lo que quiera.
+  { id: 'historia', titulo: 'Tu historia con el deporte', ayuda: 'Opcional: cuenta solo lo que quieras. Sirve para empezar al ritmo justo.',
+    campos: [{ clave: 'ultima_temporada', tipo: 'una', etiqueta: '¿Cuándo entrenaste con regularidad por última vez?', opcional: true, opciones: [
+      ['ahora', 'Ahora mismo'], ['menos-6m', 'Hace menos de 6 meses'], ['6m-2a', 'Entre 6 meses y 2 años'], ['mas-2a', 'Hace más de 2 años'], ['nunca', 'Nunca he entrenado con regularidad']] },
+      { clave: 'historia', tipo: 'texto', largo: true, etiqueta: '¿Algo te ha puesto difícil entrenar? (opcional)', opcional: true,
+        marcador: 'Un parón, una lesión, una operación, una etapa complicada… lo que quieras contar' }] },
   { id: 'molestias', titulo: '¿Tienes alguna lesión o molestia ahora?',
     campos: [{ clave: 'molestias', tipo: 'una', opciones: [['no', 'No'], ['si', 'Sí']] },
       { clave: 'molestias_texto', tipo: 'texto', marcador: '¿Dónde y desde cuándo?', si: (r) => r.molestias === 'si' }] },
@@ -64,8 +61,8 @@ const PANTALLAS_ENCUESTA = [
       { clave: 'altura', tipo: 'numero', etiqueta: 'Altura', unidad: 'cm', min: 130, max: 220, si: (r) => r.dieta_quiere === 'si' },
       { clave: 'meta_dieta', tipo: 'una', etiqueta: '¿Qué buscas?', opciones: [['perder', 'Perder grasa'], ['mantener', 'Mantenerme'], ['fuerza', 'Ganar fuerza']],
         si: (r) => r.dieta_quiere === 'si' },
-      { clave: 'lactancia', tipo: 'una', etiqueta: '¿Das el pecho ahora mismo?', opciones: [['no', 'No'], ['si', 'Sí'], ['prefiero-no', 'Prefiero no decirlo']],
-        si: (r) => r.dieta_quiere === 'si' && r.posparto_hace && r.posparto_hace !== 'no-aplica' },
+      { clave: 'dieta_tener_en_cuenta', tipo: 'texto', etiqueta: '¿Algo que tu dieta deba tener en cuenta? (opcional)',
+        marcador: 'Una indicación de tu médico, si das el pecho…', opcional: true, si: (r) => r.dieta_quiere === 'si' },
       { clave: 'no_como', tipo: 'texto', etiqueta: '¿Algo que no comas o te siente mal? (opcional)', marcador: 'Alergias, intolerancias, lo que no te gusta…',
         opcional: true, si: (r) => r.dieta_quiere === 'si' }] },
   { id: 'mas', titulo: '¿Algo más que deba saber?', ayuda: 'Opcional: cualquier cosa que ayude a hacer tu plan.',
@@ -181,12 +178,12 @@ function respuestasLimpias() {
     nombre: r.nombre, objetivo: r.objetivo, objetivo_texto: r.objetivo_texto,
     carrera: r.tiene_fecha === 'si' ? { fecha: r.carrera_fecha, distancia: r.carrera_distancia } : null,
     nivel: r.nivel, salidas_semana: r.salidas, lo_mas_largo: r.lo_mas_largo, marca: r.marca,
-    posparto: r.posparto_hace ? { hace: r.posparto_hace, sintomas: r.posparto_sintomas, fisio: r.posparto_fisio } : null,
+    historia: (r.ultima_temporada || r.historia) ? { ultima_temporada: r.ultima_temporada, texto: r.historia } : null,
     molestias: r.molestias === 'si' ? (r.molestias_texto || 'sí') : 'no',
     dias_semana: r.dias_semana, dias_preferidos: r.dias_preferidos || [], momento: r.momento,
     otros_deportes: r.otros_deportes || [], reloj: r.reloj,
     dieta: r.dieta_quiere === 'si' ? { quiere: true, edad: r.edad, peso: r.peso, altura: r.altura, meta: r.meta_dieta,
-                                      lactancia: r.lactancia, no_como: r.no_como } : { quiere: false },
+                                      tener_en_cuenta: r.dieta_tener_en_cuenta, no_como: r.no_como } : { quiere: false },
     algo_mas: r.algo_mas
   };
 }
