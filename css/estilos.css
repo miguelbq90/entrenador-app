@@ -862,3 +862,6 @@ button.opcion.sesion-nota small { font-weight: 500; font-size: 13px; color: var(
 /* Cuándo trabaja tu pareja (si su calendario lo comparte) */
 .bloque-pareja { padding: 10px 14px; border-radius: 14px; font-size: 14px; font-weight: 600; background: var(--lila-fondo); color: var(--lila-texto); }
 .dia-plan.dia-pareja { color: var(--lila-texto); font-size: 13px; font-weight: 600; }
+.bloque-pareja { display: flex; flex-direction: column; gap: 6px; }
+.pareja-eventos { font-weight: 500; }
+.pareja-eventos b { display: block; font-weight: 700; margin-bottom: 2px; }

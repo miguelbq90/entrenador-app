@@ -430,8 +430,12 @@ function htmlDiaReal(real, iso, etiqueta) {
   let html = filaLinea(etiqueta === undefined ? 'Hoy' : etiqueta, 'var(--' + colorTurno + ')', '<div class="bloque-' + colorTurno + '">' + frase(real.frase) + '</div>');
   if (real.cambio) html += filaLinea('', 'var(--noche)', '<div class="bloque-cambio">' + frase(real.cambio) + '</div>');
   // Cuándo trabaja tu pareja (si su calendario lo comparte): «Miguel trabaja desde las 20:30»
-  if (real.pareja && real.pareja.tramos && real.pareja.tramos.length) {
-    html += filaLinea('', 'var(--bebe)', '<div class="bloque-pareja">' + escapar(textoPareja(real.pareja)) + '</div>');
+  if (real.pareja && ((real.pareja.tramos || []).length || (real.pareja.eventos || []).length)) {
+    const p = real.pareja;
+    html += filaLinea('', 'var(--bebe)', '<div class="bloque-pareja">' +
+      ((p.tramos || []).length ? '<div>' + escapar(textoPareja(p)) + '</div>' : '') +
+      ((p.eventos || []).length ? '<div class="pareja-eventos"><b>' + escapar((p.de || nombrePareja()) + ' tiene') + '</b>' +
+        p.eventos.map((e) => '<div>' + escapar(e) + '</div>').join('') + '</div>' : '') + '</div>');
   }
   if (real.td && real.turno !== 'Libre') {
     html += filaLinea('', 'var(--bebe)', '<div class="bloque-bebe">Además ' + escapar(nombrePareja()) + ' está de guardia. Descanso total de entreno.</div>');

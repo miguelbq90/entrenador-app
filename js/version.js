@@ -5,14 +5,14 @@
 //  La app enseña la ventana de novedades una sola vez por versión.
 // =============================================================
 
-const VERSION = '2.3.5';
+const VERSION = '2.3.6';
 
 const NOVEDADES = [
   {
-    version: '2.3.5',
+    version: '2.3.6',
     fecha: '15 de diciembre de 2026',
     cambios: [
-      { icono: 'semana', titulo: 'Cuándo trabaja tu pareja', texto: 'Si tu pareja comparte sus turnos, en Hoy y en Semana ves «Miguel trabaja desde las 20:30». Solo las horas de sus turnos: nada de sus otras citas.' }
+      { icono: 'semana', titulo: 'Cuándo trabaja tu pareja', texto: 'Si tu pareja lo comparte, en Hoy ves cuándo trabaja («Miguel trabaja desde las 20:30») y sus planes del día, como los ve él. En Semana, sus horas de trabajo.' }
     ]
   },
   {
