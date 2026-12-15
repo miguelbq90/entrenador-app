@@ -5,9 +5,16 @@
 //  La app enseña la ventana de novedades una sola vez por versión.
 // =============================================================
 
-const VERSION = '2.3.1';
+const VERSION = '2.3.2';
 
 const NOVEDADES = [
+  {
+    version: '2.3.2',
+    fecha: '15 de diciembre de 2026',
+    cambios: [
+      { icono: 'porque', titulo: 'Una bienvenida más discreta', texto: 'La encuesta de las personas nuevas ya no pregunta nada personal. Hay una pregunta abierta y opcional, «¿Algo te ha puesto difícil entrenar?», y cada uno cuenta solo lo que quiera.' }
+    ]
+  },
   {
     version: '2.3.1',
     fecha: '15 de diciembre de 2026',
