@@ -6,7 +6,8 @@
 //  coloca las sesiones. Sale de tu perfil y tu libreta del robot.
 // =============================================================
 
-const PLAN_COMPLETO = 'https://claude.ai/artifact/EjscEBmSfFdpzj9b7fptBB';
+// El documento con el plan completo, si lo hay (perfil → plan_documento)
+function planCompleto() { return datosRobot.perfil.plan_documento || (datosRobot.perfil.dieta && datosRobot.perfil.dieta.plan) || ''; }
 
 // Objetivo y ritmos: dónde estás y adónde vas
 function htmlObjetivo() {
@@ -21,8 +22,8 @@ function htmlObjetivo() {
   // Barras: cuanto más rápido, más larga (de 7:00 a 4:30 por km)
   const largo = (min) => { const s = aSegundos(min.split('-')[0]); return Math.max(8, Math.min(100, ((420 - s) / 150) * 100)); };
   return '<div class="tarjeta objetivo">' +
-    '<div class="nota">' + escapar(p.carrera.distancia) + ' del ' + new Date(p.carrera.fecha + 'T12:00:00').toLocaleDateString('es-ES', { day: 'numeric', month: 'long' }) + '</div>' +
-    '<div class="objetivo-cifra">&lt; 50:00 <small>en 10 km</small></div>' +
+    (p.carrera && p.carrera.fecha ? '<div class="nota">' + escapar(p.carrera.distancia || 'Carrera') + ' del ' + new Date(p.carrera.fecha + 'T12:00:00').toLocaleDateString('es-ES', { day: 'numeric', month: 'long' }) + '</div>' : '<div class="nota">Tu objetivo</div>') +
+    (p.meta && p.meta.cifra ? '<div class="objetivo-cifra">' + escapar(p.meta.cifra) + (p.meta.detalle ? ' <small>' + escapar(p.meta.detalle) + '</small>' : '') + '</div>' : '') +
     '<p style="margin:0">' + escapar(p.objetivo) + '.</p>' +
     '<div class="ritmos">' + filas.map((f) =>
       '<div class="ritmo"><span class="ritmo-nombre">' + f[0] + '</span>' +
@@ -86,5 +87,5 @@ function pintarPlan() {
     return;
   }
   caja.innerHTML = htmlObjetivo() + htmlFases() + htmlDietas() + htmlHorarios() + htmlReglas() +
-    '<a class="boton secundario" href="' + PLAN_COMPLETO + '" target="_blank" rel="noopener">Abrir el plan completo</a>';
+    (planCompleto() ? '<a class="boton secundario" href="' + escapar(planCompleto()) + '" target="_blank" rel="noopener">Abrir el plan completo</a>' : '');
 }

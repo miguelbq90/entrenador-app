@@ -30,35 +30,53 @@ function esCarrera(d) { return d.sesion === 'carrera' || /carrera|correr|running
 // ------------------------------------------------------------
 // 1. Por dónde vas: del primer día del plan a la carrera
 // ------------------------------------------------------------
+function finDelPlan(plan) {
+  const ultima = plan.semanas[plan.semanas.length - 1];
+  return ultima.dias[ultima.dias.length - 1].fecha;
+}
+
+// La semana con un «test» (si el plan tiene uno): Miguel, la 12
+function semanaDeTest(plan) {
+  const todas = plan.semanas.concat(plan.semanas_sin_fecha || []);
+  const s = todas.find((x) => /\btest\b/i.test([x.calidad, ...(x.dias || []).map((d) => d.carrera)].join(' ')));
+  return s ? s.semana : null;
+}
+
+function fechaCorta(d) { return d.getDate() + ' ' + d.toLocaleDateString('es-ES', { month: 'short' }).replace('.', ''); }
+
 function htmlCamino() {
   const plan = datosRobot.plan;
+  const carrera = datosRobot.perfil.carrera;
   const inicio = new Date(plan.inicio + 'T12:00:00');
-  const meta = new Date(datosRobot.perfil.carrera.fecha + 'T12:00:00');
+  const meta = new Date(((carrera && carrera.fecha) || finDelPlan(plan)) + 'T12:00:00');
   const hoy = new Date(fechaISO(new Date()) + 'T12:00:00');
   const total = meta - inicio;
   const pos = (d) => Math.min(100, Math.max(0, ((d - inicio) / total) * 100));
   const yo = pos(hoy);
   const { semana } = buscarDia(plan, fechaISO(new Date()));
   const numero = semana ? semana.semana : null;
-  const fase = (plan.fases || []).find((f) => { const [a, b] = f.semanas.split('-').map(Number); return numero >= a && numero <= b; });
-  // Hitos: el comienzo de cada fase y el test de 5 km (semana 12)
+  const fase = (plan.fases || []).find((f) => { const [a, b] = String(f.semanas).split('-').map(Number); return numero >= a && numero <= (b || a); });
+  // Hitos: el comienzo de cada fase y, si lo hay, el test
   const hitos = (plan.fases || []).slice(1).map((f) => {
     const d = new Date(inicio); d.setDate(d.getDate() + (parseInt(f.semanas, 10) - 1) * 7);
     return { p: pos(d), pasado: d <= hoy, nombre: f.nombre };
   });
-  const test = new Date(inicio); test.setDate(test.getDate() + 11 * 7);
-  hitos.push({ p: pos(test), pasado: test <= hoy, nombre: 'Test de 5 km' });
+  const nTest = semanaDeTest(plan);
+  const test = nTest ? new Date(inicio) : null;
+  if (test) { test.setDate(test.getDate() + (nTest - 1) * 7); hitos.push({ p: pos(test), pasado: test <= hoy, nombre: 'Test de 5 km' }); }
+  const final = carrera && carrera.fecha ? 'Carrera' : 'Fin del plan';
   return '<div class="tarjeta camino">' +
     '<div class="camino-titulo"><b>' + (numero ? 'Vas por la semana ' + numero + ' de ' + (plan.semanas.length + (plan.semanas_sin_fecha || []).length) : 'Tu plan') + '</b>' +
     '<span>' + Math.round(yo) + '% del camino</span></div>' +
     (fase ? '<div class="nota" style="margin-top:4px">Fase de ' + escapar(fase.nombre.toLowerCase()) + ': ' + escapar(fase.que.charAt(0).toLowerCase() + fase.que.slice(1)) + '.</div>' : '') +
-    '<div class="camino-pista" role="img" aria-label="Llevas el ' + Math.round(yo) + '% del camino hasta la carrera">' +
+    '<div class="camino-pista" role="img" aria-label="Llevas el ' + Math.round(yo) + '% del camino hasta ' + (carrera && carrera.fecha ? 'la carrera' : 'el final del plan') + '">' +
       '<div class="camino-hecho" style="width:' + yo + '%"></div>' +
       hitos.map((h) => '<i class="camino-hito' + (h.pasado ? ' pasado' : '') + '" style="left:' + h.p + '%" title="' + escapar(h.nombre) + '"></i>').join('') +
-      '<i class="camino-hito meta" style="left:100%" title="Carrera"></i>' +
+      '<i class="camino-hito meta" style="left:100%" title="' + final + '"></i>' +
       '<span class="camino-tu" style="left:' + yo + '%" aria-hidden="true">●</span>' +
     '</div>' +
-    '<div class="camino-etiquetas"><span>' + inicio.getDate() + ' nov</span><span>Test, ' + test.getDate() + ' feb</span><span>Carrera, ' + meta.getDate() + ' feb</span></div>' +
+    '<div class="camino-etiquetas"><span>' + fechaCorta(inicio) + '</span>' + (test ? '<span>Test, ' + fechaCorta(test) + '</span>' : '') +
+      '<span>' + final + ', ' + fechaCorta(meta) + '</span></div>' +
     '</div>';
 }
 
@@ -123,7 +141,11 @@ function htmlRitmos() {
   if (!carreras.length) return '';
   const ritmos = datosRobot.perfil.ritmos || {};
   const [suaveRapido, suaveLento] = ((ritmos.suave && ritmos.suave.min_km) || '6:15-6:45').split('-').map(aSegundos);
-  const objetivo = aSegundos(((ritmos.objetivo_carrera && ritmos.objetivo_carrera.min_km) || '4:58-5:00').split('-')[1]);
+  const hayObjetivo = !!(ritmos.objetivo_carrera && ritmos.objetivo_carrera.min_km);
+  const objetivo = hayObjetivo ? aSegundos(ritmos.objetivo_carrera.min_km.split('-').pop()) : suaveRapido;
+  // «El ritmo del sub-50» → «Ritmo del sub-50»; si no, «Tu ritmo objetivo»
+  const sensacion = hayObjetivo ? (ritmos.objetivo_carrera.sensacion || '') : '';
+  const nombreObjetivo = /^el ritmo /i.test(sensacion) ? 'R' + sensacion.slice(4) : 'Tu ritmo objetivo';
   const valores = carreras.map((d) => aSegundos(d.garmin.ritmo));
   const lento = Math.max(suaveLento, ...valores) + 10, rapido = Math.min(objetivo, ...valores) - 10;
   const ancho = 340, alto = 170, izq = 40, abajo = 20;
@@ -134,9 +156,9 @@ function htmlRitmos() {
   const svg =
     '<rect x="' + izq + '" y="' + y(suaveRapido) + '" width="' + (ancho - izq) + '" height="' + (y(suaveLento) - y(suaveRapido)) + '" style="fill:var(--menta-fondo)"/>' +
     '<text x="' + (ancho - 4) + '" y="' + (y(suaveLento) - 5) + '" text-anchor="end" style="fill:var(--menta)">Zona suave</text>' +
-    '<line x1="' + izq + '" x2="' + ancho + '" y1="' + y(objetivo) + '" y2="' + y(objetivo) + '" style="stroke:var(--acento)" stroke-width="1.5" stroke-dasharray="5 4"/>' +
-    '<text x="' + (ancho - 4) + '" y="' + (y(objetivo) - 5) + '" text-anchor="end" style="fill:var(--acento-texto)">Ritmo del sub-50</text>' +
-    [suaveLento, suaveRapido, objetivo].map((s) => '<text x="0" y="' + (y(s) + 4) + '">' + aRitmo(s) + '</text>').join('') +
+    (hayObjetivo ? '<line x1="' + izq + '" x2="' + ancho + '" y1="' + y(objetivo) + '" y2="' + y(objetivo) + '" style="stroke:var(--acento)" stroke-width="1.5" stroke-dasharray="5 4"/>' +
+      '<text x="' + (ancho - 4) + '" y="' + (y(objetivo) - 5) + '" text-anchor="end" style="fill:var(--acento-texto)">' + escapar(nombreObjetivo) + '</text>' : '') +
+    (hayObjetivo ? [suaveLento, suaveRapido, objetivo] : [suaveLento, suaveRapido]).map((s) => '<text x="0" y="' + (y(s) + 4) + '">' + aRitmo(s) + '</text>').join('') +
     '<polyline points="' + puntos + '" fill="none" style="stroke:var(--texto)" stroke-width="2" stroke-linejoin="round"/>' +
     carreras.map((d, i) => '<circle cx="' + x(i) + '" cy="' + y(aSegundos(d.garmin.ritmo)) + '" r="5" style="fill:var(--fondo);stroke:var(--texto)" stroke-width="2.5"/>' +
       '<text x="' + x(i) + '" y="' + (alto - 4) + '" text-anchor="middle">' + new Date(d.fecha + 'T12:00:00').getDate() + '/' + (new Date(d.fecha + 'T12:00:00').getMonth() + 1) + '</text>').join('');
@@ -147,6 +169,11 @@ function htmlRitmos() {
 }
 
 // Un consejo si los rodajes suaves van demasiado rápido (lo detecta el robot al leer tu reloj)
+function cuandoLaCarrera() {
+  const c = datosRobot.perfil.carrera;
+  return c && c.fecha ? 'en ' + new Date(c.fecha + 'T12:00:00').toLocaleDateString('es-ES', { month: 'long' }) : 'más adelante';
+}
+
 function htmlConsejo() {
   const rapidos = datosRobot.diario.filter((d) => (d.notas || []).some((n) => /más rápido de lo previsto para ir suave/i.test(n)));
   if (rapidos.length < 2) return '';
@@ -154,7 +181,7 @@ function htmlConsejo() {
   const zona = (datosRobot.perfil.ritmos && datosRobot.perfil.ritmos.suave && datosRobot.perfil.ritmos.suave.min_km) || '6:15-6:45';
   return '<div class="tarjeta consejo"><p style="color:var(--texto)"><b>Tus rodajes suaves van rápidos.</b> ' +
     'Los ' + rapidos.length + ' últimos fueron a ' + ritmos[0] + (ritmos.length > 1 ? '–' + ritmos[ritmos.length - 1] : '') + '/km, y lo suave para ti es ' + zona.replace('-', '–') + '. ' +
-    'Ir más despacio ahora es lo que te hará más rápido en febrero: así llegas fresco a las series.</p></div>';
+    'Ir más despacio ahora es lo que te hará más rápido ' + cuandoLaCarrera() + ': así llegas fresco a las series.</p></div>';
 }
 
 // ------------------------------------------------------------
@@ -169,13 +196,16 @@ function htmlMarcas() {
   const diezK = datosRobot.perfil.ritmos && datosRobot.perfil.ritmos.diez_k_actual && datosRobot.perfil.ritmos.diez_k_actual.min_km;
   const tiempo = (ritmo) => { const s = aSegundos(ritmo) * 10; return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
   const [r1, r2] = (diezK || '').split('-');
+  const meta = datosRobot.perfil.meta;
   return '<div class="marcas">' +
     (larga ? '<div class="marca"><b>' + km1(larga.garmin.km) + ' km</b><span>Tu carrera más larga</span><em>' + diaCorto(larga.fecha) + '</em></div>' : '') +
     (rapida ? '<div class="marca"><b>' + rapida.garmin.ritmo + '</b><span>Tu ritmo medio más rápido</span><em>' + km1(rapida.garmin.km) + ' km, ' + diaCorto(rapida.fecha) + '</em></div>' : '') +
     '<div class="marca"><b>' + gym.length + '</b><span>Sesiones de gimnasio</span><em>' + Math.round(minutosGym / 60 * 10) / 10 + ' horas en total</em></div>' +
-    (r1 && r2 ? '<div class="marca"><b>' + tiempo(r1) + '</b><span>Tu 10K hoy, según el plan</span><em>Hasta ' + tiempo(r2) + '; objetivo, bajar de 50:00</em></div>' : '') +
+    (r1 && r2 ? '<div class="marca"><b>' + tiempo(r1) + '</b><span>Tu 10K hoy, según el plan</span><em>Hasta ' + tiempo(r2) +
+      (meta && meta.corto ? '; objetivo, ' + escapar(meta.corto) : '') + '</em></div>' : '') +
     '</div>' +
-    (r1 ? '<div class="nota">Tu marca de 10K de hoy la estima el plan (' + r1 + '–' + r2 + '/km). El test de 5 km de la semana 12 dirá la de verdad y el ritmo de salida.</div>' : '');
+    (r1 ? '<div class="nota">Tu marca de 10K de hoy la estima el plan (' + r1 + '–' + r2 + '/km).' +
+      (semanaDeTest(datosRobot.plan) ? ' El test de 5 km de la semana ' + semanaDeTest(datosRobot.plan) + ' dirá la de verdad y el ritmo de salida.' : '') + '</div>' : '');
 }
 
 // ------------------------------------------------------------
@@ -211,6 +241,10 @@ function pintarProgreso() {
     caja.innerHTML = '<div class="tarjeta tarjeta-vacia"><p>' + (conectado() ? 'Leyendo tu libreta…' : 'Conecta la app con tu robot en Ajustes para ver tu progreso.') + '</p></div>';
     return;
   }
+  const c = datosRobot.perfil.carrera;
+  $('progreso-antetitulo').textContent = c && c.fecha
+    ? 'Camino al ' + (c.distancia || 'objetivo') + ' del ' + new Date(c.fecha + 'T12:00:00').toLocaleDateString('es-ES', { day: 'numeric', month: 'long' })
+    : 'Tu progreso';
   caja.innerHTML = htmlCamino() + htmlCifras() + htmlKmSemanas() + htmlConsejo() + htmlRitmos() + htmlMarcas() + htmlHistorial();
   caja.querySelectorAll('[data-dia]').forEach((b) => b.addEventListener('click', () => abrirDia(b.dataset.dia)));
 }

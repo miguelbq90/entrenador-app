@@ -5,9 +5,19 @@
 //  La app enseña la ventana de novedades una sola vez por versión.
 // =============================================================
 
-const VERSION = '2.0.2';
+const VERSION = '2.1.0';
 
 const NOVEDADES = [
+  {
+    version: '2.1.0',
+    fecha: '15 de diciembre de 2026',
+    cambios: [
+      { icono: 'porque', titulo: 'Mi cocina', texto: 'Menús con tus calorías y macros de cada día, con tu desayuno de siempre dentro. Pídelos en la ficha de un día o en Semana → «Mi cocina», y saca la lista de la compra de los días que quieras.' },
+      { icono: 'novedades', titulo: 'Impulso para más gente', texto: 'Quien entra por primera vez contesta una encuesta y el robot le crea su plan. Cada persona tiene su propia caja: su llave solo abre sus datos.' },
+      { icono: 'anillos', titulo: 'Amigos', texto: 'Si alguien comparte sus carreras y su gym contigo, verás un botón nuevo arriba, junto a Ajustes. En Ajustes → Amigos decides lo tuyo.' },
+      { icono: 'ajustes', titulo: 'Sugerencias', texto: 'En Ajustes puedes escribir lo que no se entiende, lo que falla o lo que te gustaría. Llega directo a quien hace la app.' }
+    ]
+  },
   {
     version: '2.0.2',
     fecha: '14 de diciembre de 2026',

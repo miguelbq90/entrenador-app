@@ -5,8 +5,12 @@
 //  va escrita en el código: la app es pública y cualquiera la vería.
 // =============================================================
 
-const CAJA = 'miguelbq90/entrenador-cerebro';
-const API = 'https://api.github.com/repos/' + CAJA;
+// El robot (sus tareas) vive en entrenador-cerebro. Tus datos, en «tu caja»: la misma,
+// o una caja privada solo tuya (así tu llave no abre los datos de nadie más).
+const ROBOT = 'miguelbq90/entrenador-cerebro';
+const API_ROBOT = 'https://api.github.com/repos/' + ROBOT;
+function cajaRobot() { return libreta.leer('cajaRobot') || ROBOT; }
+function apiCaja() { return 'https://api.github.com/repos/' + cajaRobot(); }
 
 function llaveRobot() { return libreta.leer('llaveRobot'); }
 function usuarioRobot() { return libreta.leer('usuarioRobot') || 'miguel'; }
@@ -24,8 +28,8 @@ function base64ATexto(b64) {
   return new TextDecoder().decode(Uint8Array.from(binario, (c) => c.charCodeAt(0)));
 }
 
-async function pedir(ruta, opciones = {}) {
-  const respuesta = await fetch(API + ruta, {
+async function pedirA(base, ruta, opciones = {}) {
+  const respuesta = await fetch(base + ruta, {
     ...opciones,
     headers: {
       Authorization: 'Bearer ' + llaveRobot(),
@@ -34,13 +38,17 @@ async function pedir(ruta, opciones = {}) {
     },
     cache: 'no-store'
   });
-  if (respuesta.status === 401) throw new Error('La llave no es válida o ha caducado. Crea otra y pégala en Ajustes.');
+  const fallo = (texto) => { const e = new Error(texto); e.estado = respuesta.status; return e; };
+  if (respuesta.status === 401) throw fallo('La llave no es válida o ha caducado. Crea otra y pégala en Ajustes.');
   if (respuesta.status === 403 || respuesta.status === 404) {
-    throw new Error('La llave no abre la caja entrenador-cerebro, o falta un archivo. Revisa sus permisos.');
+    throw fallo('La llave no abre tu caja, o falta un archivo. Revisa sus permisos.');
   }
-  if (!respuesta.ok) throw new Error('GitHub respondió con un error (' + respuesta.status + ').');
+  if (!respuesta.ok) throw fallo('GitHub respondió con un error (' + respuesta.status + ').');
   return respuesta.json();
 }
+// En tu caja (tus datos) o en la del robot (sus tareas)
+function pedir(ruta, opciones) { return pedirA(apiCaja(), ruta, opciones); }
+function pedirRobot(ruta, opciones) { return pedirA(API_ROBOT, ruta, opciones); }
 
 // Lee un archivo JSON de la caja. Devuelve { datos, sha } (sha = su "huella", hace falta para guardarlo)
 async function leerArchivo(ruta) {
@@ -65,31 +73,52 @@ async function probarConexion() {
   await leerArchivo('usuarios/' + usuarioRobot() + '/perfil.json'); // ¿existe tu carpeta?
 }
 
+// Un archivo que puede no existir todavía: null si falta (los demás errores, sí se avisan)
+async function leerSiHay(ruta) {
+  try {
+    return await leerArchivo(ruta);
+  } catch (e) {
+    if (e.estado === 404) return null;
+    throw e;
+  }
+}
+
 async function cargarDatosUsuario() {
   const base = 'usuarios/' + usuarioRobot() + '/';
-  const [perfil, plan, diario, dias, reloj, ajustes, menus] = await Promise.all([
+  const opcional = (n) => leerArchivo(base + n).catch(() => null);
+  const [perfil, plan, diario, dias, reloj, ajustes, menus, robot, amigos, encuesta, planEstado] = await Promise.all([
     leerArchivo(base + 'perfil.json'),
-    leerArchivo(base + 'plan.json'),
-    leerArchivo(base + 'diario.json'),
+    // Quien acaba de entrar aún no tiene plan: la app le enseña la bienvenida con la encuesta
+    leerSiHay(base + 'plan.json'),
+    opcional('diario.json'),
     // El resumen que el robot prepara cada 2 horas con vuestros calendarios (puede no existir aún)
-    leerArchivo(base + 'dias.json').catch(() => null),
+    opcional('dias.json'),
     // Las carreras que el robot ya ha dejado en tu reloj (puede no existir aún)
-    leerArchivo(base + 'reloj.json').catch(() => null),
+    opcional('reloj.json'),
     // Tus decisiones de recolocar (no existe hasta la primera)
-    leerArchivo(base + 'ajustes.json').catch(() => null),
-    // Los menús que hayas creado (llegan con «Mi cocina»; no existe hasta el primero)
-    leerArchivo(base + 'menus.json').catch(() => null)
+    opcional('ajustes.json'),
+    // Los menús que hayas creado (Mi cocina; no existe hasta el primero)
+    opcional('menus.json'),
+    // Lo que sabe hacer el robot (p. ej. si ya tiene la API de Claude)
+    opcional('robot.json'),
+    // Lo que tus amigos comparten contigo
+    opcional('amigos.json'),
+    // La encuesta de bienvenida y cómo va tu plan (solo al principio)
+    opcional('encuesta.json'),
+    opcional('plan-estado.json')
   ]);
-  return { perfil: perfil.datos, plan: plan.datos, diario: diario.datos, shaDiario: diario.sha,
+  return { perfil: perfil.datos, plan: plan ? plan.datos : null, diario: diario ? diario.datos : [], shaDiario: diario ? diario.sha : undefined,
            dias: dias ? dias.datos : null, reloj: reloj ? reloj.datos : null, ajustes: ajustes ? ajustes.datos : null,
-           menus: menus ? menus.datos : null };
+           menus: menus ? menus.datos : null, robot: robot ? robot.datos : null, amigos: amigos ? amigos.datos : null,
+           encuesta: encuesta ? encuesta.datos : null, planEstado: planEstado ? planEstado.datos : null };
 }
 
 // Apunta en el diario cómo fue una sesión. Si otro aparato guardó a la vez, lo reintenta una vez.
 async function apuntarEnDiario(entrada) {
   const ruta = 'usuarios/' + usuarioRobot() + '/diario.json';
   for (let intento = 0; intento < 2; intento++) {
-    const { datos, sha } = await leerArchivo(ruta);
+    // La primera vez que apuntas algo aún no hay diario: se crea
+    const { datos, sha } = (await leerSiHay(ruta)) || { datos: [], sha: undefined };
     // Si el robot ya había apuntado esta sesión desde tu Garmin, conservamos esos datos
     const previa = datos.find((d) => d.fecha === entrada.fecha && d.sesion === entrada.sesion);
     const sinRepetir = datos.filter((d) => d !== previa);
@@ -127,9 +156,12 @@ async function guardarDireccionEnRobot(direccion) {
 const TAREA_ACTUALIZAR = '/actions/workflows/preparar-dias.yml';
 // «Enviar a Garmin»: manda al momento tus carreras de los próximos 7 días al reloj
 const TAREA_RELOJ = '/actions/workflows/al-reloj.yml';
+// Crear tu plan con la encuesta de bienvenida, y Mi cocina (los dos usan la API de Claude)
+const TAREA_PLAN = '/actions/workflows/crear-plan.yml';
+const TAREA_COCINA = '/actions/workflows/cocina.yml';
 
 async function ultimaEjecucion(tarea) {
-  const r = await fetch(API + tarea + '/runs?event=workflow_dispatch&per_page=1', {
+  const r = await fetch(API_ROBOT + tarea + '/runs?event=workflow_dispatch&per_page=1', {
     headers: { Authorization: 'Bearer ' + llaveRobot(), Accept: 'application/vnd.github+json' }, cache: 'no-store'
   });
   if (r.status === 401) throw new Error('La llave no es válida o ha caducado. Crea otra y pégala en Ajustes.');
@@ -146,12 +178,13 @@ async function lanzarActualizacion(alAvanzar) {
 }
 
 // Despierta una tarea del robot y espera a que termine. true si salió bien.
-async function lanzarTarea(tarea, alAvanzar, conFases) {
+// «entradas»: lo que necesita la tarea (p. ej. tu carpeta y los días de Mi cocina).
+async function lanzarTarea(tarea, alAvanzar, conFases, entradas, minutos) {
   const antes = await ultimaEjecucion(tarea);
-  const r = await fetch(API + tarea + '/dispatches', {
+  const r = await fetch(API_ROBOT + tarea + '/dispatches', {
     method: 'POST',
     headers: { Authorization: 'Bearer ' + llaveRobot(), Accept: 'application/vnd.github+json' },
-    body: JSON.stringify({ ref: 'main' }),
+    body: JSON.stringify(entradas ? { ref: 'main', inputs: entradas } : { ref: 'main' }),
     cache: 'no-store'
   });
   if (r.status === 401) throw new Error('La llave no es válida o ha caducado. Crea otra y pégala en Ajustes.');
@@ -159,7 +192,7 @@ async function lanzarTarea(tarea, alAvanzar, conFases) {
   if (!r.ok) throw new Error('GitHub respondió con un error (' + r.status + ').');
 
   // Vamos mirando en qué paso está el robot (los pasos son los de preparar-dias.yml)
-  const limite = Date.now() + 3 * 60 * 1000;
+  const limite = Date.now() + (minutos || 3) * 60 * 1000;
   while (Date.now() < limite) {
     await new Promise((listo) => setTimeout(listo, 3000));
     const ahora = await ultimaEjecucion(tarea);
@@ -173,7 +206,7 @@ async function lanzarTarea(tarea, alAvanzar, conFases) {
 // ¿Por qué paso va? Garmin → calendarios → terminando
 async function faseDe(idEjecucion) {
   try {
-    const datos = await pedir('/actions/runs/' + idEjecucion + '/jobs');
+    const datos = await pedirRobot('/actions/runs/' + idEjecucion + '/jobs');
     const pasos = ((datos.jobs || [])[0] || {}).steps || [];
     const paso = (nombre) => pasos.find((p) => p.name === nombre) || {};
     if (paso('Apuntar tu Garmin en el diario').status !== 'completed') return 'garmin';

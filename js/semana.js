@@ -74,6 +74,13 @@ function estadoDelDia(entrada) {
 // ------------------------------------------------------------
 let semanaVista = null;
 
+// Cómo se llama en Semana el día en que tu pareja trabaja y te quedas con la peque
+// (perfil → calendarios → el de «pareja» → «etiqueta»; si no, como siempre)
+function etiquetaGuardiaPareja() {
+  const pareja = ((datosRobot && datosRobot.perfil.calendarios) || []).find((c) => c.papel === 'pareja');
+  return (pareja && pareja.etiqueta) || 'Ella de guardia';
+}
+
 // Todas las semanas del plan, en orden: las que ya tienen sus días
 // y, detrás, las que aún no (se colocan con el calendario de febrero)
 function todasLasSemanas() {
@@ -202,7 +209,7 @@ function pintarSemana() {
     return '<div class="dia-semana tocable' + (esHoy ? ' hoy' : '') + '" data-fecha="' + e.fecha + '" role="button" tabindex="0">' +
       '<div class="dia-fecha"><div class="dia-nombre">' + DIAS_CORTOS[d.getDay()] + '</div><div class="dia-numero">' + d.getDate() + '</div></div>' +
       '<div class="dia-cuerpo"><span class="chip-dia ' + tipo.clase + '">' + tipo.texto + '</span>' +
-      (real && real.td && real.turno !== 'Libre' ? ' <span class="chip-dia chip-bebe">Ella de guardia</span>' : '') +
+      (real && real.td && real.turno !== 'Libre' ? ' <span class="chip-dia chip-bebe">' + escapar(etiquetaGuardiaPareja()) + '</span>' : '') +
       (real && real.cambio ? ' <span class="chip-dia chip-cambio">Cambio</span>' : '') +
       resumenDelDia(e) + '</div>' +
       '<div class="dia-estado ' + estado + '" aria-label="' + (estado === 'hecho' ? 'Hecho' : (estado === 'parcial' ? 'A medias' : 'Pendiente')) + '">' + marca + '</div>' +
@@ -213,6 +220,13 @@ function pintarSemana() {
     : '');
   // Al tocar un día, se abre entero
   caja.querySelectorAll('[data-fecha]').forEach((el) => el.addEventListener('click', () => abrirDia(el.dataset.fecha)));
+  // Mi cocina: menús y lista de la compra de esta semana (si tu plan lleva dieta)
+  if (datosRobot.perfil.dieta && semana.dias[6].fecha >= hoyIso) {
+    caja.insertAdjacentHTML('beforeend', '<button class="secundario boton-cocina" id="boton-abrir-cocina">' +
+      '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11h16a8 8 0 0 1-16 0Z"/><path d="M8 7c0-1.5 1-2 1-3.5M12 7c0-1.5 1-2 1-3.5M16 7c0-1.5 1-2 1-3.5"/></svg>' +
+      '<span>Mi cocina: menús y lista de la compra</span></button>');
+    $('boton-abrir-cocina').addEventListener('click', () => abrirCocina(semana.dias.map((d) => d.fecha)));
+  }
 }
 
 // ------------------------------------------------------------
@@ -253,11 +267,14 @@ function htmlDieta(real, entrada) {
     '</div>';
 }
 
-// «Crear menú»: aquí, en la ficha de cada día, para hacer los menús con tiempo y organizar la compra.
-// Llega con «Mi cocina» (necesita la llave de la API de Claude).
+// «Crear menú»: en la ficha de cada día (y en «Lo que comes hoy»), para hacer los menús
+// con tiempo y organizar la compra. Lo hace el robot con la API de Claude (js/cocina.js).
 function botonMenu(iso) {
   if (iso < fechaISO(new Date())) return '';
-  return '<button class="secundario boton-menu" onclick="event.stopPropagation(); tostada(\'El menú llega con «Mi cocina»: Claude lo hará con las macros de este día y te sacará la lista de la compra de la semana.\')">Crear el menú de este día</button>';
+  if (!robotPiensa()) {
+    return '<button class="secundario boton-menu" onclick="event.stopPropagation(); tostada(\'Mi cocina se enciende cuando el robot tenga la llave de la API de Claude.\')">Crear el menú de este día</button>';
+  }
+  return '<button class="secundario boton-menu" data-menu="' + iso + '">Crear el menú de este día</button>';
 }
 
 function abrirDia(iso, opciones) {
@@ -296,6 +313,7 @@ function abrirDia(iso, opciones) {
   $('dia-cuerpo').innerHTML = '<div class="linea-dia">' + html + '</div>';
   conectarBotones($('dia-cuerpo'));
   activarBotonesReloj($('dia-cuerpo'));
+  activarBotonesMenu($('dia-cuerpo'));
 
   // Solo para mirar: los botones de apuntar se quedan en Hoy
   $('dia-cuerpo').querySelectorAll('.botones-sesion').forEach((b) => {

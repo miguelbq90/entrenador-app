@@ -65,6 +65,7 @@ function irA(nombre) {
   if (nombre === 'semana') { semanaVista = null; pintarSemana(); } // al entrar, siempre la semana de hoy
   if (nombre === 'progreso') pintarProgreso();
   if (nombre === 'plan') pintarPlan();
+  if (nombre === 'amigos') pintarAmigos();
 }
 document.querySelectorAll('.barra button').forEach((b) => b.addEventListener('click', () => irA(b.dataset.ir)));
 
@@ -88,6 +89,10 @@ function anillo(valor, proporcion, color) {
 function pintarAjustes() {
   $('campo-nombre').value = libreta.leer('nombre') || '';
   $('campo-usuario').value = usuarioRobot();
+  $('campo-caja').value = cajaRobot();
+  pintarCompartir();
+  // Desde la bienvenida (aún sin plan) no hay barra de abajo: este botón te devuelve
+  $('boton-volver-bienvenida').classList.toggle('oculto', !(datosRobot && !datosRobot.plan));
   $('estado-robot-texto').textContent = conectado() ? 'Conectada a tu robot' : 'Sin conectar';
   $('estado-robot-punto').className = 'punto ' + (conectado() ? 'ok' : '');
   $('bloque-conectar').classList.toggle('oculto', conectado());
@@ -122,14 +127,21 @@ $('campo-nombre').addEventListener('change', (e) => {
 $('boton-conectar').addEventListener('click', async () => {
   const llave = $('campo-llave').value.trim();
   const usuario = $('campo-usuario').value.trim().toLowerCase() || 'miguel';
+  const caja = $('campo-caja').value.trim() || ROBOT;
   $('error-robot').classList.add('oculto');
   if (!/^[a-z0-9-]{1,30}$/.test(usuario)) {
     $('error-robot').textContent = 'El nombre de la carpeta solo puede tener letras minúsculas, números y guiones.';
     $('error-robot').classList.remove('oculto');
     return;
   }
+  if (!/^[A-Za-z0-9-]{1,39}\/[A-Za-z0-9._-]{1,100}$/.test(caja)) {
+    $('error-robot').textContent = 'La caja se escribe así: dueño/nombre (por ejemplo, miguelbq90/entrenador-cerebro).';
+    $('error-robot').classList.remove('oculto');
+    return;
+  }
   libreta.escribir('llaveRobot', llave);
   libreta.escribir('usuarioRobot', usuario);
+  if (caja === ROBOT) libreta.borrar('cajaRobot'); else libreta.escribir('cajaRobot', caja);
   try {
     await probarConexion();
     $('campo-llave').value = '';
@@ -147,6 +159,71 @@ $('boton-desconectar').addEventListener('click', () => {
     libreta.borrar('llaveRobot');
     pintarAjustes();
     recargarRobot();
+  }
+});
+
+// Amigos: con quién compartes tus carreras y tu gym (lo copia el robot a su caja).
+// Aquí puedes dejar de compartir, y volver a hacerlo, cuando quieras.
+function pintarCompartir() {
+  const tarjeta = $('tarjeta-compartir');
+  const p = datosRobot && datosRobot.perfil;
+  const conf = (p && p.amigos) || null;
+  if (!conf) { tarjeta.classList.add('oculto'); return; }
+  tarjeta.classList.remove('oculto');
+  const amigos = (datosRobot.amigos && datosRobot.amigos.amigos) || {};
+  const nombres = (lista) => lista.map((c) => (amigos[c] && amigos[c].nombre) || c).join(', ');
+  const con = conf.comparto_con || [];
+  if (con.length) {
+    $('texto-compartir').textContent = 'Compartes tus carreras y tu gym (fecha, km, minutos y ritmo) con: ' + nombres(con) + '. Nada de tu dieta ni de tu calendario.';
+    $('boton-compartir').textContent = 'Dejar de compartir';
+  } else {
+    $('texto-compartir').textContent = 'Ahora no compartes tus entrenos con nadie.';
+    $('boton-compartir').textContent = (conf.antes || []).length ? 'Volver a compartir con ' + nombres(conf.antes) : '';
+  }
+  $('boton-compartir').classList.toggle('oculto', !$('boton-compartir').textContent);
+}
+
+$('boton-compartir').addEventListener('click', async () => {
+  const boton = $('boton-compartir');
+  boton.disabled = true;
+  try {
+    const ruta = 'usuarios/' + usuarioRobot() + '/perfil.json';
+    const { datos, sha } = await leerArchivo(ruta);
+    const conf = datos.amigos || {};
+    if ((conf.comparto_con || []).length) { conf.antes = conf.comparto_con; conf.comparto_con = []; }
+    else { conf.comparto_con = conf.antes || []; delete conf.antes; }
+    datos.amigos = conf;
+    await guardarArchivo(ruta, datos, sha, 'Amigos: ' + (conf.comparto_con.length ? 'vuelve a compartir' : 'deja de compartir'));
+    datosRobot.perfil = datos;
+    pintarCompartir();
+    tostada(conf.comparto_con.length ? 'Listo: vuelves a compartir tus entrenos.' : 'Listo: ya no compartes tus entrenos. Tus amigos dejarán de verlos en un rato.');
+  } catch (e) {
+    alert('No se pudo cambiar: ' + e.message);
+  } finally {
+    boton.disabled = false;
+  }
+});
+
+// Sugerencias: se guardan en tu caja (sugerencias.json) para quien hace la app
+$('boton-sugerencia').addEventListener('click', async () => {
+  const texto = $('campo-sugerencia').value.trim();
+  if (!texto) return;
+  if (!conectado()) { alert('Conecta antes la app con tu robot.'); return; }
+  const boton = $('boton-sugerencia');
+  boton.disabled = true;
+  try {
+    const ruta = 'usuarios/' + usuarioRobot() + '/sugerencias.json';
+    const previo = await leerSiHay(ruta);
+    const lista = (previo && Array.isArray(previo.datos.sugerencias)) ? previo.datos.sugerencias : [];
+    lista.push({ fecha: new Date().toISOString(), version: VERSION, texto });
+    await guardarArchivo(ruta, { _que_es: 'Las sugerencias que se envían desde Ajustes de la app.', sugerencias: lista },
+      previo ? previo.sha : undefined, 'Sugerencia desde la app');
+    $('campo-sugerencia').value = '';
+    tostada('¡Gracias! Tu sugerencia ha llegado.');
+  } catch (e) {
+    alert('No se pudo enviar: ' + e.message);
+  } finally {
+    boton.disabled = false;
   }
 });
 
@@ -277,3 +354,4 @@ $('boton-actualizar').addEventListener('click', actualizarAhora);
 
 // Las flechas de Semana (su lógica está en semana.js)
 prepararSemana();
+prepararCocina();
