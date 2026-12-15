@@ -865,3 +865,8 @@ button.opcion.sesion-nota small { font-weight: 500; font-size: 13px; color: var(
 .bloque-pareja { display: flex; flex-direction: column; gap: 6px; }
 .pareja-eventos { font-weight: 500; }
 .pareja-eventos b { display: block; font-weight: 700; margin-bottom: 2px; }
+
+/* Tus gustos (Mi cocina) */
+#cocina-cuerpo .entrenador-paso { margin-bottom: 14px; }
+.encuesta-opciones.gustos-rejilla { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.encuesta-opciones.gustos-rejilla .opcion { min-height: 52px; }

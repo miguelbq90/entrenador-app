@@ -5,9 +5,16 @@
 //  La app enseña la ventana de novedades una sola vez por versión.
 // =============================================================
 
-const VERSION = '2.3.6';
+const VERSION = '2.3.7';
 
 const NOVEDADES = [
+  {
+    version: '2.3.7',
+    fecha: '15 de diciembre de 2026',
+    cambios: [
+      { icono: 'porque', titulo: 'Tus gustos en Mi cocina', texto: 'Antes del primer menú, la app te pregunta qué platos te apetecen (calientes de cuchara, fríos, rápidos…), cuánto tiempo tienes para cocinar, lo que no te gusta y lo que quieras con tus palabras. Los cambias cuando quieras en Semana → Mi cocina → «Tus gustos para los menús».' }
+    ]
+  },
   {
     version: '2.3.6',
     fecha: '15 de diciembre de 2026',
