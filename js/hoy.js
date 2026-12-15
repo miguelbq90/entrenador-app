@@ -415,14 +415,26 @@ function paraOtroDia(texto) {
 
 // Tu día según vuestros calendarios (cuando el robot ya lo ha preparado).
 // etiqueta = lo que sale a la izquierda de la primera fila («Hoy» en la pantalla Hoy)
+// «Miguel trabaja desde las 20:30» / «… hasta las 8:30 y desde las 20:30»
+function textoPareja(p) { return p.etiqueta + ' ' + p.tramos.join(' y '); }
+// Cómo se llama a tu pareja en las frases («tu mujer», «Miguel»…)
+function nombrePareja() {
+  const c = ((datosRobot && datosRobot.perfil && datosRobot.perfil.calendarios) || []).find((x) => x.papel === 'pareja');
+  return (c && c.de) || 'tu pareja';
+}
+
 function htmlDiaReal(real, iso, etiqueta) {
   const esHoy = iso === fechaISO(new Date());
   const frase = (t) => escapar(esHoy ? t : paraOtroDia(t));
   const colorTurno = real.td && real.turno === 'Libre' ? 'bebe' : (real.turno === 'Libre' ? 'libre' : 'noche');
   let html = filaLinea(etiqueta === undefined ? 'Hoy' : etiqueta, 'var(--' + colorTurno + ')', '<div class="bloque-' + colorTurno + '">' + frase(real.frase) + '</div>');
   if (real.cambio) html += filaLinea('', 'var(--noche)', '<div class="bloque-cambio">' + frase(real.cambio) + '</div>');
+  // Cuándo trabaja tu pareja (si su calendario lo comparte): «Miguel trabaja desde las 20:30»
+  if (real.pareja && real.pareja.tramos && real.pareja.tramos.length) {
+    html += filaLinea('', 'var(--bebe)', '<div class="bloque-pareja">' + escapar(textoPareja(real.pareja)) + '</div>');
+  }
   if (real.td && real.turno !== 'Libre') {
-    html += filaLinea('', 'var(--bebe)', '<div class="bloque-bebe">Además tu mujer está de guardia. Descanso total de entreno.</div>');
+    html += filaLinea('', 'var(--bebe)', '<div class="bloque-bebe">Además ' + escapar(nombrePareja()) + ' está de guardia. Descanso total de entreno.</div>');
   }
   if (!real.td) {
     real.sesiones.forEach((s) => { html += filaSesion(s, iso); });

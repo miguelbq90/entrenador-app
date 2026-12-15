@@ -858,3 +858,7 @@ button.opcion.sesion-nota small { font-weight: 500; font-size: 13px; color: var(
 .peso-cifra { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; color: var(--suave); }
 .peso-cifra b { font-size: 30px; color: var(--texto); font-variant-numeric: tabular-nums; }
 .peso-cifra .nota { flex-basis: 100%; }
+
+/* Cuándo trabaja tu pareja (si su calendario lo comparte) */
+.bloque-pareja { padding: 10px 14px; border-radius: 14px; font-size: 14px; font-weight: 600; background: var(--lila-fondo); color: var(--lila-texto); }
+.dia-plan.dia-pareja { color: var(--lila-texto); font-size: 13px; font-weight: 600; }
