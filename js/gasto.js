@@ -7,8 +7,8 @@
 //  Lo cobrado de verdad está siempre en la Console de Claude.
 // =============================================================
 
-const NOMBRE_TAREA = { menus: 'Menús', plan: 'Planes nuevos', entrenador: 'Tu entrenador', pruebas: 'Pruebas' };
-const NOMBRE_UNA_VEZ = { menus: 'Menús', plan: 'Plan nuevo', entrenador: 'Revisión del entrenador', pruebas: 'Pruebas' };   // en «Los últimos gastos»
+const NOMBRE_TAREA = { menus: 'Menús', plan: 'Planes nuevos', entrenador: 'Revisiones del entrenador', charla: 'Charla con el entrenador', pruebas: 'Pruebas' };
+const NOMBRE_UNA_VEZ = { menus: 'Menús', plan: 'Plan nuevo', entrenador: 'Revisión del entrenador', charla: 'Charla con el entrenador', pruebas: 'Pruebas' };   // en «Los últimos gastos»
 
 function dolares(x) {
   const n = Number(x) || 0;
