@@ -5,9 +5,16 @@
 //  La app enseña la ventana de novedades una sola vez por versión.
 // =============================================================
 
-const VERSION = '2.4.0';
+const VERSION = '2.4.1';
 
 const NOVEDADES = [
+  {
+    version: '2.4.1',
+    fecha: '16 de diciembre de 2026',
+    cambios: [
+      { icono: 'charla', titulo: 'Tu entrenador lo resuelve', texto: 'Si algo no encaja, tu entrenador decide el mejor día, te explica por qué y te deja el cambio preparado en la charla. Pulsas «Aplicar» y queda hecho, también en tu reloj.' }
+    ]
+  },
   {
     version: '2.4.0',
     fecha: '16 de diciembre de 2026',
