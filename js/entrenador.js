@@ -41,6 +41,13 @@ function htmlCambiosPropuesta(p) {
       '<div class="cambio-nuevo">' + escapar(c.nuevo) + '</div>' +
       (c.por_que ? '<div class="nota">' + escapar(c.por_que) + '</div>' : '') + '</li>');
   });
+  // Cambios de día que decide tu entrenador (en la charla)
+  (p.movimientos || []).forEach((m) => {
+    filas.push('<li><div class="cambio-cabeza">' + (m.clave === 'carrera' ? 'Carrera' : 'Gimnasio') + ' · cambio de día</div>' +
+      '<div class="cambio-antes">' + escapar(diaBonito(m.desde)) + '</div>' +
+      '<div class="cambio-nuevo">' + escapar(diaBonito(m.a)) + (m.hora ? ' a las ' + escapar(m.hora) : '') + ' · ' + escapar(m.detalle) + '</div>' +
+      (m.por_que ? '<div class="nota">' + escapar(m.por_que) + '</div>' : '') + '</li>');
+  });
   (p.ritmos || []).forEach((r) => {
     filas.push('<li><div class="cambio-cabeza">Ritmo · ' + escapar(r.nombre) + '</div>' +
       '<div class="cambio-antes">' + escapar(r.antes) + ' /km</div>' +
