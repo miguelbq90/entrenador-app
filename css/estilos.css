@@ -870,3 +870,74 @@ button.opcion.sesion-nota small { font-weight: 500; font-size: 13px; color: var(
 #cocina-cuerpo .entrenador-paso { margin-bottom: 14px; }
 .encuesta-opciones.gustos-rejilla { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .encuesta-opciones.gustos-rejilla .opcion { min-height: 52px; }
+
+/* =============================================================
+   2.4 · Habla con tu entrenador (la charla)
+   ============================================================= */
+#pantalla-entrenador { min-height: 100dvh; box-sizing: border-box; padding-bottom: calc(env(safe-area-inset-bottom) + 88px); }
+.charla-hilo { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.charla-dia { align-self: center; margin: 14px 0 4px; font-size: 12px; font-weight: 700; color: var(--tenue); }
+.charla-fila { display: flex; flex-direction: column; max-width: 86%; margin-top: 8px; }
+.charla-fila.yo { align-self: flex-end; align-items: flex-end; }
+.charla-fila.entrenador { align-self: flex-start; align-items: flex-start; }
+.charla-fila.con-propuesta { max-width: 100%; }
+.burbuja { padding: 10px 14px; border-radius: 20px; font-size: 16px; line-height: 1.45; overflow-wrap: anywhere; color: var(--texto); }
+.burbuja.de-entrenador { background: var(--superficie); border: 1px solid var(--borde); border-bottom-left-radius: 6px; }
+.burbuja.de-yo { background: var(--acento-fondo); border: 1px solid var(--acento-borde); border-bottom-right-radius: 6px; }
+.burbuja.fallo { background: var(--rojo-fondo); border-color: var(--rojo-borde); }
+.burbuja.aviso { background: var(--ambar-fondo); border-color: var(--ambar); }
+.charla-pie { margin: 3px 8px 0; font-size: 11px; color: var(--tenue); font-variant-numeric: tabular-nums; }
+.charla-fila button.charla-reintentar { min-height: 36px; padding: 4px 8px; font-size: 13px; }
+
+/* «Está escribiendo»: tres puntos que laten */
+.burbuja.escribiendo { display: inline-flex; align-items: center; gap: 5px; padding: 15px 16px; }
+.burbuja.escribiendo span { width: 7px; height: 7px; border-radius: 50%; background: var(--suave); animation: latido 1.2s infinite ease-in-out; }
+.burbuja.escribiendo span:nth-child(2) { animation-delay: 0.15s; }
+.burbuja.escribiendo span:nth-child(3) { animation-delay: 0.3s; }
+@keyframes latido { 0%, 70%, 100% { opacity: 0.3; transform: none; } 35% { opacity: 1; transform: translateY(-3px); } }
+@media (prefers-reduced-motion: reduce) { .burbuja.escribiendo span { animation: none; opacity: 0.6; } }
+
+.charla-sugerencias { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.charla-sugerencias button { width: auto; min-height: 40px; padding: 8px 14px; border-radius: 20px; font-size: 14px; }
+.charla-espera { align-self: center; margin-top: 12px; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; }
+.charla-espera p { margin: 0; }
+.charla-espera button { width: auto; }
+
+/* La propuesta, dentro de la burbuja */
+.charla-propuesta { margin-top: 10px; display: flex; flex-direction: column; gap: 10px; }
+.charla-propuesta .nota { margin: 0; }
+.charla-propuesta.hecha { gap: 6px; }
+.charla-estado { font-size: 13px; font-weight: 700; color: var(--suave); }
+.charla-estado.aplicada { color: var(--menta); }
+
+/* La caja para escribir: siempre a mano, encima de la barra de abajo */
+.charla-escribir {
+  position: sticky; bottom: calc(env(safe-area-inset-bottom) + 88px); z-index: 5;
+  display: flex; flex-direction: column; gap: 6px; margin: 0 -4px; padding: 14px 4px 0;
+  background: linear-gradient(to bottom, transparent, var(--fondo) 14px);
+}
+.charla-escribir .nota { margin: 0; text-align: center; }
+.charla-caja {
+  display: flex; align-items: flex-end; gap: 8px; padding: 5px 5px 5px 16px;
+  background: var(--superficie); border: 1px solid var(--borde-fuerte); border-radius: 24px;
+}
+.charla-caja:focus-within { border-color: var(--acento); }
+.charla-caja textarea:not(.caja-llave) {
+  flex: 1; min-height: 0; max-height: 140px; padding: 9px 0; border: 0; border-radius: 0;
+  background: transparent; resize: none; outline: none; line-height: 1.4;
+}
+.charla-caja textarea:disabled { opacity: 0.5; }
+#charla-enviar { width: 40px; height: 40px; min-height: 40px; padding: 0; border-radius: 20px; flex-shrink: 0; }
+#charla-enviar:disabled { opacity: 0.3; }
+body.escribiendo .barra { display: none; }
+body.escribiendo #pantalla-entrenador { padding-bottom: calc(env(safe-area-inset-bottom) + 10px); }
+body.escribiendo .charla-escribir { bottom: calc(env(safe-area-inset-bottom) + 8px); }
+
+/* Seis pestañas abajo: un poco más de sitio para cada una */
+.barra { left: 8px; right: 8px; padding: 0 4px; }
+.barra button { min-width: 0; font-size: 11px; letter-spacing: -0.1px; position: relative; }
+.barra button.con-aviso::after {
+  content: ''; position: absolute; top: 6px; left: calc(50% + 8px);
+  width: 9px; height: 9px; border-radius: 50%; background: var(--acento); border: 2px solid var(--superficie);
+}
+.barra button.activa.con-aviso::after { display: none; }

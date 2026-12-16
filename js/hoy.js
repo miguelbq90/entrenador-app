@@ -674,4 +674,6 @@ async function recargarRobot() {
   pintarSemana();
   if ($('pantalla-progreso').classList.contains('activa')) pintarProgreso();
   if ($('pantalla-plan').classList.contains('activa')) pintarPlan();
+  if ($('pantalla-entrenador').classList.contains('activa')) pintarCharla();
+  marcarPestanaCharla();
 }

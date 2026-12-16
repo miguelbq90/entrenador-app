@@ -19,7 +19,8 @@ const ICONOS = {
   semana: '<rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 9h18M8 2v4M16 2v4"/>',
   porque: '<path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1V17h6v-.2c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2z"/>',
   reloj: '<rect x="6" y="6" width="12" height="12" rx="3"/><path d="M9 6 10 2h4l1 4M9 18l1 4h4l1-4M12 9.5V12l1.5 1.5"/>',
-  avisos: '<path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/>'
+  avisos: '<path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/>',
+  charla: '<path d="M20.5 11.5a8 8 0 0 1-11.7 7.1L3.5 20l1.4-4.9A8 8 0 1 1 20.5 11.5z"/><path d="M8.5 11.5h.01M12.5 11.5h.01M16.5 11.5h.01"/>'
 };
 function svgIcono(nombre) {
   return '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" ' +
@@ -66,6 +67,8 @@ function irA(nombre) {
   if (nombre === 'progreso') pintarProgreso();
   if (nombre === 'plan') pintarPlan();
   if (nombre === 'amigos') pintarAmigos();
+  if (nombre === 'entrenador') abrirCharla();
+  marcarPestanaCharla();
 }
 document.querySelectorAll('.barra button').forEach((b) => b.addEventListener('click', () => irA(b.dataset.ir)));
 

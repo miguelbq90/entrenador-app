@@ -13,13 +13,13 @@
   <meta name="color-scheme" content="dark light">
   <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0E1116">
   <meta name="theme-color" media="(prefers-color-scheme: light)" content="#F5F6F8">
-  <link rel="apple-touch-icon" href="icon-180.png?v=2.3.7">
+  <link rel="apple-touch-icon" href="icon-180.png?v=2.4.0">
 
   <!-- Letra: Big Shoulders (la de los dorsales y los marcadores) e Instrument Sans para leer -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;700;800;900&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/estilos.css?v=2.3.7">
+  <link rel="stylesheet" href="css/estilos.css?v=2.4.0">
 </head>
 <body>
 
@@ -260,6 +260,24 @@
     <button type="button" class="enlace bienvenida-ajustes" onclick="irA('ajustes')">Ajustes</button>
   </section>
 
+  <!-- ================== TU ENTRENADOR (la charla) ================== -->
+  <section class="pantalla" id="pantalla-entrenador">
+    <div>
+      <div class="antetitulo">Tu charla, en tu caja privada</div>
+      <h1>Tu entrenador</h1>
+    </div>
+    <div class="charla-hilo" id="charla-hilo" aria-live="polite"></div>
+    <form class="charla-escribir oculto" id="charla-escribir">
+      <p class="nota oculto" id="charla-tope"></p>
+      <div class="charla-caja">
+        <textarea id="charla-texto" rows="1" maxlength="1000" placeholder="Escríbele a tu entrenador" aria-label="Escríbele a tu entrenador"></textarea>
+        <button type="submit" id="charla-enviar" aria-label="Enviar" disabled>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/></svg>
+        </button>
+      </div>
+    </form>
+  </section>
+
   <!-- ================== AMIGOS ================== -->
   <section class="pantalla" id="pantalla-amigos">
     <div class="cabecera">
@@ -393,6 +411,8 @@
       <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l5-5 4 3 8-8"/><path d="M15 7h5v5"/></svg>Progreso</button>
     <button data-ir="plan">
       <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/></svg>Mi plan</button>
+    <button data-ir="entrenador">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 11.5a8 8 0 0 1-11.7 7.1L3.5 20l1.4-4.9A8 8 0 1 1 20.5 11.5z"/><path d="M8.5 11.5h.01M12.5 11.5h.01M16.5 11.5h.01"/></svg>Entrenador</button>
     <button data-ir="amigos">
       <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.6"/><path d="M16.5 14.6c2.6.2 4.4 1.8 5 4.4"/></svg>Amigos</button>
   </nav>
@@ -447,19 +467,6 @@
     </div>
   </div>
 
-  <!-- ================ TU ENTRENADOR: cuéntale cómo te fue ================ -->
-  <div class="velo" id="velo-entrenador">
-    <div class="hoja" role="dialog" aria-labelledby="entrenador-titulo">
-      <div class="asa"></div>
-      <div>
-        <div class="antetitulo">Tu entrenador lo tendrá en cuenta</div>
-        <h1 id="entrenador-titulo" style="margin: 4px 0 0">¿Cómo te fue?</h1>
-      </div>
-      <div id="entrenador-cuerpo"></div>
-      <button id="boton-cerrar-entrenador" class="secundario">Cerrar</button>
-    </div>
-  </div>
-
   <!-- ================ ¿POR QUÉ NO SALIÓ? (al marcar Fallo) ================ -->
   <div class="velo" id="velo-fallo">
     <div class="hoja" role="dialog" aria-labelledby="fallo-titulo">
@@ -475,21 +482,22 @@
   </div>
 
   <!-- Las piezas de la app, en este orden -->
-  <script src="js/version.js?v=2.3.7"></script>
-  <script src="js/avisos.js?v=2.3.7"></script>
-  <script src="js/robot.js?v=2.3.7"></script>
-  <script src="js/hoy.js?v=2.3.7"></script>
-  <script src="js/semana.js?v=2.3.7"></script>
-  <script src="js/recolocar.js?v=2.3.7"></script>
-  <script src="js/progreso.js?v=2.3.7"></script>
-  <script src="js/miplan.js?v=2.3.7"></script>
-  <script src="js/bienvenida.js?v=2.3.7"></script>
-  <script src="js/amigos.js?v=2.3.7"></script>
-  <script src="js/cocina.js?v=2.3.7"></script>
-  <script src="js/gasto.js?v=2.3.7"></script>
-  <script src="js/entrenador.js?v=2.3.7"></script>
-  <script src="js/carga.js?v=2.3.7"></script>
-  <script src="js/app.js?v=2.3.7"></script>
-  <script src="js/aviso.js?v=2.3.7"></script>
+  <script src="js/version.js?v=2.4.0"></script>
+  <script src="js/avisos.js?v=2.4.0"></script>
+  <script src="js/robot.js?v=2.4.0"></script>
+  <script src="js/hoy.js?v=2.4.0"></script>
+  <script src="js/semana.js?v=2.4.0"></script>
+  <script src="js/recolocar.js?v=2.4.0"></script>
+  <script src="js/progreso.js?v=2.4.0"></script>
+  <script src="js/miplan.js?v=2.4.0"></script>
+  <script src="js/bienvenida.js?v=2.4.0"></script>
+  <script src="js/amigos.js?v=2.4.0"></script>
+  <script src="js/cocina.js?v=2.4.0"></script>
+  <script src="js/gasto.js?v=2.4.0"></script>
+  <script src="js/entrenador.js?v=2.4.0"></script>
+  <script src="js/charla.js?v=2.4.0"></script>
+  <script src="js/carga.js?v=2.4.0"></script>
+  <script src="js/app.js?v=2.4.0"></script>
+  <script src="js/aviso.js?v=2.4.0"></script>
 </body>
 </html>

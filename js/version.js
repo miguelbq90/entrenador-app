@@ -5,9 +5,17 @@
 //  La app enseña la ventana de novedades una sola vez por versión.
 // =============================================================
 
-const VERSION = '2.3.7';
+const VERSION = '2.4.0';
 
 const NOVEDADES = [
+  {
+    version: '2.4.0',
+    fecha: '16 de diciembre de 2026',
+    cambios: [
+      { icono: 'charla', titulo: 'Habla con tu entrenador', texto: 'Nueva pestaña abajo, «Entrenador». Escríbele como en un chat: cómo te has sentido, si algo te molesta, si necesitas cambiar un día… Conoce tu plan, lo que has hecho y tus próximos días. Contesta en alrededor de un minuto.' },
+      { icono: 'porque', titulo: 'Tú decides los cambios', texto: 'Si hace falta tocar el plan, te propone los cambios en la misma charla y no cambia nada hasta que pulsas «Aplicar». La charla se guarda solo en tu caja privada.' }
+    ]
+  },
   {
     version: '2.3.7',
     fecha: '15 de diciembre de 2026',

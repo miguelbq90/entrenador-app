@@ -86,7 +86,7 @@ async function leerSiHay(ruta) {
 async function cargarDatosUsuario() {
   const base = 'usuarios/' + usuarioRobot() + '/';
   const opcional = (n) => leerArchivo(base + n).catch(() => null);
-  const [perfil, plan, diario, dias, reloj, ajustes, menus, robot, amigos, encuesta, planEstado, entrenador, notasEntrenador, medidas] = await Promise.all([
+  const [perfil, plan, diario, dias, reloj, ajustes, menus, robot, amigos, encuesta, planEstado, entrenador, notasEntrenador, medidas, charla] = await Promise.all([
     leerArchivo(base + 'perfil.json'),
     // Quien acaba de entrar aún no tiene plan: la app le enseña la bienvenida con la encuesta
     leerSiHay(base + 'plan.json'),
@@ -109,14 +109,16 @@ async function cargarDatosUsuario() {
     // Tu entrenador: lo que te propone, lo que le has contado y tu báscula de los domingos
     opcional('entrenador.json'),
     opcional('notas-entrenador.json'),
-    opcional('medidas.json')
+    opcional('medidas.json'),
+    // La charla con tu entrenador (pestaña «Entrenador»)
+    opcional('charla.json')
   ]);
   return { perfil: perfil.datos, plan: plan ? plan.datos : null, diario: diario ? diario.datos : [], shaDiario: diario ? diario.sha : undefined,
            dias: dias ? dias.datos : null, reloj: reloj ? reloj.datos : null, ajustes: ajustes ? ajustes.datos : null,
            menus: menus ? menus.datos : null, robot: robot ? robot.datos : null, amigos: amigos ? amigos.datos : null,
            encuesta: encuesta ? encuesta.datos : null, planEstado: planEstado ? planEstado.datos : null,
            entrenador: entrenador ? entrenador.datos : null, notasEntrenador: notasEntrenador ? notasEntrenador.datos : null,
-           medidas: medidas ? medidas.datos : null };
+           medidas: medidas ? medidas.datos : null, charla: charla ? charla.datos : null };
 }
 
 // Apunta en el diario cómo fue una sesión. Si otro aparato guardó a la vez, lo reintenta una vez.

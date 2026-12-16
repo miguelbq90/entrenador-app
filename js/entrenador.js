@@ -1,21 +1,14 @@
 // =============================================================
 //  TU ENTRENADOR
-//  · En Mi plan: lo que te propone tu entrenador (Claude) y el botón
-//    para contarle cómo te fue una sesión («Me sobró», «No llegué»…).
+//  · En Mi plan: lo que te propone tu entrenador (Claude). Para hablar
+//    con él está la pestaña «Entrenador» (js/charla.js).
 //  · En Hoy, los domingos: la báscula. Al apuntar el peso, tu
 //    entrenador revisa tu semana.
 //  · En Progreso: cómo va tu peso.
 //  Claude solo PROPONE (robot/entrenador.py): nada cambia en tu plan
-//  hasta que pulsas «Aplicar». Lo que le cuentas va a tu caja
-//  (notas-entrenador.json) y tu peso también (medidas.json).
+//  hasta que pulsas «Aplicar». Tu peso va a tu caja (medidas.json).
 // =============================================================
 
-const SENSACIONES = [
-  { clave: 'sobro', texto: 'Me sobró' },
-  { clave: 'justo', texto: 'Justo' },
-  { clave: 'no-llegue', texto: 'No llegué' },
-  { clave: 'molestia', texto: 'Molestia o dolor' }
-];
 let entrenadorPensando = false;
 
 function datosEntrenador() { return (datosRobot && datosRobot.entrenador) || {}; }
@@ -86,7 +79,7 @@ function htmlEntrenador() {
       (p.respuesta ? '<p class="entrenador-respuesta">' + escapar(p.respuesta) + '</p>' : '') +
       (p.estado === 'aplicada' && htmlCambiosPropuesta(p) ? '<details class="tecnica"><summary>Lo que cambió</summary>' + htmlCambiosPropuesta(p) + '</details>' : '');
   } else {
-    cuerpo = '<p class="nota">Cuéntale cómo te ha ido una sesión (si te sobró, si no llegaste, si notaste algo) y te reajusta los próximos días. ' +
+    cuerpo = '<p class="nota">Cuéntale cómo te ha ido (si te sobró, si no llegaste, si notaste algo) y te propone cómo reajustar los próximos días. ' +
       'Los domingos, al apuntar tu peso, revisa tu semana.</p>';
   }
   if (pedido && pedido.estado === 'error' && (!p || pedido.cuando > (p.creada || ''))) {
@@ -94,13 +87,13 @@ function htmlEntrenador() {
   }
   if (sinLeer) cuerpo += '<p class="nota">' + (sinLeer === 1 ? 'Tienes 1 nota que aún no ha revisado.' : 'Tienes ' + sinLeer + ' notas que aún no ha revisado.') + '</p>';
   return '<div class="tarjeta entrenador" id="tarjeta-entrenador"><h2>Tu entrenador</h2>' + cuerpo +
-    '<button class="' + (p && p.estado === 'pendiente' ? 'secundario' : '') + '" id="entrenador-contar">Cuéntale cómo te fue</button>' +
+    '<button class="' + (p && p.estado === 'pendiente' ? 'secundario' : '') + '" id="entrenador-contar">Habla con tu entrenador</button>' +
     '<button class="enlace" id="entrenador-revisar">Pedirle que revise tu semana</button></div>';
 }
 
 function activarEntrenador(caja) {
   const b = (id) => caja.querySelector('#' + id);
-  if (b('entrenador-contar')) b('entrenador-contar').addEventListener('click', abrirEntrenador);
+  if (b('entrenador-contar')) b('entrenador-contar').addEventListener('click', () => irA('entrenador'));
   if (b('entrenador-revisar')) b('entrenador-revisar').addEventListener('click', (ev) => pedirRevision('revision', ev.currentTarget));
   if (b('entrenador-aplicar')) b('entrenador-aplicar').addEventListener('click', (ev) => aplicarPropuesta(ev.currentTarget));
   if (b('entrenador-descartar')) b('entrenador-descartar').addEventListener('click', (ev) => descartarPropuesta(ev.currentTarget));
@@ -130,6 +123,7 @@ async function pedirRevision(motivo, boton) {
     entrenadorPensando = false;
     if (boton && document.body.contains(boton)) { boton.disabled = false; boton.textContent = texto; }
     if ($('pantalla-plan').classList.contains('activa')) pintarPlan();
+    if ($('pantalla-entrenador').classList.contains('activa')) pintarCharla();
   }
 }
 
@@ -149,6 +143,7 @@ async function aplicarPropuesta(boton) {
   } finally {
     entrenadorPensando = false;
     if ($('pantalla-plan').classList.contains('activa')) pintarPlan();
+    if ($('pantalla-entrenador').classList.contains('activa')) pintarCharla();
   }
 }
 
@@ -166,6 +161,7 @@ async function descartarPropuesta(boton) {
     }
     datosRobot.entrenador = datos;
     pintarPlan();
+    if ($('pantalla-entrenador').classList.contains('activa')) pintarCharla();
     tostada('Vale: tu plan se queda como estaba.');
   } catch (err) {
     alert('No se pudo guardar: ' + err.message);
@@ -174,103 +170,7 @@ async function descartarPropuesta(boton) {
 }
 
 // ------------------------------------------------------------
-// 2. LA HOJA «¿CÓMO TE FUE?»
-// ------------------------------------------------------------
-let notaSesion = null, notaSensacion = null;
-
-// Las sesiones de los últimos días que se pueden comentar (lo que dice tu diario)
-function sesionesRecientes() {
-  const hoy = fechaISO(new Date());
-  const desde = new Date(); desde.setDate(desde.getDate() - 10);
-  const limite = fechaISO(desde);
-  return (datosRobot.diario || [])
-    .filter((d) => d.fecha >= limite && d.fecha <= hoy && ['hecho', 'extra', 'fallo'].includes(d.estado))
-    .sort((a, b) => (b.fecha + (b.hora || '')).localeCompare(a.fecha + (a.hora || '')))
-    .slice(0, 8)
-    .map((d) => {
-      // Lo que tocaba: lo del día de verdad (dias.json, con lo que moviste) y, si no, lo del plan
-      const real = diaReal(d.fecha);
-      const sesionReal = real && (real.sesiones || []).find((s) => s.clave === d.sesion && s.estado !== 'movida');
-      const { entrada } = buscarDia(datosRobot.plan, d.fecha);
-      const textoPlan = entrada && (d.sesion === 'carrera' ? entrada.carrera : d.sesion === 'gimnasio' ? entrada.gimnasio : '');
-      let delPlan = sesionReal && d.sesion !== 'padel' ? sesionReal.detalle : (textoPlan && !/^descanso/i.test(textoPlan) ? textoPlan : '');
-      if (delPlan.length > 90) delPlan = delPlan.slice(0, 88).replace(/\s+\S*$/, '') + '…';
-      const nombre = d.sesion === 'carrera' ? 'Carrera' : d.sesion === 'gimnasio' ? 'Gimnasio' : d.sesion === 'padel' ? 'Pádel'
-        : ((d.garmin && d.garmin.que) || 'Entreno');
-      return { clave: d.fecha + ':' + d.sesion, fecha: d.fecha, sesion: d.sesion, nombre: nombre, que: delPlan || nombre, fallo: d.estado === 'fallo' };
-    });
-}
-
-function abrirEntrenador() {
-  notaSesion = null; notaSensacion = null;
-  pintarHojaEntrenador();
-  $('velo-entrenador').classList.add('visible');
-}
-function cerrarEntrenador() { $('velo-entrenador').classList.remove('visible'); }
-
-function pintarHojaEntrenador() {
-  const sesiones = sesionesRecientes();
-  const opciones = sesiones.map((s) =>
-    '<button class="opcion sesion-nota' + (notaSesion === s.clave ? ' elegida' : '') + '" data-sesion="' + escapar(s.clave) + '">' +
-      '<span><b>' + escapar(diaCortoAmigo(s.fecha)) + ' · ' + escapar(s.nombre) + (s.fallo ? ' (no salió)' : '') + '</b>' +
-      (s.que !== s.nombre ? '<small>' + escapar(s.que) + '</small>' : '') + '</span></button>').join('') +
-    '<button class="opcion sesion-nota' + (notaSesion === 'general' ? ' elegida' : '') + '" data-sesion="general"><span><b>Algo general</b><small>No es de una sesión concreta</small></span></button>';
-  $('entrenador-cuerpo').innerHTML =
-    '<div class="entrenador-paso"><div class="entrenador-etiqueta">¿De qué sesión?</div><div class="lista-sesiones-nota">' + opciones + '</div></div>' +
-    '<div class="entrenador-paso"><div class="entrenador-etiqueta">¿Cómo fue?</div><div class="encuesta-opciones en-fila sensaciones">' +
-      SENSACIONES.map((s) => '<button class="opcion' + (notaSensacion === s.clave ? ' elegida' : '') + '" data-sensacion="' + s.clave + '">' + s.texto + '</button>').join('') +
-    '</div></div>' +
-    '<div class="entrenador-paso"><label class="entrenador-etiqueta" for="nota-texto">Cuéntaselo con tus palabras</label>' +
-      '<textarea id="nota-texto" rows="3" maxlength="800" placeholder="Por ejemplo: las series las hice sobrado, el último bloque podría haber hecho dos más"></textarea></div>' +
-    (notaSensacion === 'molestia' ? '<p class="nota">Si el dolor es fuerte o no se va en unos días, que te lo mire un fisio o tu médico. Tu entrenador te quitará intensidad mientras tanto.</p>' : '') +
-    '<button id="nota-enviar">Enviar y que me reajuste</button>' +
-    '<p class="nota">Tu entrenador mira lo que le cuentas, tu reloj y tu peso, y te propone cambios para los próximos 14 días. Tú decides si los aplicas.</p>';
-  const caja = $('entrenador-cuerpo');
-  const texto = $('nota-texto');
-  if (pintarHojaEntrenador.borrador) texto.value = pintarHojaEntrenador.borrador;
-  texto.addEventListener('input', () => { pintarHojaEntrenador.borrador = texto.value; });
-  caja.querySelectorAll('[data-sesion]').forEach((b) => b.addEventListener('click', () => { notaSesion = b.dataset.sesion; pintarHojaEntrenador(); }));
-  caja.querySelectorAll('[data-sensacion]').forEach((b) => b.addEventListener('click', () => {
-    notaSensacion = notaSensacion === b.dataset.sensacion ? null : b.dataset.sensacion; pintarHojaEntrenador();
-  }));
-  $('nota-enviar').addEventListener('click', enviarNota);
-}
-
-async function enviarNota() {
-  const texto = ($('nota-texto').value || '').trim();
-  if (!texto && !notaSensacion) { tostada('Marca cómo fue o escribe algo.'); return; }
-  const boton = $('nota-enviar');
-  boton.disabled = true; boton.textContent = 'Guardando…';
-  const s = sesionesRecientes().find((x) => x.clave === notaSesion);
-  const nota = {
-    id: new Date().toISOString(), creada: new Date().toISOString(),
-    fecha_sesion: s ? s.fecha : null, sesion: s ? s.sesion : null, que: s ? s.que : 'General',
-    sensacion: notaSensacion || '', texto: texto, leida: null
-  };
-  try {
-    const ruta = 'usuarios/' + usuarioRobot() + '/notas-entrenador.json';
-    for (let intento = 0; intento < 2; intento++) {
-      const { datos, sha } = (await leerSiHay(ruta)) || { datos: { _que_es: 'Lo que le cuentas a tu entrenador desde la app. El robot las lee al revisar (robot/entrenador.py).', notas: [] }, sha: undefined };
-      datos.notas = (datos.notas || []).concat([nota]).slice(-60);
-      try { await guardarArchivo(ruta, datos, sha, 'Entrenador: nota nueva'); datosRobot.notasEntrenador = datos; break; }
-      catch (err) { if (intento === 1) throw err; }
-    }
-  } catch (err) {
-    alert('No se pudo guardar: ' + err.message);
-    boton.disabled = false; boton.textContent = 'Enviar y que me reajuste';
-    return;
-  }
-  pintarHojaEntrenador.borrador = '';
-  $('entrenador-cuerpo').innerHTML = '<div class="entrenador-esperando"><span class="pensando" aria-hidden="true"></span>' +
-    '<p><b>Tu entrenador está mirando tus datos.</b></p><p class="nota">Suele tardar uno o dos minutos. Puedes cerrar esto: la propuesta saldrá en Mi plan.</p></div>';
-  if (!robotPiensa()) { cerrarEntrenador(); tostada('Nota guardada.'); return; }
-  const bien = await pedirRevision('notas', null);
-  cerrarEntrenador();
-  if (bien) irA('plan');
-}
-
-// ------------------------------------------------------------
-// 3. HOY: la báscula, solo los domingos
+// 2. HOY: la báscula, solo los domingos
 // ------------------------------------------------------------
 function domingoDeEstaSemana() {
   const d = new Date(); d.setHours(12, 0, 0, 0);
@@ -342,7 +242,7 @@ async function guardarPeso() {
 }
 
 // ------------------------------------------------------------
-// 4. PROGRESO: tu peso
+// 3. PROGRESO: tu peso
 // ------------------------------------------------------------
 function htmlPeso() {
   const pesos = ((datosRobot.medidas && datosRobot.medidas.peso) || []).slice(-12);
@@ -371,7 +271,7 @@ function htmlPeso() {
 }
 
 // ------------------------------------------------------------
-// 5. AJUSTES: la báscula de los domingos, sí o no
+// 4. AJUSTES: la báscula de los domingos, sí o no
 // ------------------------------------------------------------
 function pintarAjusteBascula() {
   const tarjeta = $('tarjeta-bascula');
@@ -408,5 +308,3 @@ async function cambiarBascula() {
 
 // (este archivo se carga antes que app.js, donde vive $: aquí, document.getElementById)
 document.getElementById('boton-bascula').addEventListener('click', cambiarBascula);
-document.getElementById('boton-cerrar-entrenador').addEventListener('click', cerrarEntrenador);
-document.getElementById('velo-entrenador').addEventListener('click', (ev) => { if (ev.target.id === 'velo-entrenador') cerrarEntrenador(); });
