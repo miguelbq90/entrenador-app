@@ -198,7 +198,7 @@ function kmDeTexto(t) {
 function kmSemana(semana, diario) {
   let previstos = 0, hechos = 0;
   (semana ? semana.dias : []).forEach((d) => {
-    sesionesDelDia(d).filter((s) => s.clave === 'carrera' && s.cuenta && !['no-entra', 'movida'].includes(s.estado))
+    sesionesDelDia(d).filter((s) => s.clave === 'carrera' && s.cuenta && !['no-entra', 'movida', 'recortada'].includes(s.estado))
       .forEach((s) => { previstos += kmDeTexto(s.detalle); });
     diario.filter((x) => x.fecha === d.fecha && x.garmin && x.garmin.km).forEach((x) => { hechos += x.garmin.km; });
   });
@@ -370,7 +370,8 @@ function filaLinea(hora, color, contenido, extraClase) {
 function filaSesion(s, iso) {
   const entrada = entradaDe(datosRobot.diario, iso, s.clave);
   const est = entrada ? entrada.estado : null;
-  const noEntra = s.estado === 'no-entra' || s.estado === 'movida'; // movida = la has pasado a otro día
+  // movida = la has pasado a otro día; recortada = la quitó el tope de carga (para no lesionarte)
+  const noEntra = ['no-entra', 'movida', 'recortada'].includes(s.estado);
   let pie = '';
   if (entrada && entrada.garmin) {
     // Apuntada por tu reloj: «Completado» o «Completado · excedido en 1 km»…
@@ -392,7 +393,7 @@ function filaSesion(s, iso) {
       '<button class="secundario" data-sesion="' + s.clave + '" data-estado="posponer">Pospuesto</button>' +
       '</div>';
   }
-  const motivo = s.motivo ? '<div class="motivo-sesion' + (s.desde || s.estado === 'movida' ? ' movida' : '') + '">' + escapar(s.motivo) + '</div>' : '';
+  const motivo = s.motivo ? '<div class="motivo-sesion' + (s.desde || s.estado === 'movida' ? ' movida' : '') + (s.recorte || s.estado === 'recortada' ? ' recorte' : '') + '">' + escapar(s.motivo) + '</div>' : '';
   return filaLinea(s.hora, est || noEntra ? 'var(--tenue)' : (s.estado === 'mover' ? 'var(--aviso)' : 'var(--acento)'),
     '<div class="bloque-sesion' + (est ? ' hecha' : '') + (noEntra ? ' no-entra' : '') + '">' +
     '<div class="nombre">' + s.nombre + '</div><div class="detalle">' + escapar(s.detalle) + '</div>' + motivo + pie + '</div>');

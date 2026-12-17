@@ -352,6 +352,7 @@ button:disabled { opacity: 0.45; }
 .chip-estado.pospuesta { background: var(--azul-fondo); color: var(--azul); }
 .motivo-sesion { margin-top: 6px; font-size: 14px; line-height: 1.4; color: var(--ambar); }
 .motivo-sesion.movida { color: var(--azul); }
+.motivo-sesion.recorte::before { content: "✂️ "; }
 .dato-reloj { margin-top: 6px; font-size: 14px; color: var(--texto-2); font-variant-numeric: tabular-nums; }
 .bloque-sesion.no-entra { background: transparent; border-color: var(--linea); border-style: dashed; }
 .bloque-sesion.no-entra .nombre, .bloque-sesion.no-entra .detalle { color: var(--tenue); text-decoration: line-through; }
