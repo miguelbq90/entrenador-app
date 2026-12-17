@@ -102,6 +102,11 @@ if ('serviceWorker' in navigator) {
       pintarAvisoHoy();
       abrirAviso();
     }
+    // Un aviso de Amigos (te han reaccionado): a Amigos, con lo último del robot
+    if (evento.data && evento.data.tipo === 'ir' && evento.data.a === 'amigos') {
+      irA('amigos');
+      recargarRobot();
+    }
   });
 }
 
@@ -112,6 +117,12 @@ document.addEventListener('visibilitychange', () => {
 
 // Si la dirección trae #aviso (venimos de tocar la notificación), abrimos la ventana
 function mirarDireccion() {
+  // #amigos: venimos de tocar un aviso de Amigos (te han reaccionado)
+  if (location.hash === '#amigos') {
+    history.replaceState(null, '', location.pathname + location.search);
+    irA('amigos');
+    return;
+  }
   if (location.hash !== '#aviso') return;
   history.replaceState(null, '', location.pathname + location.search);
   irA('hoy');

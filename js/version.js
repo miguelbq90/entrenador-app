@@ -5,9 +5,16 @@
 //  La app enseña la ventana de novedades una sola vez por versión.
 // =============================================================
 
-const VERSION = '2.4.2';
+const VERSION = '2.4.3';
 
 const NOVEDADES = [
+  {
+    version: '2.4.3',
+    fecha: '17 de diciembre de 2026',
+    cambios: [
+      { icono: 'avisos', titulo: 'Aviso cuando te reaccionan', texto: 'Si un amigo reacciona a tus entrenos, te llega un aviso al móvil (nunca de noche: lo de la noche te llega por la mañana). Al tocarlo se abre Amigos.' }
+    ]
+  },
   {
     version: '2.4.2',
     fecha: '17 de diciembre de 2026',
