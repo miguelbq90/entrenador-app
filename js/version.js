@@ -5,9 +5,16 @@
 //  La app enseña la ventana de novedades una sola vez por versión.
 // =============================================================
 
-const VERSION = '2.4.5';
+const VERSION = '2.4.6';
 
 const NOVEDADES = [
+  {
+    version: '2.4.6',
+    fecha: '17 de diciembre de 2026',
+    cambios: [
+      { icono: 'reloj', titulo: 'Las sesiones de la semana cuentan lo que de verdad hiciste', texto: 'El círculo «Sesiones semana» y el resumen de Semana solo contaban lo que estaba en el plan. Ahora también suman los entrenos que tu reloj apuntó por su cuenta.' }
+    ]
+  },
   {
     version: '2.4.5',
     fecha: '17 de diciembre de 2026',
