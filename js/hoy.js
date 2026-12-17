@@ -154,6 +154,8 @@ function cuentaSemana(semana, diario) {
     const est = estadoDe(diario, d.fecha, s.clave);
     if (est === 'hecho' || est === 'me-costo') hechas++;
   }));
+  // Lo que tu reloj apuntó y no estaba en el plan también es una sesión de la semana
+  semana.dias.forEach((d) => { const n = extrasDe(diario, d.fecha).length; hechas += n; total += n; });
   return { hechas, total };
 }
 
