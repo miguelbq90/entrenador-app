@@ -92,8 +92,11 @@ function anillo(valor, proporcion, color) {
 // ------------------------------------------------------------
 function pintarAjustes() {
   $('campo-nombre').value = libreta.leer('nombre') || '';
-  $('campo-usuario').value = usuarioRobot();
-  $('campo-caja').value = cajaRobot();
+  // Lo que hayas guardado tú; si no, vacío (nunca la carpeta o la caja de otra persona)
+  $('campo-usuario').value = libreta.leer('usuarioRobot') || '';
+  $('campo-caja').value = libreta.leer('cajaRobot') || (libreta.leer('usuarioRobot') ? ROBOT : '');
+  // Sin conectar, la conexión se enseña abierta: es lo primero que hay que hacer
+  if (!conectado()) $('detalles-conexion').open = true;
   pintarCompartir();
   pintarAjusteBascula();
   pintarGasto();
@@ -132,16 +135,21 @@ $('campo-nombre').addEventListener('change', (e) => {
 
 $('boton-conectar').addEventListener('click', async () => {
   const llave = $('campo-llave').value.trim();
-  const usuario = $('campo-usuario').value.trim().toLowerCase() || 'miguel';
-  const caja = $('campo-caja').value.trim() || ROBOT;
+  const usuario = $('campo-usuario').value.trim().toLowerCase();
+  const caja = $('campo-caja').value.trim();
   $('error-robot').classList.add('oculto');
+  if (!llave || !usuario || !caja) {
+    $('error-robot').textContent = 'Faltan datos: pega tu llave y escribe tu carpeta y tu caja. Te los da quien te invitó a Impulso.';
+    $('error-robot').classList.remove('oculto');
+    return;
+  }
   if (!/^[a-z0-9-]{1,30}$/.test(usuario)) {
     $('error-robot').textContent = 'El nombre de la carpeta solo puede tener letras minúsculas, números y guiones.';
     $('error-robot').classList.remove('oculto');
     return;
   }
   if (!/^[A-Za-z0-9-]{1,39}\/[A-Za-z0-9._-]{1,100}$/.test(caja)) {
-    $('error-robot').textContent = 'La caja se escribe así: dueño/nombre (por ejemplo, miguelbq90/entrenador-cerebro).';
+    $('error-robot').textContent = 'La caja se escribe así: dueño/nombre (por ejemplo, miguelbq90/impulso-ana).';
     $('error-robot').classList.remove('oculto');
     return;
   }
@@ -304,6 +312,8 @@ $('boton-ver-novedades').addEventListener('click', abrirNovedades);
 // 6. ARRANQUE
 // ------------------------------------------------------------
 if (!instalada || !admiteAvisos) {
+  // Aún no está instalada: fuera la pantalla de carga (si no, tapa las instrucciones para instalarla)
+  $('carga').classList.add('fuera');
   irA('instalar');
   document.querySelector('.barra').classList.add('oculto');
 } else {

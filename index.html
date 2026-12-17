@@ -13,13 +13,13 @@
   <meta name="color-scheme" content="dark light">
   <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0E1116">
   <meta name="theme-color" media="(prefers-color-scheme: light)" content="#F5F6F8">
-  <link rel="apple-touch-icon" href="icon-180.png?v=2.4.4">
+  <link rel="apple-touch-icon" href="icon-180.png?v=2.4.5">
 
   <!-- Letra: Big Shoulders (la de los dorsales y los marcadores) e Instrument Sans para leer -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;700;800;900&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/estilos.css?v=2.4.4">
+  <link rel="stylesheet" href="css/estilos.css?v=2.4.5">
 </head>
 <body>
 
@@ -309,16 +309,17 @@
     <div class="tarjeta grupo-ajustes">
       <h3>Conexión con tu robot</h3>
       <div class="estado"><span class="punto" id="estado-robot-punto"></span><span id="estado-robot-texto"></span></div>
-      <details class="tecnica">
+      <details class="tecnica" id="detalles-conexion">
         <summary>Llave y carpeta</summary>
         <div>
           <div class="grupo-ajustes" id="bloque-conectar">
-            <label for="campo-llave">Llave de tu caja</label>
-            <input type="password" id="campo-llave" autocomplete="off" placeholder="github_pat_…">
-            <label for="campo-usuario">Tu carpeta en el robot</label>
-            <input type="text" id="campo-usuario" autocomplete="off" autocapitalize="none" placeholder="tu carpeta">
-            <label for="campo-caja">Tu caja (déjala así si no te han dado otra)</label>
-            <input type="text" id="campo-caja" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="miguelbq90/entrenador-cerebro">
+            <p class="nota-conexion">Son tres datos que te da quien te invitó a Impulso. La llave es como la de tu casa: no se la pases a nadie.</p>
+            <label for="campo-llave">Tu llave</label>
+            <input type="password" id="campo-llave" autocomplete="off" placeholder="Empieza por github_pat_">
+            <label for="campo-usuario">Tu carpeta</label>
+            <input type="text" id="campo-usuario" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Por ejemplo: ana">
+            <label for="campo-caja">Tu caja</label>
+            <input type="text" id="campo-caja" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Por ejemplo: miguelbq90/impulso-ana">
             <button id="boton-conectar">Conectar</button>
           </div>
           <button id="boton-desconectar" class="secundario oculto">Quitar la llave de este iPhone</button>
@@ -482,22 +483,22 @@
   </div>
 
   <!-- Las piezas de la app, en este orden -->
-  <script src="js/version.js?v=2.4.4"></script>
-  <script src="js/avisos.js?v=2.4.4"></script>
-  <script src="js/robot.js?v=2.4.4"></script>
-  <script src="js/hoy.js?v=2.4.4"></script>
-  <script src="js/semana.js?v=2.4.4"></script>
-  <script src="js/recolocar.js?v=2.4.4"></script>
-  <script src="js/progreso.js?v=2.4.4"></script>
-  <script src="js/miplan.js?v=2.4.4"></script>
-  <script src="js/bienvenida.js?v=2.4.4"></script>
-  <script src="js/amigos.js?v=2.4.4"></script>
-  <script src="js/cocina.js?v=2.4.4"></script>
-  <script src="js/gasto.js?v=2.4.4"></script>
-  <script src="js/entrenador.js?v=2.4.4"></script>
-  <script src="js/charla.js?v=2.4.4"></script>
-  <script src="js/carga.js?v=2.4.4"></script>
-  <script src="js/app.js?v=2.4.4"></script>
-  <script src="js/aviso.js?v=2.4.4"></script>
+  <script src="js/version.js?v=2.4.5"></script>
+  <script src="js/avisos.js?v=2.4.5"></script>
+  <script src="js/robot.js?v=2.4.5"></script>
+  <script src="js/hoy.js?v=2.4.5"></script>
+  <script src="js/semana.js?v=2.4.5"></script>
+  <script src="js/recolocar.js?v=2.4.5"></script>
+  <script src="js/progreso.js?v=2.4.5"></script>
+  <script src="js/miplan.js?v=2.4.5"></script>
+  <script src="js/bienvenida.js?v=2.4.5"></script>
+  <script src="js/amigos.js?v=2.4.5"></script>
+  <script src="js/cocina.js?v=2.4.5"></script>
+  <script src="js/gasto.js?v=2.4.5"></script>
+  <script src="js/entrenador.js?v=2.4.5"></script>
+  <script src="js/charla.js?v=2.4.5"></script>
+  <script src="js/carga.js?v=2.4.5"></script>
+  <script src="js/app.js?v=2.4.5"></script>
+  <script src="js/aviso.js?v=2.4.5"></script>
 </body>
 </html>
