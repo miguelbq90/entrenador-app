@@ -12,7 +12,7 @@ const NOVEDADES = [
     version: '2.4.6',
     fecha: '17 de diciembre de 2026',
     cambios: [
-      { icono: 'reloj', titulo: 'Las sesiones de la semana cuentan lo que de verdad hiciste', texto: 'El círculo «Sesiones semana» y el resumen de Semana solo contaban lo que estaba en el plan. Ahora también suman los entrenos que tu reloj apuntó por su cuenta.' }
+      { icono: 'reloj', titulo: 'Las sesiones de la semana, todas', texto: 'El círculo «Sesiones semana» y el resumen de Semana ahora cuentan todas las sesiones posibles de tu plan, también las de «solo si has dormido» y las opcionales, y los entrenos que tu reloj apuntó por su cuenta. Las que se mueven, se recortan o no caben por tu turno salen de la cuenta.' }
     ]
   },
   {

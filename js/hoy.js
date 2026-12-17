@@ -149,7 +149,9 @@ function extrasDe(diario, iso) {
 function cuentaSemana(semana, diario) {
   if (!semana) return { hechas: 0, total: 0 };
   let hechas = 0, total = 0;
-  semana.dias.forEach((d) => sesionesDelDia(d).filter((s) => s.cuenta).forEach((s) => {
+  // Entran todas las sesiones posibles del plan, también las «solo si…» y las opcionales.
+  // Salen las que se han movido, recortado o no caben por tu turno.
+  semana.dias.forEach((d) => sesionesDelDia(d).filter((s) => s.cuenta || !['movida', 'recortada', 'no-entra'].includes(s.estado)).forEach((s) => {
     total++;
     const est = estadoDe(diario, d.fecha, s.clave);
     if (est === 'hecho' || est === 'me-costo') hechas++;
