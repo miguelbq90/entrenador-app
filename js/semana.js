@@ -46,7 +46,7 @@ function resumenDelDia(entrada) {
   // Las que no entran (trabajas) o has movido a otro día salen tachadas; las que chocan con algo, en amarillo
   const corta = (iso) => DIAS_CORTOS[new Date(iso + 'T12:00:00').getDay()].toLowerCase() + ' ' + new Date(iso + 'T12:00:00').getDate();
   return pareja + sesiones.map((s) =>
-    '<div class="dia-plan' + (['no-entra', 'movida'].includes(s.estado) ? ' tachado' : (s.estado === 'mover' ? ' mover' : '')) + '">' +
+    '<div class="dia-plan' + (['no-entra', 'movida', 'recortada'].includes(s.estado) ? ' tachado' : (s.estado === 'mover' ? ' mover' : '')) + '">' +
     '<span class="dia-hora">' + s.hora + '</span>' +
     escapar(s.clave === 'padel' ? 'Pádel · ' + s.detalle : corto(s.detalle)) + avisoComparacion(entrada.fecha, s.clave) +
     (s.estado === 'movida' && s.a ? ' <span class="dia-movida">→ ' + corta(s.a) + '</span>' : '') +

@@ -5,9 +5,16 @@
 //  La app enseña la ventana de novedades una sola vez por versión.
 // =============================================================
 
-const VERSION = '2.4.3';
+const VERSION = '2.4.4';
 
 const NOVEDADES = [
+  {
+    version: '2.4.4',
+    fecha: '17 de diciembre de 2026',
+    cambios: [
+      { icono: 'semana', titulo: 'Tope de carga: nunca más de lo que llevas', texto: 'Cada semana, como mucho un 15 % más de los km que corres de verdad, y la tirada como mucho un poco más larga que tu carrera más larga del mes. Si el plan se pasa, el robot lo recorta solo y te dice por qué (✂️). Así no te lesionas al volver de un parón.' }
+    ]
+  },
   {
     version: '2.4.3',
     fecha: '17 de diciembre de 2026',
