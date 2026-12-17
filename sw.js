@@ -33,9 +33,11 @@ self.addEventListener('push', (evento) => {
   }
   // Guardamos el aviso dentro del iPhone, para leerlo en la app: la notificación
   // solo trae el entreno y las calorías; «resumen» trae el día entero. No sale del iPhone.
+  // Los avisos de otro tipo (p. ej. «te han reaccionado» en Amigos) no pisan el del día.
+  const esDelDia = !datos.tipo || datos.tipo === 'aviso';
   const hoy = new Date();
   const fecha = datos.fecha || (hoy.getFullYear() + '-' + String(hoy.getMonth() + 1).padStart(2, '0') + '-' + String(hoy.getDate()).padStart(2, '0'));
-  const guardar = caches.open('avisos').then((caja) => caja.put(
+  const guardar = !esDelDia ? Promise.resolve() : caches.open('avisos').then((caja) => caja.put(
     new URL('ultimo-aviso.json', self.registration.scope).href,
     new Response(JSON.stringify({ titulo: datos.titulo, cuerpo: datos.cuerpo, fecha: fecha, resumen: datos.resumen || null }),
                  { headers: { 'Content-Type': 'application/json' } })
@@ -47,7 +49,7 @@ self.addEventListener('push', (evento) => {
     self.registration.showNotification(datos.titulo, {
       body: datos.cuerpo,
       icon: 'icon-192.png',
-      data: { url: datos.url || './#aviso' }
+      data: { url: datos.url || './#aviso', tipo: datos.tipo || 'aviso' }
     })
   ]));
 });
@@ -62,7 +64,8 @@ self.addEventListener('notificationclick', (evento) => {
       for (const ventana of ventanas) {
         // La app ya estaba abierta (en segundo plano): la traemos y le decimos que enseñe el aviso
         if ('focus' in ventana) {
-          return ventana.focus().then((v) => (v || ventana).postMessage({ tipo: 'ver-aviso' }));
+          const tipo = (evento.notification.data && evento.notification.data.tipo) || 'aviso';
+          return ventana.focus().then((v) => (v || ventana).postMessage(tipo === 'aviso' ? { tipo: 'ver-aviso' } : { tipo: 'ir', a: tipo }));
         }
       }
       return self.clients.openWindow(destino);
