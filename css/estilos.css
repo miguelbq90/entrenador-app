@@ -941,3 +941,16 @@ body.escribiendo .charla-escribir { bottom: calc(env(safe-area-inset-bottom) + 8
   width: 9px; height: 9px; border-radius: 50%; background: var(--acento); border: 2px solid var(--superficie);
 }
 .barra button.activa.con-aviso::after { display: none; }
+
+/* =============================================================
+   2.4.2 · Reacciones en Amigos
+   ============================================================= */
+.reacciones, .amigo-lista li div.reacciones { display: flex; flex-direction: row; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.amigo-lista li { align-items: flex-start; }
+.amigo-lista li .amigo-tipo { margin-top: 2px; }
+.reacciones button.reaccion {
+  width: auto; min-width: 40px; min-height: 36px; padding: 2px 8px; border-radius: 18px;
+  background: transparent; border: 1px solid var(--borde); font-size: 17px; line-height: 1; filter: grayscale(0.6); opacity: 0.75;
+}
+.reacciones button.reaccion.elegida { background: var(--acento-fondo); border-color: var(--acento); filter: none; opacity: 1; }
+.amigo-lista span.quien-reacciona { display: block; margin-top: 4px; color: var(--texto); font-size: 14px; }

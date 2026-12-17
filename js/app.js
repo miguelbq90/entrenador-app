@@ -69,6 +69,7 @@ function irA(nombre) {
   if (nombre === 'amigos') pintarAmigos();
   if (nombre === 'entrenador') abrirCharla();
   marcarPestanaCharla();
+  marcarPestanaAmigos(false);
 }
 document.querySelectorAll('.barra button').forEach((b) => b.addEventListener('click', () => irA(b.dataset.ir)));
 

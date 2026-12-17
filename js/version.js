@@ -5,9 +5,16 @@
 //  La app enseña la ventana de novedades una sola vez por versión.
 // =============================================================
 
-const VERSION = '2.4.1';
+const VERSION = '2.4.2';
 
 const NOVEDADES = [
+  {
+    version: '2.4.2',
+    fecha: '17 de diciembre de 2026',
+    cambios: [
+      { icono: 'anillos', titulo: 'Reacciones en Amigos', texto: 'Dale ❤️, 🔥, 💪 o 👏 a los entrenos de tus amigos. Les llega en la próxima actualización, y las que te den a ti las verás arriba en Amigos.' }
+    ]
+  },
   {
     version: '2.4.1',
     fecha: '16 de diciembre de 2026',
