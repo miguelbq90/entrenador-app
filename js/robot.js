@@ -40,9 +40,9 @@ async function pedirA(base, ruta, opciones = {}) {
     cache: 'no-store'
   });
   const fallo = (texto) => { const e = new Error(texto); e.estado = respuesta.status; return e; };
-  if (respuesta.status === 401) throw fallo('La llave no es válida o ha caducado. Crea otra y pégala en Ajustes.');
+  if (respuesta.status === 401) throw fallo('La llave no vale o ha caducado. Pide una nueva a quien te invitó y pégala en Ajustes.');
   if (respuesta.status === 403 || respuesta.status === 404) {
-    throw fallo('La llave no abre tu caja, o falta un archivo. Revisa sus permisos.');
+    throw fallo('No encuentro tu caja o tu carpeta. Revisa que estén bien escritas; si lo están, pide a quien te invitó que mire tu llave.');
   }
   if (!respuesta.ok) throw fallo('GitHub respondió con un error (' + respuesta.status + ').');
   return respuesta.json();

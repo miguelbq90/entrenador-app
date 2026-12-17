@@ -5,9 +5,16 @@
 //  La app enseña la ventana de novedades una sola vez por versión.
 // =============================================================
 
-const VERSION = '2.4.4';
+const VERSION = '2.4.5';
 
 const NOVEDADES = [
+  {
+    version: '2.4.5',
+    fecha: '17 de diciembre de 2026',
+    cambios: [
+      { icono: 'conexion', titulo: 'Más fácil para quien empieza', texto: 'Si alguien abre Impulso en Safari sin instalarla, ya ve cómo instalarla (antes se quedaba en «Cargando tu día…»). Y en Ajustes la conexión sale abierta y vacía, sin datos de otra persona, con mensajes que dicen qué hacer si algo falla.' }
+    ]
+  },
   {
     version: '2.4.4',
     fecha: '17 de diciembre de 2026',
