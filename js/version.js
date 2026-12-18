@@ -5,9 +5,16 @@
 //  La app enseña la ventana de novedades una sola vez por versión.
 // =============================================================
 
-const VERSION = '2.4.7';
+const VERSION = '2.4.8';
 
 const NOVEDADES = [
+  {
+    version: '2.4.8',
+    fecha: '18 de diciembre de 2026',
+    cambios: [
+      { icono: 'reloj', titulo: 'La respuesta de tu entrenador, en cuanto llega', texto: 'La app mira si ya te ha contestado el doble de a menudo, así que la ves unos segundos antes.' }
+    ]
+  },
   {
     version: '2.4.7',
     fecha: '18 de diciembre de 2026',

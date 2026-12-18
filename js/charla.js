@@ -333,7 +333,7 @@ async function vigilarCharla() {
           continue;
         }
       }
-      await new Promise((listo) => setTimeout(listo, 4000));
+      await new Promise((listo) => setTimeout(listo, 2000));   // en cuanto llega, se ve (antes cada 4 s)
     }
     if (charlaEsperando.size) { charlaSinRespuesta = true; charlaEsperando.clear(); }
   } finally {
