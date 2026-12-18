@@ -300,11 +300,14 @@ function abrirNovedades() {
     '<div class="novedad"><div class="icono">' + svgIcono(c.icono) + '</div><div>' +
     '<div class="titulo">' + c.titulo + '</div><div class="texto">' + c.texto + '</div></div></div>'
   ).join('');
+  $('velo-alerta').classList.remove('visible');   // la alerta espera a que cierres las novedades
+  alertasAvisadas.clear();
   $('velo-novedades').classList.add('visible');
 }
 $('boton-entendido').addEventListener('click', () => {
   libreta.escribir('versionVista', VERSION);
   $('velo-novedades').classList.remove('visible');
+  abrirCuadroAlerta();
 });
 $('boton-ver-novedades').addEventListener('click', abrirNovedades);
 $('alerta-luego').addEventListener('click', () => $('velo-alerta').classList.remove('visible'));
