@@ -137,6 +137,7 @@ function pintarCuadroAlerta() {
 }
 
 function abrirCuadroAlerta() {
+  if ($('velo-novedades').classList.contains('visible')) return;   // primero las novedades; luego, la alerta
   const { con, sin } = alertasPendientes();
   const nuevas = con.concat(sin).filter((p) => !alertasAvisadas.has(p.id));
   if (!nuevas.length) return;
