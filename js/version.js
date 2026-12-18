@@ -5,9 +5,16 @@
 //  La app enseña la ventana de novedades una sola vez por versión.
 // =============================================================
 
-const VERSION = '2.4.6';
+const VERSION = '2.4.7';
 
 const NOVEDADES = [
+  {
+    version: '2.4.7',
+    fecha: '18 de diciembre de 2026',
+    cambios: [
+      { icono: 'porque', titulo: 'Si tu calendario cambia, tu entrenador reajusta', texto: 'Si te surge un torneo de pádel o una cita que rompe tu semana, sale un aviso en rojo con lo que tu entrenador quiere mover y por qué. Aceptas, pides otra opción, eliges tú el día o dejas ese entreno.' }
+    ]
+  },
   {
     version: '2.4.6',
     fecha: '17 de diciembre de 2026',

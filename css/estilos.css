@@ -956,3 +956,16 @@ body.escribiendo .charla-escribir { bottom: calc(env(safe-area-inset-bottom) + 8
 }
 .reacciones button.reaccion.elegida { background: var(--acento-fondo); border-color: var(--acento); filter: none; opacity: 1; }
 .amigo-lista span.quien-reacciona { display: block; margin-top: 4px; color: var(--texto); font-size: 14px; }
+
+/* ¡Alerta! El calendario ha cambiado y el entrenador quiere mover algo */
+.tarjeta-alerta { display: flex; flex-direction: column; gap: 12px; background: var(--rojo-fondo); border: 2px solid var(--rojo); color: var(--rojo-texto); }
+.tarjeta-alerta .alerta-titulo { font-size: 17px; font-weight: 800; color: var(--rojo); }
+.tarjeta-alerta .propuesta-texto, .hoja-alerta .propuesta-texto { color: var(--rojo-texto); }
+.tarjeta-alerta .propuesta + .propuesta { border-top-color: var(--rojo-borde); }
+.hoja-alerta { border-top: 4px solid var(--rojo); }
+.hoja-alerta h1 { color: var(--rojo); font-size: 34px; margin: 0; }
+.alerta-sub { margin: 0; color: var(--texto); font-size: 15px; }
+.alerta-lista { display: flex; flex-direction: column; gap: 14px; }
+.alerta-lista .propuesta { background: var(--rojo-fondo); border: 1px solid var(--rojo-borde); border-radius: 14px; padding: 14px; }
+.alerta-lista .propuesta + .propuesta { border-top: 1px solid var(--rojo-borde); padding-top: 14px; }
+.opcion-n { font-size: 13px; color: var(--rojo-texto); }
