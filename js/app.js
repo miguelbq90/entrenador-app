@@ -307,6 +307,7 @@ $('boton-entendido').addEventListener('click', () => {
   $('velo-novedades').classList.remove('visible');
 });
 $('boton-ver-novedades').addEventListener('click', abrirNovedades);
+$('alerta-luego').addEventListener('click', () => $('velo-alerta').classList.remove('visible'));
 
 // ------------------------------------------------------------
 // 6. ARRANQUE
