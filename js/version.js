@@ -5,9 +5,16 @@
 //  La app enseña la ventana de novedades una sola vez por versión.
 // =============================================================
 
-const VERSION = '2.5.1';
+const VERSION = '2.5.2';
 
 const NOVEDADES = [
+  {
+    version: '2.5.2',
+    fecha: '24 de diciembre de 2026',
+    cambios: [
+      { icono: 'conexion', titulo: 'Si un aviso no te llega, la app se da cuenta', texto: 'Cuando el aviso de la mañana sale pero tu iPhone no lo recibe, Hoy te lo dice y lo arreglas con un toque.' }
+    ]
+  },
   {
     version: '2.5.1',
     fecha: '24 de diciembre de 2026',

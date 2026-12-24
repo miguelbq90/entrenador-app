@@ -43,6 +43,7 @@ async function suscribirse(llavePublicaBytes) {
     applicationServerKey: llavePublicaBytes
   });
   libreta.escribir('suscripcion', JSON.stringify(suscripcion.toJSON()));
+  libreta.escribir('direccionHecha', new Date().toISOString());   // lo enviado antes iba a la dirección vieja
 }
 
 // La llave PÚBLICA de avisos que deja el robot en usuarios/<tú>/llave-avisos.json.

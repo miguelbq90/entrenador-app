@@ -44,9 +44,66 @@ function lineasDelAviso(aviso) {
   return (aviso.cuerpo || '').split('\n').map((l) => l.trim()).filter(Boolean);
 }
 
+// ------------------------------------------------------------
+// ¿TE LLEGÓ EL AVISO DE HOY?
+// El robot deja en tu caja cuándo lo mandó (aviso-enviado.json) y el cartero guarda aquí
+// el que llega. Si salió y no está, tu dirección de avisos puede haber dejado de funcionar
+// (Apple la sigue aceptando y no avisa): se renueva con un toque.
+// ------------------------------------------------------------
+const MARGEN_AVISO = 10 * 60 * 1000;   // lo que se espera antes de darlo por perdido
+
+function avisoPerdido() {
+  const e = datosRobot && datosRobot.avisoEnviado;
+  if (!e || e.fecha !== hoyEnTexto()) return false;
+  if (ultimoAviso && ultimoAviso.fecha === e.fecha) return false;           // te llegó
+  if (libreta.leer('avisoPerdidoVisto') === e.fecha) return false;          // ya lo has cerrado hoy
+  const salio = Date.parse(e.cuando);
+  if (!(Date.now() - salio > MARGEN_AVISO)) return false;                    // aún puede llegar
+  if (Date.parse(libreta.leer('direccionHecha') || 0) > salio) return false; // ya renovaste después
+  return ['activos', 'sin-permiso'].includes(estadoAvisos());               // este iPhone los tenía puestos
+}
+
+function pintarAvisoPerdido() {
+  const caja = $('hoy-aviso-perdido');
+  if (!avisoPerdido()) { caja.innerHTML = ''; return; }
+  const sinPermiso = estadoAvisos() === 'sin-permiso';
+  const hora = new Date(datosRobot.avisoEnviado.cuando).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+  caja.innerHTML = '<div class="tarjeta tarjeta-propuestas"><div class="propuestas-titulo">Hoy no te ha llegado el aviso</div>' +
+    '<div class="propuesta-texto">Salió a las ' + hora + ', pero este iPhone no lo ha recibido. ' + (sinPermiso
+      ? 'Tienes apagadas las notificaciones: enciéndelas en Ajustes del iPhone → Notificaciones → Impulso.'
+      : 'Suele arreglarse renovando tu dirección de avisos. Si solo estabas sin conexión, no pasa nada por renovarla.') + '</div>' +
+    '<div class="botones-propuesta">' +
+      (sinPermiso ? '' : '<button id="aviso-arreglar">Arreglarlo</button>') +
+      '<button class="secundario" id="aviso-ahora-no">' + (sinPermiso ? 'Entendido' : 'Ahora no') + '</button></div></div>';
+  $('aviso-ahora-no').addEventListener('click', () => {
+    libreta.escribir('avisoPerdidoVisto', hoyEnTexto());
+    pintarAvisoPerdido();
+  });
+  if (!sinPermiso) $('aviso-arreglar').addEventListener('click', arreglarAvisos);
+}
+
+async function arreglarAvisos() {
+  const boton = $('aviso-arreglar');
+  boton.disabled = true;
+  boton.textContent = 'Renovando…';
+  try {
+    await rehacerDireccion();
+    await vigilarDireccion();   // se la pasa al robot
+    if (libreta.leer('direccionEnRobot') !== libreta.leer('suscripcion')) throw new Error('la dirección nueva no se ha guardado');
+    pintarAvisoPerdido();
+    tostada('Listo: el próximo aviso irá a tu dirección nueva.');
+  } catch (e) {
+    // Sin cobertura, por ejemplo: se queda el botón para volver a intentarlo
+    libreta.borrar('direccionHecha');
+    pintarAvisoPerdido();
+    alert('No se ha podido renovar: ' + (e.message || e) + '. Prueba otra vez con conexión.');
+  }
+}
+
 // La tarjeta de Hoy: solo si el aviso es de hoy
 async function pintarAvisoHoy() {
   ultimoAviso = await leerUltimoAviso();
+  pintarAvisoPerdido();
   const caja = $('hoy-aviso');
   if (!ultimoAviso || ultimoAviso.fecha !== hoyEnTexto()) {
     caja.innerHTML = '';

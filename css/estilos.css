@@ -380,7 +380,7 @@ button:disabled { opacity: 0.45; }
 .dieta-dia .nota { font-size: 13px; }
 
 /* El aviso de la mañana */
-#hoy-aviso:empty, #hoy-propuestas:empty, #hoy-progreso:empty { display: none; }
+#hoy-aviso:empty, #hoy-aviso-perdido:empty, #hoy-propuestas:empty, #hoy-progreso:empty { display: none; }
 .tarjeta-aviso {
   width: 100%; text-align: left; color: var(--texto); font-weight: 500;
   display: flex; flex-direction: column; align-items: stretch; gap: 4px;

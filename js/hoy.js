@@ -684,4 +684,5 @@ async function recargarRobot() {
   if ($('pantalla-entrenador').classList.contains('activa')) pintarCharla();
   marcarPestanaCharla();
   marcarPestanaAmigos(false);
+  pintarAvisoHoy();   // ¿te llegó el aviso de hoy?
 }
