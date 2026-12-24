@@ -969,3 +969,27 @@ body.escribiendo .charla-escribir { bottom: calc(env(safe-area-inset-bottom) + 8
 .alerta-lista .propuesta { background: var(--rojo-fondo); border: 1px solid var(--rojo-borde); border-radius: 14px; padding: 14px; }
 .alerta-lista .propuesta + .propuesta { border-top: 1px solid var(--rojo-borde); padding-top: 14px; }
 .opcion-n { font-size: 13px; color: var(--rojo-texto); }
+
+/* Al posponer, y «Elijo yo el día» */
+#velo-elegir { z-index: 21; }   /* por encima de la hoja de un día */
+.titulo-hoja { margin: 4px 0 0; }
+.hoja .titulo-hoja { font-size: 30px; }
+.buscando-sitio { display: flex; gap: 12px; align-items: center; font-size: 15px; }
+.rueda { width: 22px; height: 22px; flex-shrink: 0; border-radius: 50%; border: 3px solid var(--linea-fuerte); border-top-color: var(--acento); animation: rueda 0.9s linear infinite; }
+@keyframes rueda { to { transform: rotate(360deg); } }
+.boton-destino { min-height: 44px; margin-top: 8px; font-size: 14px; }
+.opcion-n { color: var(--suave); font-size: 13px; }
+.elegir-dias { display: flex; flex-direction: column; gap: 8px; overflow-y: auto; min-height: 180px; max-height: 46vh; }
+.dia-elegir { flex-shrink: 0; min-height: 56px; flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px; padding: 8px 14px; text-align: left; background: var(--cabina-2); color: var(--texto); border: 2px solid transparent; }
+.dia-elegir b::first-letter { text-transform: uppercase; }
+.dia-elegir span { font-size: 13px; font-weight: 500; color: var(--suave); }
+.dia-elegir.bien span { color: var(--menta); }
+.dia-elegir.pega span { color: var(--ambar); }
+.dia-elegir.no { opacity: 0.55; }
+.dia-elegir[aria-pressed="true"] { border-color: var(--acento); }
+.elegir-pie { display: flex; gap: 12px; align-items: center; }
+.elegir-pie.oculto { display: none; }
+.elegir-pie label { display: flex; align-items: center; gap: 8px; font-size: 15px; white-space: nowrap; }
+.elegir-pie input { font: inherit; font-size: 16px; min-height: 44px; padding: 0 10px; border-radius: 10px; border: 1px solid var(--linea-fuerte); background: var(--cabina-2); color: var(--texto); }
+.elegir-pie button { flex: 1; }
+@media (prefers-reduced-motion: reduce) { .rueda { animation-duration: 3s; } }

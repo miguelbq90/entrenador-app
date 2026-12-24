@@ -49,8 +49,17 @@ function resumenDelDia(entrada) {
     '<div class="dia-plan' + (['no-entra', 'movida', 'recortada'].includes(s.estado) ? ' tachado' : (s.estado === 'mover' ? ' mover' : '')) + '">' +
     '<span class="dia-hora">' + s.hora + '</span>' +
     escapar(s.clave === 'padel' ? 'Pádel · ' + s.detalle : corto(s.detalle)) + avisoComparacion(entrada.fecha, s.clave) +
+    destinoCorto(entrada.fecha, s, corta) +
     (s.estado === 'movida' && s.a ? ' <span class="dia-movida">→ ' + corta(s.a) + '</span>' : '') +
     (s.desde ? ' <span class="dia-movida">↪ del ' + corta(s.desde) + '</span>' : '') + '</div>').join('') + extras;
+}
+
+// Una pospuesta de un día pasado: a dónde fue, o que falta elegirlo
+function destinoCorto(iso, s, corta) {
+  if (s.estado === 'movida' || estadoDe(datosRobot.diario, iso, s.clave) !== 'posponer') return '';
+  const id = (s.desde || iso) + ':' + s.clave;
+  const m = ((datosRobot.ajustes && datosRobot.ajustes.movidas) || []).find((x) => x.id === id && x.estado === 'aceptada' && x.a !== iso);
+  return ' <span class="dia-movida">' + (m ? '→ ' + corta(m.a) : propuestaDe(id) && !decididasAhora.has(id) ? 'pospuesta: elige día' : 'pospuesta') + '</span>';
 }
 
 // «· +1 km» junto a la sesión si el reloj dice que no fue exactamente lo previsto
@@ -309,13 +318,14 @@ function abrirDia(iso, opciones) {
   const razon = turno.toUpperCase().startsWith('TD') || (real && real.td) ? '' : porQueHoy({ turno_previsto: turno }, datosRobot.perfil);
   if (razon) html += '<div class="tarjeta porque"><b>Ten en cuenta:</b> ' + (iso === hoyIso ? razon : paraOtroDia(razon)) + '</div>';
   // Si el robot propone recolocar algo de este día, aquí mismo se acepta
-  const propuestas = propuestasPendientes().filter((p) => p.desde === iso);
-  if (propuestas.length) {
+  const propuestas = propuestasPendientes().filter((p) => saleDe(p) === iso);
+  const sinSitio = sinHueco().filter((p) => p.pospuesta && saleDe(p) === iso);
+  if (propuestas.length || sinSitio.length) {
     html += '<div class="tarjeta tarjeta-propuestas"><div class="propuestas-titulo">Para no perder progreso</div>' +
-      propuestas.map(htmlPropuesta).join('') + '</div>';
+      propuestas.map(htmlPropuesta).join('') + sinSitio.map(htmlSinHueco).join('') + '</div>';
   }
   $('dia-cuerpo').innerHTML = '<div class="linea-dia">' + html + '</div>';
-  conectarBotones($('dia-cuerpo'));
+  conectarAlertas($('dia-cuerpo'));
   activarBotonesReloj($('dia-cuerpo'));
   activarBotonesMenu($('dia-cuerpo'));
 

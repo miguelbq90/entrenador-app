@@ -310,6 +310,10 @@ $('boton-entendido').addEventListener('click', () => {
   abrirCuadroAlerta();
 });
 $('boton-ver-novedades').addEventListener('click', abrirNovedades);
+$('posponer-luego').addEventListener('click', () => $('velo-posponer').classList.remove('visible'));
+$('elegir-cancelar').addEventListener('click', () => $('velo-elegir').classList.remove('visible'));
+$('elegir-poner').addEventListener('click', ponerlaDondeElijo);
+$('elegir-hablar').addEventListener('click', () => eligiendo && hablarloConEntrenador(eligiendo.id));
 $('alerta-luego').addEventListener('click', () => $('velo-alerta').classList.remove('visible'));
 
 // ------------------------------------------------------------

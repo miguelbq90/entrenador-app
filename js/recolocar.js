@@ -27,24 +27,47 @@ function propuestasPendientes() {
   return ((d && d.propuestas) || []).filter((p) => !decididasAhora.has(p.id) && p.a > hoyIso);
 }
 
-// Lo que se cae sin hueco posible (solo tirada y calidad: un rodaje suave que se cae no merece aviso)
+// Lo que se cae sin hueco posible (tirada y calidad; un rodaje suave que se cae por el calendario no merece
+// aviso, pero lo que pospones tú, sea lo que sea, siempre tiene respuesta)
 function sinHueco() {
   const d = datosRobot && datosRobot.dias;
   const hoyIso = fechaISO(new Date());
-  return ((d && d.sin_hueco) || []).filter((p) => p.desde >= hoyIso && (p.tipo === 'tirada' || p.tipo === 'calidad'));
+  return ((d && d.sin_hueco) || []).filter((p) => !decididasAhora.has(p.id) &&
+    (p.pospuesta || (p.desde >= hoyIso && (p.tipo === 'tirada' || p.tipo === 'calidad'))));
 }
 
-// Una propuesta, con sus dos botones
+// El día del que sale: el del plan o, si ya la habías movido, el último
+function saleDe(p) { return p.otra_vez_desde || p.desde; }
+
+function htmlQue(p) {
+  return '<div class="propuesta-que"><span class="propuesta-nombre">' + escapar(p.nombre) + '</span> · ' + escapar(p.detalle) + '</div>';
+}
+
+// Una propuesta: dónde la pondría tu entrenador y lo que puedes hacer
 function htmlPropuesta(p) {
-  return '<div class="propuesta">' +
-    '<div class="propuesta-que"><span class="propuesta-nombre">' + escapar(p.nombre) + '</span> · ' + escapar(p.detalle) + '</div>' +
-    '<div class="propuesta-texto">' + escapar(p.texto) + '</div>' +
-    '<div class="propuesta-camino"><span class="tachado">' + escapar(nombreDeDia(p.desde)) + '</span> → <b>' +
-      escapar(nombreDeDia(p.a)) + ' · ' + escapar(p.hora) + '</b></div>' +
+  const id = escapar(p.id), ops = opcionesDe(p), o = opcionActual(p);
+  const n = (opcionVista[p.id] || 0) % ops.length;
+  return '<div class="propuesta">' + htmlQue(p) +
+    '<div class="propuesta-texto">' + escapar(p.pospuesta ? 'Tu entrenador la pondría aquí:' : 'Por qué: ' + p.por_que + '. Tu entrenador la pasaría aquí:') + '</div>' +
+    '<div class="propuesta-camino"><span class="tachado">' + escapar(nombreDeDia(saleDe(p))) + '</span> → <b>' +
+      escapar(nombreDeDia(o.a)) + ' · ' + escapar(o.hora) + '</b>' +
+      (ops.length > 1 ? ' <span class="opcion-n">(opción ' + (n + 1) + ' de ' + ops.length + ')</span>' : '') + '</div>' +
     '<div class="botones-propuesta">' +
-      '<button data-propuesta="' + escapar(p.id) + '" data-decision="aceptada">Aceptar</button>' +
-      '<button class="secundario" data-propuesta="' + escapar(p.id) + '" data-decision="rechazada">No, gracias</button>' +
+      '<button data-propuesta="' + id + '" data-decision="aceptada">Aceptar</button>' +
+      (ops.length > 1 ? '<button class="secundario" data-otra="' + id + '">Otra opción</button>' : '') +
+      '<button class="secundario" data-elijo="' + id + '">Elijo yo el día</button>' +
+      '<button class="secundario" data-propuesta="' + id + '" data-decision="rechazada">' + (p.pospuesta ? 'No recuperarla' : 'No, gracias') + '</button>' +
     '</div></div>';
+}
+
+// Sin un día que cumpla las reglas: se dice, y si la persona quiere, elige ella
+function htmlSinHueco(p) {
+  const id = escapar(p.id);
+  return '<div class="propuesta sin-hueco">' + htmlQue(p) + '<div class="propuesta-texto">' + escapar(p.texto) + '</div>' +
+    (p.dias ? '<div class="botones-propuesta">' +
+      '<button data-elijo="' + id + '">Elijo yo el día</button>' +
+      '<button class="secundario" data-propuesta="' + id + '" data-decision="rechazada">' + (p.pospuesta ? 'No recuperarla' : 'Dejarla pasar') + '</button></div>' : '') +
+    '</div>';
 }
 
 // ------------------------------------------------------------
@@ -110,22 +133,128 @@ function conectarAlertas(caja) {
     opcionVista[b.dataset.otra] = (opcionVista[b.dataset.otra] || 0) + 1;
     pintarPropuestas();
     pintarCuadroAlerta();
+    pintarCuadroPosponer();
+    const dia = b.closest('.propuesta');   // en la hoja de un día no se repinta sola
+    const p = propuestaDe(b.dataset.otra);
+    if (dia && dia.isConnected && p) {
+      const nuevo = document.createElement('div');
+      nuevo.innerHTML = htmlPropuesta(p);
+      conectarAlertas(nuevo);
+      dia.replaceWith(nuevo.firstChild);
+    }
   }));
   caja.querySelectorAll('[data-elijo]').forEach((b) => b.addEventListener('click', () => elegirYoElDia(b.dataset.elijo)));
 }
 
-// «Elijo yo el día»: se lo dices a tu entrenador, que comprueba tus reglas; si no es viable, te lo explica
-function elegirYoElDia(id) {
+// ------------------------------------------------------------
+// «ELIJO YO EL DÍA»: los próximos días, con lo que piensa tu entrenador de cada uno.
+// Puedes ponerla en cualquiera donde se pueda, aunque él no lo haría (te dice por qué).
+// ------------------------------------------------------------
+let eligiendo = null;   // { id, a } mientras eliges
+
+function propuestaDe(id) {
   const d = datosRobot && datosRobot.dias;
-  const p = [].concat((d && d.propuestas) || [], (d && d.sin_hueco) || []).find((x) => x.id === id);
+  return [].concat((d && d.propuestas) || [], (d && d.sin_hueco) || []).find((x) => x.id === id);
+}
+
+function elegirYoElDia(id) {
+  const p = propuestaDe(id);
   if (!p) return;
+  const hoyIso = fechaISO(new Date());
+  const dias = (p.dias || []).filter((x) => x.a >= hoyIso);
+  if (!dias.length) { hablarloConEntrenador(id); return; }
   $('velo-alerta').classList.remove('visible');
+  $('velo-posponer').classList.remove('visible');
+  eligiendo = { id, a: null };
+  $('elegir-sesion').textContent = p.nombre + ' · ' + p.detalle;
+  $('elegir-dias').innerHTML = dias.map((x) =>
+    '<button class="dia-elegir' + (x.no ? ' no' : x.pega ? ' pega' : ' bien') + '" data-dia="' + escapar(x.a) + '" aria-pressed="false"' + (x.no ? ' disabled' : '') + '>' +
+      '<b>' + escapar(x.a === hoyIso ? 'hoy' : nombreDeDia(x.a)) + '</b>' +
+      '<span>' + escapar(x.no ? 'No se puede: ' + x.no : x.pega ? 'Tu entrenador no lo haría: ' + x.pega : 'Encaja bien') + '</span></button>').join('');
+  $('elegir-dias').querySelectorAll('[data-dia]').forEach((b) => b.addEventListener('click', () => {
+    const x = dias.find((y) => y.a === b.dataset.dia);
+    eligiendo.a = x.a;
+    $('elegir-dias').querySelectorAll('[data-dia]').forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
+    $('elegir-hora').value = x.hora.padStart(5, '0');
+    $('elegir-pie').classList.remove('oculto');
+    $('elegir-poner').textContent = 'Ponerla ' + (x.a === hoyIso ? 'hoy' : 'el ' + nombreDeDia(x.a));
+  }));
+  $('elegir-pie').classList.add('oculto');
+  $('velo-elegir').classList.add('visible');
+  $('elegir-dias').scrollTop = 0;
+}
+
+function ponerlaDondeElijo() {
+  const p = eligiendo && propuestaDe(eligiendo.id);
+  const x = p && (p.dias || []).find((y) => y.a === eligiendo.a);
+  if (!x) return;
+  const hora = ($('elegir-hora').value || x.hora).replace(/^0/, '');
+  $('velo-elegir').classList.remove('visible');
+  decidir(p.id, 'aceptada', { a: x.a, hora, minutos: x.minutos, elegida: true });
+}
+
+// Si prefieres contárselo: te lleva a tu entrenador con el mensaje empezado
+function hablarloConEntrenador(id) {
+  const p = propuestaDe(id);
+  if (!p) return;
+  ['velo-alerta', 'velo-posponer', 'velo-elegir', 'velo-dia'].forEach((v) => $(v).classList.remove('visible'));
   irA('entrenador');
   const caja = $('charla-texto');
-  caja.value = 'Lo del ' + p.nombre.toLowerCase() + ' del ' + nombreDeDia(p.desde) + ' no me encaja. Me viene mejor el ';
+  caja.value = 'Lo del ' + p.nombre.toLowerCase() + ' del ' + nombreDeDia(saleDe(p)) + ' no me encaja. Me viene mejor el ';
   caja.dispatchEvent(new Event('input', { bubbles: true }));
   caja.focus();
   caja.setSelectionRange(caja.value.length, caja.value.length);
+}
+
+// ------------------------------------------------------------
+// AL POSPONER (o marcar «Fallo»): un cuadro te dice dónde la pondría tu entrenador.
+// El robot tarda menos de un minuto en mirarlo. Si lo cierras, te espera en Hoy.
+// ------------------------------------------------------------
+let posponiendo = null;   // el id de la sesión del cuadro
+
+async function buscarleSitio(iso, clave) {
+  const real = datosRobot.dias && datosRobot.dias.dias && datosRobot.dias.dias[iso];
+  const s = real && real.sesiones.find((x) => x.clave === clave);
+  const id = ((s && s.desde) || iso) + ':' + clave;
+  decididasAhora.delete(id);
+  delete opcionVista[id];
+  // Lo que hubiera de antes de esta sesión ya no vale: se está buscando de nuevo
+  const d = datosRobot.dias;
+  if (d) ['propuestas', 'sin_hueco'].forEach((k) => { d[k] = (d[k] || []).filter((x) => x.id !== id); });
+  posponiendo = id;
+  $('posponer-sesion').textContent = s ? s.nombre + ' · ' + s.detalle : '';
+  $('posponer-titulo').textContent = 'Buscándole otro día';
+  $('posponer-cuerpo').innerHTML = '<div class="propuesta-texto buscando-sitio"><span class="rueda" aria-hidden="true"></span>' +
+    'Tu entrenador mira tu calendario y tus otros entrenos. Tarda menos de un minuto; si cierras, la respuesta te espera en Hoy.</div>';
+  $('velo-posponer').classList.add('visible');
+  // Si el robot ya estaba trabajando (dos pospuestas seguidas), se espera a que acabe y se le pide otra vez
+  for (let i = 0; i < 240 && $('boton-actualizar').disabled; i++) await new Promise((listo) => setTimeout(listo, 1000));
+  await actualizarAhora();
+  pintarPropuestas();
+  if (posponiendo === id && $('velo-posponer').classList.contains('visible')) pintarCuadroPosponer();
+}
+
+function pintarCuadroPosponer() {
+  if (!posponiendo || !$('velo-posponer').classList.contains('visible')) return;
+  const p = propuestasPendientes().find((x) => x.id === posponiendo);
+  const sin = p ? null : sinHueco().find((x) => x.id === posponiendo);
+  $('posponer-titulo').textContent = p ? 'Tu entrenador propone' : sin ? 'No encuentra un buen día' : 'Aún sin respuesta';
+  $('posponer-cuerpo').innerHTML = p ? htmlPropuesta(p) : sin ? htmlSinHueco(sin)
+    : '<div class="propuesta-texto">No he podido mirarlo ahora. Queda como pospuesta: pulsa «Actualizar» en Hoy dentro de un rato y saldrá aquí.</div>';
+  conectarAlertas($('posponer-cuerpo'));
+}
+
+// Qué ha sido de una sesión pospuesta: su nuevo día, si la dejaste pasar o si falta decidir
+function htmlDestino(iso, s) {
+  const id = (s.desde || iso) + ':' + s.clave;
+  const m = ((datosRobot.ajustes && datosRobot.ajustes.movidas) || []).find((x) => x.id === id);
+  if (m && m.estado === 'aceptada' && m.a !== iso) return '<div class="motivo-sesion movida">→ ' + escapar(nombreDeDia(m.a)) + ' · ' + escapar(m.hora) + '</div>';
+  const p = propuestaDe(id);
+  if (p && !decididasAhora.has(id)) {
+    return '<div class="motivo-sesion">Falta elegir su nuevo día.</div><button class="secundario boton-destino" data-elijo="' + escapar(id) + '">Elegir día</button>';
+  }
+  if (m && m.estado === 'rechazada') return '<div class="motivo-sesion movida">Decidiste no recuperarla.</div>';
+  return '';
 }
 
 // El cuadro rojo: sale una vez por alerta nueva desde que abres la app
@@ -137,7 +266,7 @@ function pintarCuadroAlerta() {
 }
 
 function abrirCuadroAlerta() {
-  if ($('velo-novedades').classList.contains('visible')) return;   // primero las novedades; luego, la alerta
+  if (['velo-novedades', 'velo-posponer', 'velo-elegir'].some((v) => $(v).classList.contains('visible'))) return;   // primero las novedades; luego, la alerta
   const { con, sin } = alertasPendientes();
   const nuevas = con.concat(sin).filter((p) => !alertasAvisadas.has(p.id));
   if (!nuevas.length) return;
@@ -162,8 +291,7 @@ function pintarPropuestas() {
       ? '<div class="tarjeta tarjeta-propuestas">' +
         '<div class="propuestas-titulo">Para no perder progreso</div>' +
         lista.map(htmlPropuesta).join('') +
-        sin.map((p) => '<div class="propuesta sin-hueco"><div class="propuesta-que"><span class="propuesta-nombre">' +
-          escapar(p.nombre) + '</span> · ' + escapar(p.detalle) + '</div><div class="propuesta-texto">' + escapar(p.texto) + '</div></div>').join('') +
+        sin.map(htmlSinHueco).join('') +
         '</div>'
       : '');
   conectarAlertas(caja);
@@ -176,11 +304,12 @@ function conectarBotones(caja) {
 }
 
 // Guarda tu decisión en la caja. Si aceptas, el robot recoloca ya la sesión.
-async function decidir(id, decision) {
+// «elegida» = el día que has puesto tú con «Elijo yo el día» (si no, la opción que estás viendo)
+async function decidir(id, decision, elegida) {
   const d0 = datosRobot.dias || {};
   const p = [].concat(d0.propuestas || [], d0.sin_hueco || []).find((x) => x.id === id);
   if (!p) return;
-  const o = p.alerta && p.a ? opcionActual(p) : p;   // la opción que estás viendo
+  const o = elegida || (p.a ? opcionActual(p) : p);   // la opción que estás viendo
   document.querySelectorAll('[data-propuesta]').forEach((b) => { b.disabled = true; });
   const ruta = 'usuarios/' + usuarioRobot() + '/ajustes.json';
   try {
@@ -190,9 +319,11 @@ async function decidir(id, decision) {
       const ajustes = datos || { _que_es: 'Lo escribe la app: los entrenos que has decidido recolocar (o no). El robot lo lee al preparar tus días.', movidas: [] };
       ajustes.movidas = (ajustes.movidas || []).filter((m) => m.id !== id);
       ajustes.movidas.push({ id: p.id, desde: p.desde, clave: p.clave, nombre: p.nombre, detalle: p.detalle,
-                             a: o.a || null, hora: o.hora || null, minutos: o.minutos || p.minutos, estado: decision, decidido: new Date().toISOString() });
+                             a: o.a || null, hora: o.hora || null, minutos: o.minutos || p.minutos, estado: decision, decidido: new Date().toISOString(),
+                             ...(o.elegida ? { elegida: true } : {}) });
       try {
         await guardarArchivo(ruta, ajustes, sha, 'Ajustes: ' + p.id + ' → ' + (decision === 'aceptada' ? o.a : 'no'));
+        datosRobot.ajustes = ajustes;
         break;
       } catch (e) {
         if (intento === 1) throw e;
@@ -204,11 +335,15 @@ async function decidir(id, decision) {
     return;
   }
   decididasAhora.add(id);
+  $('velo-posponer').classList.remove('visible');
+  posponiendo = null;
+  pintarDia();
   pintarPropuestas();
   pintarCuadroAlerta();
   if ($('velo-dia').classList.contains('visible')) cerrarDia();
   if (decision === 'aceptada') {
     irA('hoy');
+    tostada('Hecho: pasa ' + (o.a === fechaISO(new Date()) ? 'a hoy' : 'al ' + nombreDeDia(o.a)) + ' a las ' + o.hora + '.');
     actualizarAhora(); // el robot la coloca en su nuevo día (menos de un minuto)
   }
 }

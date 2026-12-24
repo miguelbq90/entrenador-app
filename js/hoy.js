@@ -387,7 +387,8 @@ function filaSesion(s, iso) {
   } else if (est) {
     const motivo = entrada.motivo && MOTIVOS_FALLO[entrada.motivo] ? ' · ' + MOTIVOS_FALLO[entrada.motivo].texto : '';
     const clase = est === 'fallo' || est === 'molestia' ? ' fallo' : (est === 'posponer' ? ' pospuesta' : '');
-    pie = '<div class="chip-estado' + clase + '">' + escapar(ESTADOS[est] + motivo) + '</div>';
+    pie = '<div class="chip-estado' + clase + '">' + escapar(ESTADOS[est] + motivo) + '</div>' +
+      (est === 'posponer' || est === 'fallo' ? htmlDestino(iso, s) : '');
   } else if (!noEntra) {
     // La carrera, a tu reloj; y tres botones: Hecho, Fallo (te pregunta por qué)
     // y Pospuesto (el robot le busca hueco)
@@ -531,6 +532,7 @@ function pintarDia() {
 
   caja.querySelectorAll('[data-estado]').forEach((b) => b.addEventListener('click', () =>
     (b.dataset.estado === 'fallo' ? preguntarFallo(b.dataset.sesion, b.dataset.nombre) : apuntar(b.dataset.sesion, b.dataset.estado))));
+  caja.querySelectorAll('[data-elijo]').forEach((b) => b.addEventListener('click', () => elegirYoElDia(b.dataset.elijo)));
   activarBotonesReloj(caja);
   pintarMarcadores(semana);
 }
@@ -559,9 +561,9 @@ async function apuntar(sesion, estado, motivo) {
     if (estado === 'molestia' || motivo === 'molestia') {
       alert('Apuntado. Hoy descansa. Si la molestia sigue mañana o va a más, consulta con un profesional antes de volver a entrenar.');
     } else if (estado === 'posponer' || estado === 'fallo') {
-      // El robot le busca un hueco que cumpla tus reglas y te lo propone aquí
+      // Un cuadro te dice dónde la pondría tu entrenador, y puedes elegir tú otro día
       pintarDia();
-      actualizarAhora();
+      buscarleSitio(iso, sesion);
       return;
     }
   } catch (e) {
