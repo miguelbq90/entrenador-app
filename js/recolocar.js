@@ -24,7 +24,8 @@ const decididasAhora = new Set();
 function propuestasPendientes() {
   const d = datosRobot && datosRobot.dias;
   const hoyIso = fechaISO(new Date());
-  return ((d && d.propuestas) || []).filter((p) => !decididasAhora.has(p.id) && p.a > hoyIso);
+  // Una para hoy vale mientras quede tiempo; si se pasa la hora, sigue ahí si hay más opciones o para elegir tú
+  return ((d && d.propuestas) || []).filter((p) => !decididasAhora.has(p.id) && (p.a > hoyIso || (p.a === hoyIso && p.pospuesta)));
 }
 
 // Lo que se cae sin hueco posible (tirada y calidad; un rodaje suave que se cae por el calendario no merece
@@ -50,7 +51,7 @@ function htmlPropuesta(p) {
   return '<div class="propuesta">' + htmlQue(p) +
     '<div class="propuesta-texto">' + escapar(p.pospuesta ? 'Tu entrenador la pondría aquí:' : 'Por qué: ' + p.por_que + '. Tu entrenador la pasaría aquí:') + '</div>' +
     '<div class="propuesta-camino"><span class="tachado">' + escapar(nombreDeDia(saleDe(p))) + '</span> → <b>' +
-      escapar(nombreDeDia(o.a)) + ' · ' + escapar(o.hora) + '</b>' +
+      escapar(o.a === fechaISO(new Date()) ? 'hoy' : nombreDeDia(o.a)) + ' · ' + escapar(o.hora) + '</b>' +
       (ops.length > 1 ? ' <span class="opcion-n">(opción ' + (n + 1) + ' de ' + ops.length + ')</span>' : '') + '</div>' +
     '<div class="botones-propuesta">' +
       '<button data-propuesta="' + id + '" data-decision="aceptada">Aceptar</button>' +

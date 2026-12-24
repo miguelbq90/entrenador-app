@@ -5,11 +5,11 @@
 //  La app enseña la ventana de novedades una sola vez por versión.
 // =============================================================
 
-const VERSION = '2.5.0';
+const VERSION = '2.5.1';
 
 const NOVEDADES = [
   {
-    version: '2.5.0',
+    version: '2.5.1',
     fecha: '24 de diciembre de 2026',
     cambios: [
       { icono: 'porque', titulo: 'Al posponer, sabes a qué día va', texto: 'Cuando pospones un entreno, sale un cuadro con el día en que lo pondría tu entrenador. Puedes aceptarlo, ver otra opción o no recuperarlo.' },
