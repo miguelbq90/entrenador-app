@@ -665,12 +665,37 @@ async function actualizarAhora() {
   }
 }
 
+// La franja «Sin conexión»: de cuándo es lo que estás viendo
+function avisarSinRed(cuando) {
+  const f = $('sin-red');
+  f.classList.toggle('oculto', !cuando);
+  if (!cuando) return;
+  const d = new Date(cuando), hora = d.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+  const esHoy = fechaISO(d) === fechaISO(new Date());
+  f.innerHTML = '<b>Sin conexión.</b> Ves lo último guardado (' + (esHoy ? 'hoy' : 'el ' + escapar(nombreDeDia(fechaISO(d)))) + ' a las ' + hora + '). Para apuntar o cambiar algo necesitas cobertura.';
+}
+// Vuelve la cobertura: se pone al día sola
+window.addEventListener('online', () => { if (conectado() && !$('sin-red').classList.contains('oculto')) recargarRobot(); });
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && conectado() && !$('sin-red').classList.contains('oculto')) recargarRobot();
+});
+
 async function recargarRobot() {
   if (!conectado()) { datosRobot = null; pintarHoy(); return; }
   if (!datosRobot || datosRobot.plan) pintarDia();
   try {
     datosRobot = await cargarDatosUsuario();
+    guardarCopia(datosRobot);
+    avisarSinRed(null);
   } catch (e) {
+    // Sin cobertura: lo que ya hay en pantalla o, recién abierta, lo último que se guardó
+    const copia = e.sinRed ? await leerCopia() : null;
+    if (e.sinRed && !datosRobot && copia) datosRobot = copia.datos;
+    if (e.sinRed && datosRobot) {
+      avisarSinRed(copia ? copia.cuando : new Date().toISOString());
+      if (datosRobot.plan) { pintarHoy(); pintarSemana(); pintarAvisoHoy(); }
+      return;
+    }
     $('hoy-dia').innerHTML = '<div class="tarjeta"><p style="color:var(--aviso)">' + escapar(e.message) + '</p></div>';
     return;
   }

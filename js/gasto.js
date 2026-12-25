@@ -2,8 +2,8 @@
 //  GASTO DE CLAUDE (Ajustes)
 //  Lo que ha gastado el robot en la API de Claude: este mes, lo que
 //  te queda, quién lo ha gastado y en qué. Lo apunta el propio robot
-//  en gastos-api.json, en la raíz de la caja del titular. Quien tiene
-//  su propia caja no tiene ese archivo, así que solo lo ve el titular.
+//  y deja una copia en la carpeta del titular (gastos-api.json). Los demás
+//  no tienen ese archivo, así que solo lo ve él.
 //  Lo cobrado de verdad está siempre en la Console de Claude.
 // =============================================================
 
@@ -26,7 +26,7 @@ async function pintarGasto() {
   if (!conectado()) { tarjeta.classList.add('oculto'); return; }
   let g = null;
   try {
-    const r = await leerSiHay('gastos-api.json');
+    const r = await leerSiHay('usuarios/' + usuarioRobot() + '/gastos-api.json');
     g = r && r.datos;
   } catch (e) {
     g = null;
@@ -37,18 +37,18 @@ async function pintarGasto() {
   const mes = fechaISO(new Date()).slice(0, 7);
   const esteMes = (g.por_mes && g.por_mes[mes]) || 0;
   const cuenta = g.cuenta || {};
-  const limite = Number(cuenta.limite_mes_usd) || 0;
+  const limite = Number(cuenta.tope_mes_usd || cuenta.limite_mes_usd) || 0;
   const cargado = Number(cuenta.cargado_usd) || 0;
   const total = Number(g.total_usd) || 0;
   const desde = g.desde ? fechaCorta(new Date(g.desde + 'T12:00:00')) : '';
   const nombreMes = new Date().toLocaleDateString('es-ES', { month: 'long' });
 
   let html = '<div class="gasto-cifra"><b>' + dolares(esteMes) + '</b><span>en ' + escapar(nombreMes) +
-    (limite ? ' de tu límite de ' + dolares(limite) : '') + '</span></div>';
+    (limite ? ' de un tope de ' + dolares(limite) : '') + '</span></div>';
   if (limite) {
     const parte = Math.min(1, esteMes / limite);
     html += '<div class="gasto-barra' + (parte >= 0.8 ? ' casi' : '') + '" role="img" aria-label="' +
-      Math.round(parte * 100) + ' % del límite del mes"><span style="width:' + (parte * 100).toFixed(1) + '%"></span></div>';
+      Math.round(parte * 100) + ' % del tope del mes"><span style="width:' + (parte * 100).toFixed(1) + '%"></span></div>';
   }
   if (cargado) {
     html += '<p class="nota">Te quedan unos <b>' + dolares(Math.max(0, cargado - total)) + '</b> de los ' +

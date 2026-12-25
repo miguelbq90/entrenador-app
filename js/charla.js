@@ -155,7 +155,7 @@ function pintarCharla() {
   // El tope del mes
   const t = topeCharla();
   const lleno = t && t.usado >= t.tope;
-  $('charla-tope').textContent = lleno ? 'Este mes ya habéis llegado al tope de la charla. El día 1 seguís.'
+  $('charla-tope').textContent = lleno ? 'Este mes ya se ha llegado al tope de gasto de la IA. El día 1 seguís.'
     : (t && t.usado >= t.tope * 0.8 ? 'Te quedan pocos mensajes este mes.' : '');
   $('charla-tope').classList.toggle('oculto', !$('charla-tope').textContent);
   $('charla-texto').disabled = !!lleno;
@@ -224,7 +224,7 @@ async function guardarMensajeCharla(msg) {
 
 // Despierta al robot. No espera a la tarea: la respuesta se ve al llegar a charla.json.
 async function despertarCharla() {
-  const r = await fetch(apiCaja() + TAREA_CHARLA + '/dispatches', {
+  const r = await conRed(apiCaja() + TAREA_CHARLA + '/dispatches', {
     method: 'POST',
     headers: { Authorization: 'Bearer ' + llaveRobot(), Accept: 'application/vnd.github+json' },
     body: JSON.stringify({ ref: 'main', inputs: { usuario: usuarioRobot() } }),

@@ -171,6 +171,7 @@ $('boton-conectar').addEventListener('click', async () => {
 $('boton-desconectar').addEventListener('click', () => {
   if (confirm('¿Quitar la llave de este iPhone? La app dejará de ver tu libreta hasta que pegues otra.')) {
     libreta.borrar('llaveRobot');
+    borrarCopia();   // tus datos tampoco se quedan en este iPhone
     pintarAjustes();
     recargarRobot();
   }
@@ -348,6 +349,20 @@ if (!instalada || !admiteAvisos) {
 // franja «Hay una versión nueva · Actualizar». Al tocarla, se recarga sola
 // (el cartero, sw.js, siempre pide a GitHub los archivos nuevos).
 // ------------------------------------------------------------
+// La copia de la app para abrir sin cobertura: guarda lo que falte y tira lo de versiones viejas
+async function guardarApp() {
+  if (!('caches' in window) || !navigator.onLine) return;
+  const c = await caches.open('app');
+  const propios = [location.href.split('#')[0], ...[...document.querySelectorAll('script[src], link[rel="stylesheet"], link[rel="manifest"], link[rel="apple-touch-icon"]')]
+    .map((x) => x.src || x.href)].filter((u) => u.startsWith(location.origin));
+  for (const u of propios) if (!(await c.match(u))) await c.add(u);
+  for (const r of await c.keys()) {
+    const v = new URL(r.url).searchParams.get('v');
+    if (v && v !== VERSION && $('franja-version').classList.contains('visible') === false) await c.delete(r);
+  }
+}
+setTimeout(() => guardarApp().catch(() => { /* ya se guardará la próxima vez */ }), 6000);
+
 let ultimaComprobacion = 0;
 async function versionPublicada() {
   const r = await fetch('js/version.js?comprobar=' + Date.now(), { cache: 'no-store' });

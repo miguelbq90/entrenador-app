@@ -993,3 +993,8 @@ body.escribiendo .charla-escribir { bottom: calc(env(safe-area-inset-bottom) + 8
 .elegir-pie input { font: inherit; font-size: 16px; min-height: 44px; padding: 0 10px; border-radius: 10px; border: 1px solid var(--linea-fuerte); background: var(--cabina-2); color: var(--texto); }
 .elegir-pie button { flex: 1; }
 @media (prefers-reduced-motion: reduce) { .rueda { animation-duration: 3s; } }
+
+/* Sin conexión: de cuándo es lo que se ve */
+.sin-red { margin: 0 0 14px; padding: 12px 16px; border-radius: 14px; background: var(--superficie-2); border: 1px solid var(--linea-fuerte); font-size: 14px; line-height: 1.4; color: var(--suave); }
+.sin-red b { color: var(--ambar); }
+.sin-red.oculto { display: none; }

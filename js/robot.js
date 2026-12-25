@@ -29,8 +29,26 @@ function base64ATexto(b64) {
   return new TextDecoder().decode(Uint8Array.from(binario, (c) => c.charCodeAt(0)));
 }
 
+// Todo lo que va a GitHub pasa por aquí: sin red, un aviso que se entiende («sinRed» lo marca).
+// Leer se corta a los 15 segundos (con una raya de cobertura se quedaba pensando para siempre);
+// guardar no se corta, para no dejarlo a medias.
+async function conRed(url, opciones = {}) {
+  const leer = !opciones.method || opciones.method === 'GET';
+  const corte = leer ? new AbortController() : null;
+  const reloj = corte && setTimeout(() => corte.abort(), 15000);
+  try {
+    return await fetch(url, corte ? { ...opciones, signal: corte.signal } : opciones);
+  } catch (e) {
+    const fallo = new Error('Ahora no hay conexión. Prueba otra vez cuando tengas cobertura.');
+    fallo.sinRed = true;
+    throw fallo;
+  } finally {
+    clearTimeout(reloj);
+  }
+}
+
 async function pedirA(base, ruta, opciones = {}) {
-  const respuesta = await fetch(base + ruta, {
+  const respuesta = await conRed(base + ruta, {
     ...opciones,
     headers: {
       Authorization: 'Bearer ' + llaveRobot(),
@@ -83,9 +101,28 @@ async function leerSiHay(ruta) {
   }
 }
 
+// LA COPIA DEL IPHONE: lo último que se leyó bien, para verlo sin cobertura. No sale del iPhone
+// y se borra al quitar la llave.
+const COPIA_DATOS = new URL('copia-datos.json', document.baseURI).href;
+async function guardarCopia(datos) {
+  try {
+    const caja = await caches.open('datos');
+    await caja.put(COPIA_DATOS, new Response(JSON.stringify({ de: cajaRobot() + '/' + usuarioRobot(), cuando: new Date().toISOString(), datos })));
+  } catch (e) { /* sin sitio en el iPhone: no pasa nada */ }
+}
+async function leerCopia() {
+  try {
+    const r = await (await caches.open('datos')).match(COPIA_DATOS);
+    const c = r ? await r.json() : null;
+    return c && c.de === cajaRobot() + '/' + usuarioRobot() ? c : null;   // nunca la de otra persona
+  } catch (e) { return null; }
+}
+async function borrarCopia() { try { await caches.delete('datos'); } catch (e) { /* no había */ } }
+
 async function cargarDatosUsuario() {
   const base = 'usuarios/' + usuarioRobot() + '/';
-  const opcional = (n) => leerArchivo(base + n).catch(() => null);
+  // Lo que no exista, vacío. Pero sin red no se da por vacío: se usa la copia del iPhone
+  const opcional = (n) => leerArchivo(base + n).catch((e) => { if (e.sinRed) throw e; return null; });
   const [perfil, plan, diario, dias, reloj, ajustes, menus, robot, amigos, encuesta, planEstado, entrenador, notasEntrenador, medidas, charla, reacciones, avisoEnviado] = await Promise.all([
     leerArchivo(base + 'perfil.json'),
     // Quien acaba de entrar aún no tiene plan: la app le enseña la bienvenida con la encuesta
@@ -176,7 +213,7 @@ const TAREA_COCINA = '/actions/workflows/cocina.yml';
 const TAREA_ENTRENADOR = '/actions/workflows/entrenador.yml';
 
 async function ultimaEjecucion(tarea) {
-  const r = await fetch(apiCaja() + tarea + '/runs?event=workflow_dispatch&per_page=1', {
+  const r = await conRed(apiCaja() + tarea + '/runs?event=workflow_dispatch&per_page=1', {
     headers: { Authorization: 'Bearer ' + llaveRobot(), Accept: 'application/vnd.github+json' }, cache: 'no-store'
   });
   if (r.status === 401) throw new Error('La llave no es válida o ha caducado. Crea otra y pégala en Ajustes.');
@@ -196,7 +233,7 @@ async function lanzarActualizacion(alAvanzar) {
 // «entradas»: lo que necesita la tarea (p. ej. tu carpeta y los días de Mi cocina).
 async function lanzarTarea(tarea, alAvanzar, conFases, entradas, minutos) {
   const antes = await ultimaEjecucion(tarea);
-  const r = await fetch(apiCaja() + tarea + '/dispatches', {
+  const r = await conRed(apiCaja() + tarea + '/dispatches', {
     method: 'POST',
     headers: { Authorization: 'Bearer ' + llaveRobot(), Accept: 'application/vnd.github+json' },
     body: JSON.stringify(entradas ? { ref: 'main', inputs: entradas } : { ref: 'main' }),

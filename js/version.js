@@ -5,9 +5,17 @@
 //  La app enseña la ventana de novedades una sola vez por versión.
 // =============================================================
 
-const VERSION = '2.5.2';
+const VERSION = '2.6.0';
 
 const NOVEDADES = [
+  {
+    version: '2.6.0',
+    fecha: '25 de diciembre de 2026',
+    cambios: [
+      { icono: 'conexion', titulo: 'Abre también sin cobertura', texto: 'Si no hay conexión ves tu día, tu semana y tu plan tal como se guardaron la última vez, y te dice de cuándo son. Al volver la cobertura se pone al día sola.' },
+      { icono: 'porque', titulo: 'Un tope para el gasto de la IA', texto: 'La charla, los menús y las revisiones comparten un tope al mes. Si se llega, el entrenador te lo dice y vuelve el día 1. Tu plan y tus avisos siguen igual.' }
+    ]
+  },
   {
     version: '2.5.2',
     fecha: '24 de diciembre de 2026',
