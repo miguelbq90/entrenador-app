@@ -99,7 +99,7 @@ const NOVEDADES = [
     version: '2.3.6',
     fecha: '15 de diciembre de 2026',
     cambios: [
-      { icono: 'semana', titulo: 'Cuándo trabaja tu pareja', texto: 'Si tu pareja lo comparte, en Hoy ves cuándo trabaja («Ana trabaja desde las 20:30») y sus planes del día, como los ve él. En Semana, sus horas de trabajo.' }
+      { icono: 'semana', titulo: 'Cuándo trabaja tu pareja', texto: 'Si tu pareja lo comparte, en Hoy ves cuándo trabaja («Ana trabaja desde las 20:30») y sus planes del día, como los ve esa persona. En Semana, sus horas de trabajo.' }
     ]
   },
   {

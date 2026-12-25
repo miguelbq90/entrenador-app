@@ -35,7 +35,7 @@ function finDelPlan(plan) {
   return ultima.dias[ultima.dias.length - 1].fecha;
 }
 
-// La semana con un «test» (si el plan tiene uno): Ana, la 12
+// La semana con un «test» (si el plan tiene uno): por ejemplo, la 12
 function semanaDeTest(plan) {
   const todas = plan.semanas.concat(plan.semanas_sin_fecha || []);
   const s = todas.find((x) => /\btest\b/i.test([x.calidad, ...(x.dias || []).map((d) => d.carrera)].join(' ')));

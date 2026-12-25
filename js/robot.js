@@ -15,7 +15,7 @@ function apiCaja() { return 'https://api.github.com/repos/' + cajaRobot(); }
 
 function llaveRobot() { return libreta.leer('llaveRobot'); }
 function usuarioRobot() { return libreta.leer('usuarioRobot') || ''; }
-function conectado() { return !!llaveRobot(); }
+function conectado() { return !!llaveRobot() && !!usuarioRobot(); }
 
 // Texto con acentos ↔ base64 (GitHub guarda los archivos así)
 function textoABase64(texto) {
