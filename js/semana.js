@@ -304,7 +304,7 @@ function abrirDia(iso, opciones) {
   $('dia-titulo').textContent = titulo.charAt(0).toUpperCase() + titulo.slice(1);
   const tipo = tipoDeDia(turnoDelDia(entrada));
   $('dia-chips').innerHTML = '<span class="chip-dia ' + tipo.clase + '">' + tipo.texto + '</span>' +
-    (real && real.td && real.turno !== 'Libre' ? ' <span class="chip-dia chip-bebe">Pareja de guardia</span>' : '') +
+    (real && real.td && real.turno !== 'Libre' ? ' <span class="chip-dia chip-bebe">' + escapar(etiquetaGuardiaPareja()) + '</span>' : '') +
     (real && real.cambio ? ' <span class="chip-dia chip-cambio">Cambio</span>' : '');
 
   const turno = real ? (real.td && real.turno === 'Libre' ? 'TD' : real.turno) : entrada.turno_previsto;

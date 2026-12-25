@@ -1,7 +1,7 @@
 {
   "name": "Impulso",
   "short_name": "Impulso",
-  "description": "Tu entrenador para el 10K: entrenos, comida y turnos en un sitio",
+  "description": "Tu entrenador: entrenos, comida y turnos en un sitio",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

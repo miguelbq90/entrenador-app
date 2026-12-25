@@ -6,7 +6,6 @@
 //  botones para apuntar cómo fue.
 // =============================================================
 
-const FECHA_CARRERA = new Date(2030, 0, 1); // por si aún no hay conexión
 const ESTADOS = {
   'hecho': 'Hecho ✓',
   'me-costo': 'Me costó',
@@ -33,18 +32,19 @@ function escapar(t) {
 
 function diasParaCarrera() {
   const hoy = new Date(); hoy.setHours(0, 0, 0, 0);
-  const carrera = datosRobot && datosRobot.perfil.carrera;
-  const meta = carrera && carrera.fecha ? new Date(carrera.fecha + 'T00:00:00') : FECHA_CARRERA;
+  const meta = new Date(datosRobot.perfil.carrera.fecha + 'T00:00:00');
   return Math.max(0, Math.round((meta - hoy) / 86400000));
 }
 
 // El tercer círculo: días a tu carrera (si tienes una con fecha) o la semana del plan en la que vas
 function tercerMarcador() {
   const p = datosRobot && datosRobot.perfil;
-  if (!datosRobot || (p.carrera && p.carrera.fecha)) {
+  // Sin conexión no se inventa ninguna fecha
+  if (!datosRobot) return { valor: '–', prop: 0, etiqueta: 'Tu objetivo', frase: 'Tu objetivo: sin datos todavía' };
+  if (p.carrera && p.carrera.fecha) {
     const dias = diasParaCarrera();
-    const distancia = (p && p.carrera && p.carrera.distancia) || '10K';
-    const inicio = datosRobot && datosRobot.plan.inicio ? new Date(datosRobot.plan.inicio + 'T00:00:00') : null;
+    const distancia = p.carrera.distancia || '10K';
+    const inicio = datosRobot.plan.inicio ? new Date(datosRobot.plan.inicio + 'T00:00:00') : null;
     const total = inicio ? Math.max(1, Math.round((new Date(p.carrera.fecha + 'T00:00:00') - inicio) / 86400000)) : 112;
     return { valor: dias, prop: 1 - dias / total, etiqueta: 'Días al ' + distancia, frase: 'Faltan ' + dias + ' días para el ' + distancia };
   }
