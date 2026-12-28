@@ -5,9 +5,16 @@
 //  La app enseña la ventana de novedades una sola vez por versión.
 // =============================================================
 
-const VERSION = '2.6.0';
+const VERSION = '2.6.1';
 
 const NOVEDADES = [
+  {
+    version: '2.6.1',
+    fecha: '28 de diciembre de 2026',
+    cambios: [
+      { icono: 'semana', titulo: 'Entiende las guardias de 24 horas', texto: 'Ese día te quita los entrenos y te propone otro. Y si le cuentas al entrenador un cambio de turno, te cree aunque tu calendario tarde en llegar.' }
+    ]
+  },
   {
     version: '2.6.0',
     fecha: '25 de diciembre de 2026',
