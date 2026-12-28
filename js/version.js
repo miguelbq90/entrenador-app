@@ -5,9 +5,17 @@
 //  La app enseña la ventana de novedades una sola vez por versión.
 // =============================================================
 
-const VERSION = '2.6.1';
+const VERSION = '2.6.2';
 
 const NOVEDADES = [
+  {
+    version: '2.6.2',
+    fecha: '29 de diciembre de 2026',
+    cambios: [
+      { icono: 'porque', titulo: 'Tú mandas, tu entrenador lo hace', texto: 'Dile «ponme pádel hoy a las 9:30» o «quítame el gimnasio del jueves» y queda hecho, sin pulsar nada más. Hoy y Semana se actualizan solos.' },
+      { icono: 'semana', titulo: 'Tu plan no se encoge', texto: 'El calendario cambia el día de tus entrenos, nunca cuántos haces ni sus kilómetros.' }
+    ]
+  },
   {
     version: '2.6.1',
     fecha: '28 de diciembre de 2026',

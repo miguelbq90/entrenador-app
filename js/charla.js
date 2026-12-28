@@ -303,6 +303,28 @@ async function repedirCharla(boton) {
 }
 
 // Mira charla.json cada pocos segundos hasta que llega la respuesta
+// El entrenador ha hecho un cambio (te ha puesto un entreno, ha corregido un turno): el robot rehace
+// tus días en menos de un minuto. En cuanto están, Hoy y Semana se pintan solos, sin cerrar la app.
+let esperandoDias = false;
+async function esperarDiasNuevos(cuando) {
+  if (esperandoDias) return;
+  esperandoDias = true;
+  const limite = Date.now() + 3 * 60 * 1000;
+  try {
+    while (Date.now() < limite) {
+      await new Promise((listo) => setTimeout(listo, 5000));
+      const dias = await leerSiHay('usuarios/' + usuarioRobot() + '/dias.json').catch(() => null);
+      // «actualizado» solo lleva la hora y el minuto: se compara con el minuto de la respuesta
+      if (dias && new Date(dias.datos.actualizado) >= new Date(String(cuando).slice(0, 16) + String(cuando).slice(-6))
+          && JSON.stringify(dias.datos.dias) !== JSON.stringify((datosRobot.dias || {}).dias)) {
+        await recargarRobot();
+        tostada('Hecho: ya lo tienes en Hoy y en Semana.');
+        return;
+      }
+    }
+  } finally { esperandoDias = false; }
+}
+
 async function vigilarCharla() {
   if (charlaVigilando) return;
   charlaVigilando = true;
@@ -320,6 +342,8 @@ async function vigilarCharla() {
           m.de === 'entrenador' && (m.responde_a || []).includes(id) && !charlaFallosViejos.has(m.id)));
         if (respondidos.length) {
           respondidos.forEach((id) => charlaEsperando.delete(id));
+          const hecho = mensajes.filter((m) => m.hecho && (m.responde_a || []).some((id) => respondidos.includes(id))).pop();
+          if (hecho) esperarDiasNuevos(hecho.cuando);
           const locales = mensajesCharla().filter((m) => (m._enviando || m._error) && !mensajes.some((x) => x.id === m.id));
           datosRobot.charla = Object.assign({}, leido.datos, { mensajes: mensajes.concat(locales) });
           // Si trae una propuesta, hace falta tu entrenador.json al día
